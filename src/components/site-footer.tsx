@@ -2,7 +2,6 @@ import { EnvelopeSimpleIcon } from "@phosphor-icons/react/ssr";
 
 import { LinkButton } from "@/components/link-button";
 import { SocialLinks } from "@/components/social-links";
-import { ThemeSwitch } from "@/components/theme-switch";
 import { getSite } from "@/content";
 
 export function SiteFooter() {
@@ -23,10 +22,6 @@ export function SiteFooter() {
           <LinkButton href={`mailto:${site.email}`}>
             <EnvelopeSimpleIcon className="size-4" aria-hidden /> Get in touch
           </LinkButton>
-        </div>
-        {/* Phones only: the header has no room for it there. */}
-        <div className="sm:hidden">
-          <ThemeSwitch name="theme-footer" />
         </div>
       </div>
       <div className="flex flex-col gap-2 border-t border-line py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">

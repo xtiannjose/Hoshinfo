@@ -86,33 +86,38 @@ test.describe("accessibility (WCAG 2.2 AA)", () => {
 });
 
 test.describe("header", () => {
-  test("Projects dropdown: caret hover, keyboard and Escape", async ({ page }) => {
-    await page.goto("/");
-    const caret = page.getByRole("button", { name: "Project case studies" });
-    const menu = page.locator("#projects-menu");
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Projects" }).hover();
-    await expect(menu).toHaveCount(0);
-    await caret.hover();
-    await expect(menu).toBeVisible();
-    await page.mouse.move(700, 700);
-    await expect(menu).toHaveCount(0);
-    await caret.focus();
-    await page.keyboard.press("Enter");
-    await expect(caret).toHaveAttribute("aria-expanded", "true");
-    await page.keyboard.press("Escape");
-    await expect(menu).toHaveCount(0);
-    await expect(caret).toBeFocused();
+  test("columns: the sections, the profiles and Contact, which leads to the footer", async ({ page }) => {
+    await page.goto("/projects/hoshikopi");
+    const header = page.getByRole("banner");
+    const nav = header.getByRole("navigation", { name: "Main" });
+    for (const [name, href] of [["Work", "/#work"], ["Experience", "/#experience"], ["Toolbox", "/#toolbox"]]) {
+      await expect(nav.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+    await expect(header.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", /^https:\/\/github\.com\//);
+    await expect(header.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", /^https:\/\/www\.linkedin\.com\//);
+    await expect(header.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "#contact");
   });
 
-  test("Day and Night follow the clock, and a pinned choice survives a reload", async ({ page }) => {
+  test("Day and Night follow the visitor's clock; the header shows Manila's time and the phase; a pinned choice survives a reload", async ({
+    page,
+  }) => {
     const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
-    await page.clock.setFixedTime(new Date(2026, 10, 19, 10));
+    // Spaces normalised: the time may hold a narrow no-break space before AM or PM.
+    const shown = async () => (await page.getByRole("banner").innerText()).replace(/\s+/g, " ");
+    const manila = (date: Date) =>
+      new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit" }).format(date).replace(/\s+/g, " ");
+    const morning = new Date(2026, 10, 19, 10);
+    await page.clock.setFixedTime(morning);
     await page.goto("/");
     expect(await theme()).toBe("day");
-    await page.clock.setFixedTime(new Date(2026, 10, 19, 20));
+    await expect.poll(shown).toContain(`${manila(morning)} · Day`);
+    const evening = new Date(2026, 10, 19, 20);
+    await page.clock.setFixedTime(evening);
     await page.reload();
     expect(await theme()).toBe("night");
-    await page.getByTitle("Day").filter({ visible: true }).first().click(); // header switch, or the footer's on phones
+    await expect.poll(shown).toContain(`${manila(evening)} · Night`);
+    await page.getByTitle("Day").click();
+    await expect.poll(shown).toContain(`${manila(evening)} · Day`);
     await page.reload();
     expect(await theme()).toBe("day");
   });
