@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { MotionRoot } from "@/components/motion-root";
+import { BackToTop } from "@/components/back-to-top";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
@@ -13,20 +13,19 @@ import "../app/globals.css";
 export function SiteChrome({ children }: { children: ReactNode }) {
   return (
     <>
-      {/* First stop for keyboard users: past the header and the carousel controls. */}
+      {/* First stop for keyboard users: past the header's links. */}
       <a
         href="#main"
         className="sr-only rounded-full bg-ink px-4 py-2.5 text-sm font-medium text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50"
       >
         Skip to content
       </a>
-      <MotionRoot>
-        <SiteHeader />
-        <main id="main" tabIndex={-1} className="flex-1 scroll-mt-20 focus:outline-none">
-          {children}
-        </main>
-        <SiteFooter />
-      </MotionRoot>
+      <SiteHeader />
+      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+        {children}
+      </main>
+      <SiteFooter />
+      <BackToTop />
     </>
   );
 }

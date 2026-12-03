@@ -13,10 +13,20 @@
   --star: #e8b74a;
   --star-ink: #8a5a00;
   --star-soft: #ecdab4;
+  /* The project covers' backdrops, in turn down the page, and the shadow under their screens. */
+  --tint-1: #c9ccd6;
+  --tint-2: #d3ddd8;
+  --tint-3: #dccaa6;
+  --tint-4: #cfd6bd;
+  --tint-5: #c8d2df;
+  --shadow: rgb(60 38 16 / 0.26);
+  /* A phone's dark rim around its screenshot, the same in both themes. */
+  --rim: #0d0d0f;
   color-scheme: light;
 }
 
-[data-theme="night"] {
+/* Night, and the home page's band in both themes (below). :is() keeps the rule in a browser without :has(). */
+:is([data-theme="night"], .band, header:has(~ main .band)) {
   --bg: #141b2e;
   --surface: #1c2540;
   --ink: #eef0f7;
@@ -25,7 +35,39 @@
   --star: #e8b74a;
   --star-ink: #e8b74a;
   --star-soft: #2e2d31;
+  --tint-1: #262c44;
+  --tint-2: #1f3331;
+  --tint-3: #26304d;
+  --tint-4: #22342e;
+  --tint-5: #22304a;
+  --shadow: rgb(4 7 16 / 0.55);
   color-scheme: dark;
+}
+
+/* The home page's header and hero: one band in the Night palette in both themes (the tokens above), under
+   a still field of small stars, set apart from the sections below. The hero is .band; the header joins it
+   on the page that has one. Its own background also keeps Day's paper grain off it. */
+.band,
+header:has(~ main .band) {
+  color: var(--ink);
+  /* For the hero's text where it crosses the moon: a tight dark edge, then a soft dark glow, in the band's
+     navy. Written out: the build's CSS minifier turns color-mix(var(--bg), transparent) into plain var(--bg). */
+  --over-moon: 0 0 2px rgb(20 27 46 / 0.9), 0 0 12px rgb(20 27 46 / 0.8), 0 2px 28px rgb(20 27 46 / 0.85);
+  background:
+    radial-gradient(1.2px 1.2px at 8% 18%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 17% 64%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 26% 30%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 33% 82%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 41% 12%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 47% 52%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 55% 90%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 61% 24%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 68% 70%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 74% 40%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 81% 86%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 88% 16%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 93% 58%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    var(--bg);
 }
 
 /* Page width: one value, used as max-w-page everywhere. */
@@ -42,8 +84,14 @@
   --color-star: var(--star);
   --color-star-ink: var(--star-ink);
   --color-star-soft: var(--star-soft);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-rim: var(--rim);
+  /* ADR-0002: Roboto Flex sets all the text. */
+  --font-sans: var(--font-roboto-flex);
+}
+
+/* Roboto Flex's width axis, from 25 (narrow) to 151 (widest): wdth-125, wdth-151. */
+@utility wdth-* {
+  font-variation-settings: "wdth" --value(integer);
 }
 
 body {
@@ -52,9 +100,8 @@ body {
 }
 
 /* Cream paper by day: Hoshikopi's 4 kB grain tile, never a live filter, under a cream wash that
-   halves it, so small text sits on calm ground. The header (.paper) wears the same paper, so there
-   is no flat band at the top of the page. The 50% is the knob: higher is calmer. */
-:root:not([data-theme="night"]) :is(body, .paper) {
+   halves it, so small text sits on calm ground. The 50% is the knob: higher is calmer. */
+:root:not([data-theme="night"]) body {
   --wash: color-mix(in oklab, var(--bg) 50%, transparent);
   background-image: linear-gradient(var(--wash), var(--wash)), url("/grain.png");
 }
@@ -98,17 +145,6 @@ a.nudge[data-out]:hover > svg:last-child:not(:first-child) {
       opacity: 0;
       transform: translateY(16px);
     }
-  }
-
-  /* Project carousel clock: the current ruler slot fills, and its animationend moves to the next card. */
-  @keyframes fill {
-    from {
-      transform: scaleX(0);
-    }
-  }
-
-  .timer {
-    animation: fill 10s linear both;
   }
 
   .nudge > svg:last-child:not(:first-child) {

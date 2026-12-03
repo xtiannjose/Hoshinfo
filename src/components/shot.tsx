@@ -2,24 +2,22 @@ import Image from "next/image";
 
 import type { Shot as ShotData } from "@/content";
 
+/**
+ * A screenshot at its own size. Without a className it is framed (full width, 12px corners, a border and
+ * a shadow), as on the case studies; a className replaces that look, as on the home page's covers.
+ */
 export function Shot({
   shot,
   sizes,
   preload = false,
-  bare = false,
-  className = "",
+  className = "w-full rounded-xl border border-line shadow-[0_12px_40px_-16px_rgb(24_24_27/0.25)]",
 }: {
   shot: ShotData;
   sizes: string;
   preload?: boolean;
-  /** For a picture mounted inside a frame: 8px corners (the frame's 12 minus its 4px rim), no border or shadow. */
-  bare?: boolean;
   className?: string;
 }) {
   const [width, height] = shot.size;
-  const look = bare
-    ? "rounded-lg"
-    : "rounded-xl border border-line shadow-[0_12px_40px_-16px_rgb(24_24_27/0.25)]";
   return (
     <Image
       src={shot.src}
@@ -28,16 +26,18 @@ export function Shot({
       height={height}
       sizes={sizes}
       preload={preload}
-      className={`h-auto w-full bg-surface ${look} ${className}`}
+      className={`h-auto bg-surface ${className}`}
     />
   );
 }
 
-/** A phone screen mounted in the bottom-right corner of a desktop screenshot, so both stay in view. */
-export function PhoneInset({ shot }: { shot: ShotData }) {
+/** A phone screen over the bottom-right corner of a desktop one; the parent must be positioned. */
+export function PhoneInset({ shot, sizes }: { shot: ShotData; sizes: string }) {
   return (
-    <div className="pointer-events-none absolute bottom-3 right-3 w-[17%] max-w-36 rounded-[10px] border border-line bg-surface p-0.5 shadow-[0_16px_32px_-12px_rgb(0_0_0/0.45)] sm:bottom-4 sm:right-4">
-      <Shot shot={shot} bare sizes="150px" />
-    </div>
+    <Shot
+      shot={shot}
+      sizes={sizes}
+      className="pointer-events-none absolute right-[6%] bottom-[7%] w-[16%] rounded-[14px] border-3 border-rim shadow-[0_18px_40px_var(--shadow)]"
+    />
   );
 }

@@ -1,0 +1,56 @@
+# Brief: Editorial redesign
+
+| | |
+| --- | --- |
+| Status | Built |
+| Updated | 2026-12-03 |
+| Related | ADR-0002 (`docs/adr/0002-roboto-flex-alone.md`, replacing ADR-0001), T-9 and T-10 (`docs/BACKLOG.md`), `src/app/(site)/page.tsx`, `src/components/site-header.tsx`, `src/components/clock.tsx`, `src/components/theme-switch.tsx`, `src/components/site-footer.tsx`, `src/components/back-to-top.tsx`, `src/components/shot.tsx`, `src/app/globals.css`, `e2e/site.spec.ts` |
+
+## 1. Problem
+
+The site reads like a developer template: a carousel at the top, framed screenshots, rows of buttons and round icon buttons. The owner wants it to read as a designer's portfolio, after the editorial style of amlan.me, while keeping what is Hoshinfo's own: the Day and Night palettes that follow the visitor's clock, the star, and the case studies.
+
+## 2. Approaches
+
+None of them adds a package. B replaces Geist (`docs/CONTEXT.md` section 2) with Roboto Flex for all text (ADR-0002; the first build also set reading text in Bodoni Moda, ADR-0001, until the owner's review). It loads with `next/font/google`, which downloads the font at build time and serves them from the site, so the browser sends no request to Google (`node_modules/next/dist/docs/01-app/03-api-reference/02-components/font.md`, line 13) and the security policy's `font-src 'self'` stays as it is (`next.config.ts`, line 18).
+
+| Approach | For | Against |
+| --- | --- | --- |
+| A: Monochrome editorial | The closest to the reference and the strongest "designed" read; colour comes only from the project covers | Day and Night become paper and ink, losing the latte and navy palettes; the site would look like the reference more than like Hoshinfo |
+| B: Editorial on Hoshinfo's palette | Keeps the palettes, the star and the clock-driven theme. Takes the reference's structure: a label-left, content-right grid; a one-sentence opening that links the three products; large project covers (screenshots on a tinted backdrop) with small inverted labels; navigation in columns with the Manila time and the current phase; the name set very large in the footer | The hero carousel and the Projects dropdown go, so their browser checks and the axe exclusion for faded carousel cards are rewritten; large covers press on the Lighthouse performance budget |
+| C: Light touch | The least work: tighter type and spacing, labels instead of badges | The layout stays, so the template feel stays |
+
+**Pick:** B, because it gets the designed read and the site stays recognisably Hoshinfo. **The owner's choice:** B (2026-12-03), with these changes after the mock-ups: the iOne projects come first, at full size; Roboto Flex for design and Bodoni Moda for text, in place of Geist; the moon behind the hero, after the planet in Roboto Flex's specimen; and a footer that combines amlan.me's name set very large with marcyen.com's large contact line and three-part bottom row. After reviewing the build (PR #32): Roboto Flex alone, the hero line alone, a simpler footer without the contact line and colophon, a Back to top button, the icon pill switch again, and richer labels beside each project.
+
+## 3. Done when
+
+- Every section of the home page has its label on the left and its content on the right from 1280 px up, and stacks to one column at 375 px. Check: screenshots at 375, 768 and 1280 px in the pull request; the browser check for sideways scroll passes at its four widths.
+- The header shows Manila's local time; the icon pill switch (Auto, Day, Night) shows the active theme, and a theme picked by hand still survives a reload. Check: the theme test in `e2e/site.spec.ts`, extended for the time and the switch.
+- The opening is the one line "From first sketch to production." (three lines at most from 1280 px up), with nothing under it. Check: a browser test.
+- Each project is a large cover with its title and labels (its kind with an icon, up to three of its tools, and Live when it has a live site); the two iOne projects come first, at the same size as the owner's own, and each of the owner's links to its case study. Check: a browser test of the order, the labels and the links; axe passes in Day and Night with no exclusion left.
+- Roboto Flex alone replaces Geist (ADR-0002), served from the site itself. Check: the security-headers test still passes, and a browser test finds only Roboto Flex and no request to `fonts.googleapis.com`.
+- The header and hero form one band in the Night palette with a field of stars, in both themes, set apart from the sections below. Check: a browser test that the band keeps the Night colours with the Day theme picked; screenshots.
+- The hero shows the moon (NASA's Scientific Visualization Studio, public domain, credited in the footer) behind the headline, and the headline keeps at least 4.5:1 contrast where it crosses the moon in both themes. Check: contrast measured on screenshots, since axe cannot measure text over an image; the moon is a `next/image` of 200 KB at most, so the Lighthouse budget holds.
+- The footer has the name set very large, then the links on the left and, on the right, the page's one email link, the copyright and the moon's credit; it replaces the contact section. A round Back to top button appears at the bottom right once the header is out of view, on every page. Check: browser tests for the one `mailto:` link and for the button; screenshots in the pull request.
+- The carousel and the Projects dropdown are gone, with their tests, and no other check is lost. Check: the review search for lines a test file lost (`docs/PROMPTS.md`) lists only theirs.
+- The Lighthouse budgets in `lighthouserc.json` hold. Check: CI's Lighthouse job.
+- Every animation respects reduced motion (`docs/CONTEXT.md` section 7). Check: looked at with reduced motion on.
+- The case-study pages share the new header, type and footer. Check: screenshots in the pull request.
+
+## 4. Non-goals
+
+- New content: the owner picks the opening line and any new labels; the case studies keep their text.
+- Any new package. The display typeface is not one, but changing the stack still needs its decision first (`docs/workflow/WORKFLOW.md` section 6).
+- Editor fields: labels come from the stack and the kind of project; a year field in `keystatic.config.ts` is a later change, if wanted.
+- The case-study page layouts beyond the shared header, type and footer: a later brief.
+
+## Changes
+
+| Date | Change | Why |
+| --- | --- | --- |
+| 2026-12-03 | Drafted, with a mock-up of B's home page in Day and Night, desktop and phone | The owner asked for a designer-style revamp after amlan.me |
+| 2026-12-03 | Approved as B; iOne projects first; a display typeface and a richer footer added; the mock-up gained typeface and opening-line options | The owner's review of the first mock-up |
+| 2026-12-03 | Roboto Flex and Bodoni Moda chosen in place of Geist; the moon added to the hero; the footer combines amlan.me's and marcyen.com's | The owner's review of the second mock-up |
+| 2026-12-03 | The header and hero form one band in the Night palette with stars, in both themes, apart from the sections below; the opening line is "I design and build web apps, from first sketch to production."; Watermelon UI is used for inspiration only, no code or packages; the typefaces are recorded as ADR-0001 | The owner's review of the third mock-up |
+| 2026-12-03 | Built on `feature/editorial-redesign`. Two criteria changed in section 3: the opening takes three lines at most from 1280 px up (was two), and the header shows Manila's local time while the switch shows the active theme (was the time and the current phase). Section 1 now says the palettes follow the visitor's clock | The owner approved the three-line opening in the mock-ups; the colours follow the visitor's clock (`src/components/theme.ts`), not Manila's, so a phase beside Manila's time could contradict them |
+| 2026-12-03 | After the owner's review of PR #32: Roboto Flex alone (ADR-0002 replaces ADR-0001); the hero is the line "From first sketch to production." with nothing under it; the footer drops the contact line and colophon and keeps the name, the links, the email, the copyright and the moon's credit; a round Back to top button; the icon pill switch again; richer labels beside each project. Section 3 changed to match | The owner's review of the built pages |

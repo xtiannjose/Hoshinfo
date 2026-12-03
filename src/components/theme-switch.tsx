@@ -49,8 +49,11 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** Auto follows the clock; Day or Night pins one. Every switch on the page shows the same choice. */
-export function ThemeSwitch({ name }: { name: string }) {
+/**
+ * Auto follows the visitor's clock; Day or Night pins one. A pill of three icons, the chosen one filled;
+ * in the header's Night band its tokens are Night's, so it reads the same in both themes.
+ */
+export function ThemeSwitch() {
   const current = useSyncExternalStore(subscribe, read, () => "auto");
   // In development React's Strict Mode remount clears data-theme from <html>; put it back before paint.
   // A no-op in production.
@@ -69,7 +72,7 @@ export function ThemeSwitch({ name }: { name: string }) {
         >
           <input
             type="radio"
-            name={name}
+            name="theme"
             value={value}
             checked={current === value}
             onChange={() => choose(value)}

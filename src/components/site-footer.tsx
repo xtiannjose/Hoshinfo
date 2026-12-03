@@ -1,41 +1,65 @@
-import { EnvelopeSimpleIcon } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon, ArrowUpRightIcon, StarIcon } from "@phosphor-icons/react/ssr";
+import Link from "next/link";
 
-import { LinkButton } from "@/components/link-button";
-import { SocialLinks } from "@/components/social-links";
-import { ThemeSwitch } from "@/components/theme-switch";
+import { Year } from "@/components/clock";
 import { getSite } from "@/content";
 
+const small = "py-0.5 text-[13px] font-semibold tracking-[0.08em] uppercase";
+
+/**
+ * The name set as wide as the page (decoration, hidden from screen readers), then the site's links on the
+ * left and, on the right, the page's one email link, the copyright and the moon's credit. id="contact": the
+ * header's Contact leads here.
+ */
 export function SiteFooter() {
   const site = getSite();
+  const out = { target: "_blank", rel: "noreferrer" };
   return (
-    <footer className="mx-auto mt-32 w-full max-w-page px-4 sm:px-6 lg:px-8">
-      <div className="flex flex-col items-start gap-6 border-t border-line py-10 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="font-medium">Want to work together?</p>
-          <p className="mt-1 text-sm text-muted">
-            Email me at{" "}
-            <a href={`mailto:${site.email}`} className="text-ink underline decoration-line underline-offset-4 hover:decoration-muted">
-              {site.email}
-            </a>
+    <footer id="contact" className="border-t border-line">
+      <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
+        {/* Sized to the container (cqi): one line about 97% of its width, or on a phone two lines, "★ Christian"
+            then "Jose", so it never overflows. */}
+        <div className="@container">
+          <p
+            aria-hidden
+            className="pt-[clamp(40px,5vw,72px)] pb-[clamp(28px,3vw,44px)] text-center text-[12cqi] leading-[0.95] font-[1000] tracking-[0.01em] uppercase wdth-151 sm:text-[7.7cqi]"
+          >
+            <StarIcon weight="fill" className="mr-[0.3em] inline size-[0.78em] align-[-0.04em] text-star" />
+            {site.name}
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
-          <LinkButton href={`mailto:${site.email}`}>
-            <EnvelopeSimpleIcon className="size-4" aria-hidden /> Get in touch
-          </LinkButton>
-        </div>
-        {/* Phones only: the header has no room for it there. */}
-        <div className="sm:hidden">
-          <ThemeSwitch name="theme-footer" />
-        </div>
-      </div>
-      <div className="flex flex-col gap-2 border-t border-line py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-        <p>
-          {site.name}, {site.role.toLowerCase()}
-        </p>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <p>Built with Next.js, hosted on Vercel</p>
-          <SocialLinks size="sm" />
+        {/* pb-24: at the page's end the Back to top button (44 px, 16 to 24 px from the corner) clears the text. */}
+        <div className="flex flex-wrap items-start justify-between gap-x-12 gap-y-8 border-t border-line pt-7 pb-24">
+          <nav aria-label="Footer" className="flex flex-[1_1_200px] flex-col items-start gap-2">
+            {[
+              ["Work", "/#work"],
+              ["Experience", "/#experience"],
+              ["Toolbox", "/#toolbox"],
+            ].map(([label, href]) => (
+              <Link key={href} href={href} className={small}>
+                {label} <ArrowRightIcon className="inline size-3" aria-hidden />
+              </Link>
+            ))}
+            <a href={site.github} {...out} className={`mt-2 ${small}`}>
+              GitHub <ArrowUpRightIcon className="inline size-3" aria-hidden />
+            </a>
+            <a href={site.linkedin} {...out} className={small}>
+              LinkedIn <ArrowUpRightIcon className="inline size-3" aria-hidden />
+            </a>
+          </nav>
+          <div className="flex flex-[1_1_260px] flex-col items-end gap-2 text-right">
+            <a
+              href={`mailto:${site.email}`}
+              className="mb-2 text-lg font-medium break-all underline decoration-star decoration-2 underline-offset-[5px] transition-colors hover:text-star-ink"
+            >
+              {site.email}
+            </a>
+            <p className="text-[15px]">
+              © <Year /> {site.name}
+            </p>
+            <p className="text-[15px] text-muted">All rights reserved</p>
+            <p className="mt-2 text-[13px] text-muted">Moon: NASA&apos;s Scientific Visualization Studio</p>
+          </div>
         </div>
       </div>
     </footer>

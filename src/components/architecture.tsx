@@ -21,7 +21,7 @@ export function Architecture({ tiers }: { tiers: Tier[] }) {
             <h3 className="flex items-center gap-2 text-sm font-medium">
               <span
                 aria-hidden
-                className="grid size-6 place-items-center rounded-full border border-line bg-surface font-mono text-xs text-muted"
+                className="grid size-6 place-items-center rounded-full border border-line bg-surface text-xs tabular-nums text-muted"
               >
                 {i + 1}
               </span>
@@ -33,7 +33,7 @@ export function Architecture({ tiers }: { tiers: Tier[] }) {
                   <p className="font-medium">{node.name}</p>
                   {node.detail && <p className="mt-1 text-sm leading-relaxed text-muted">{node.detail}</p>}
                   {node.tech && (
-                    <p className="mt-3 inline-block rounded-full border border-line px-2.5 py-0.5 font-mono text-xs text-muted">
+                    <p className="mt-3 inline-block rounded-full border border-line px-2.5 py-0.5 text-xs tabular-nums text-muted">
                       <span className="sr-only">Built with </span>
                       {node.tech}
                     </p>
