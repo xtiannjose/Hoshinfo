@@ -224,6 +224,16 @@ test("selected work: the iOne projects first, then mine, each with its links", a
   await expect(work.locator("#hoshikopi").getByRole("link", { name: "Live", exact: true })).toHaveAttribute("href", /^https:\/\//);
   await expect(work.locator("#ione-helpdesk").getByRole("link", { name: "Live", exact: true })).toHaveAttribute("href", "https://ionesupport.net");
   for (const slug of ["ione-website", "ione-helpdesk"]) await expect(work.locator(`#${slug}`)).toContainText("Company code, kept private");
+  // Labels: the kind (with its icon), up to three tools from the stack, then Live for a live site.
+  for (const [slug, kind, file] of [
+    ["hoshikopi", "Personal", "content/projects/hoshikopi.json"],
+    ["ione-helpdesk", "iOne Resources", "content/work/ione-helpdesk.json"],
+  ]) {
+    const { stack, live }: { stack: string[]; live?: string | null } = JSON.parse(fs.readFileSync(file, "utf8"));
+    const labels = work.locator(`#${slug}`).getByRole("list", { name: "Labels" }).getByRole("listitem");
+    await expect(labels).toHaveText([kind, ...stack.slice(0, 3), ...(live ? ["Live"] : [])]);
+    await expect(labels.first().locator("svg")).toHaveCount(1);
+  }
   // Links to the old Projects section (/#projects) still land on Selected work.
   await page.goto("/#projects");
   await expect(work).toBeInViewport();

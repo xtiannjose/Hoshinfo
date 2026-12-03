@@ -1,4 +1,4 @@
-import { ArrowRightIcon, ArrowUpRightIcon, LockSimpleIcon } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon, ArrowUpRightIcon, BuildingsIcon, LockSimpleIcon, StarIcon } from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
@@ -45,7 +45,8 @@ export default function Home() {
                     slug={item.slug}
                     name={item.name}
                     edit={`collection/work/item/${item.slug}`}
-                    chips={[item.company, item.stack[0], item.live && "Live"]}
+                    kind={item.company}
+                    stack={item.stack}
                     line={item.summary}
                     shot={item.shots[0]}
                     live={item.live}
@@ -62,7 +63,9 @@ export default function Home() {
                     slug={project.slug}
                     name={project.name}
                     edit={`collection/projects/item/${project.slug}`}
-                    chips={["Personal", project.stack[0], project.live && "Live"]}
+                    kind="Personal"
+                    own
+                    stack={project.stack}
                     line={project.tagline}
                     shot={project.cover}
                     live={project.live}
@@ -233,7 +236,9 @@ function Entry({
   slug,
   name,
   edit,
-  chips,
+  kind,
+  own = false,
+  stack,
   line,
   shot,
   live,
@@ -244,7 +249,11 @@ function Entry({
   slug: string;
   name: string;
   edit: string;
-  chips: (string | undefined)[];
+  /** The company it was built for, or "Personal". */
+  kind: string;
+  /** The owner's own product (a star), not company work (a building). */
+  own?: boolean;
+  stack: string[];
   line: string;
   shot?: ShotData;
   live?: string;
@@ -260,13 +269,7 @@ function Entry({
           </h4>
           <EditLink path={edit} label={`Edit ${name}`} />
         </div>
-        <ul className="flex flex-wrap gap-1.5">
-          {chips.filter(Boolean).map((chip) => (
-            <li key={chip} className="rounded-[3px] bg-ink px-[7px] pt-[5px] pb-1 text-xs leading-none font-medium tracking-[0.03em] text-bg">
-              {chip}
-            </li>
-          ))}
-        </ul>
+        <Labels kind={kind} own={own} stack={stack} live={Boolean(live)} />
       </div>
       {href ? (
         <Link href={href} aria-label={`${name} case study`} className="block transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 motion-reduce:transition-none">
@@ -292,6 +295,28 @@ function Entry({
         </p>
       </div>
     </article>
+  );
+}
+
+// One height (24px), 3px corners; filled for the kind, outlined in the line colour for tools, in gold for Live.
+const chip = "inline-flex h-6 items-center gap-1 rounded-[3px] px-2 text-[12.5px] leading-none font-medium";
+
+/** The labels beside a title: whose it is, up to three of its tools, and Live when it has a live site. */
+function Labels({ kind, own, stack, live }: { kind: string; own: boolean; stack: string[]; live: boolean }) {
+  const Icon = own ? StarIcon : BuildingsIcon;
+  return (
+    <ul aria-label="Labels" className="flex flex-wrap gap-1.5">
+      <li className={`${chip} bg-ink text-bg`}>
+        <Icon weight="fill" className="size-3 shrink-0" aria-hidden />
+        {kind}
+      </li>
+      {stack.slice(0, 3).map((tool) => (
+        <li key={tool} className={`${chip} border border-line text-ink`}>
+          {tool}
+        </li>
+      ))}
+      {live && <li className={`${chip} border border-star text-star-ink`}>Live</li>}
+    </ul>
   );
 }
 
