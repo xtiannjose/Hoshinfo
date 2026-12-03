@@ -143,6 +143,9 @@ export const getSite = () =>
     name: string;
     role: string;
     location: string;
+    headline: string;
+    headlineEmphasis: string;
+    heroLine: string;
     description: string;
     projectsIntro: string;
     email: string;

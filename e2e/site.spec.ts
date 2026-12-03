@@ -63,8 +63,6 @@ test.describe("accessibility (WCAG 2.2 AA)", () => {
         await scrollThrough(page);
         const { violations } = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-          // Carousel cards off screen are faded on purpose; they reach full colour as they slide in.
-          .exclude('article[aria-roledescription="slide"].opacity-40')
           .analyze();
         expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
       });
@@ -153,13 +151,31 @@ test("case studies show How it fits together: numbered tiers, plain words, techn
   await expect(diagram.getByText("PostgreSQL 16")).toBeVisible(); // the technical name, small
 });
 
-test("the carousel card fits on screen", async ({ page }) => {
-  for (const [width, height] of [[1920, 950], [1440, 800], [1280, 720]]) {
-    await page.setViewportSize({ width, height });
+test.describe("hero", () => {
+  test("one headline, and a line that links the three case studies", async ({ page }) => {
     await page.goto("/");
-    const bottom = await page.evaluate(() => document.querySelector('[aria-roledescription="slide"] .rounded-xl.border')!.getBoundingClientRect().bottom);
-    expect(bottom, `${width}x${height}`).toBeLessThanOrEqual(height);
-  }
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("I design and build web apps, from first sketch to production.");
+    const line = page.locator("h1 + p");
+    expect(await line.evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Bodoni Moda");
+    const links = line.getByRole("link");
+    await expect(links).toHaveText(["Hoshikopi", "Hoshimono", "Hoshiask"]);
+    for (const [i, slug] of ["hoshikopi", "hoshimono", "hoshiask"].entries()) {
+      await expect(links.nth(i)).toHaveAttribute("href", `/projects/${slug}`);
+    }
+  });
+
+  test("the header and hero keep the Night palette with Day picked; the sections below follow Day", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("hoshinfo-theme", "day"));
+    await page.goto("/");
+    const style = (selector: string, property: "backgroundColor" | "color") =>
+      page.locator(selector).first().evaluate((el, p) => getComputedStyle(el)[p], property);
+    const navy = "rgb(20, 27, 46)";
+    expect(await style("header", "backgroundColor")).toBe(navy);
+    expect(await style("section:has(h1)", "backgroundColor")).toBe(navy);
+    expect(await style("section:has(h1)", "color")).toBe("rgb(238, 240, 247)"); // Night ink
+    expect(await style("body", "backgroundColor")).toBe("rgb(239, 230, 216)"); // Day cream
+    expect(await style("#experience", "color")).toBe("rgb(43, 29, 20)"); // Day ink
+  });
 });
 
 test("contact: Get in touch emails the owner", async ({ page }) => {

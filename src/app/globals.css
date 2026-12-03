@@ -16,7 +16,8 @@
   color-scheme: light;
 }
 
-[data-theme="night"] {
+/* :is() so a browser without :has() still reads the Night theme. */
+:is([data-theme="night"], .band, header:has(~ main .band)) {
   --bg: #141b2e;
   --surface: #1c2540;
   --ink: #eef0f7;
@@ -26,6 +27,29 @@
   --star-ink: #e8b74a;
   --star-soft: #2e2d31;
   color-scheme: dark;
+}
+
+/* The home page's header and hero: one band in the Night palette in both themes (the tokens above), under
+   a still field of small stars, set apart from the sections below. The hero is .band; the header joins it
+   on the page that has one. Its own background also keeps Day's paper grain off it. */
+.band,
+header:has(~ main .band) {
+  color: var(--ink);
+  background:
+    radial-gradient(1.2px 1.2px at 8% 18%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 17% 64%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 26% 30%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 33% 82%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 41% 12%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 47% 52%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 55% 90%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 61% 24%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 68% 70%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 74% 40%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 81% 86%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 88% 16%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 93% 58%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    var(--bg);
 }
 
 /* Page width: one value, used as max-w-page everywhere. */
@@ -103,17 +127,6 @@ a.nudge[data-out]:hover > svg:last-child:not(:first-child) {
       opacity: 0;
       transform: translateY(16px);
     }
-  }
-
-  /* Project carousel clock: the current ruler slot fills, and its animationend moves to the next card. */
-  @keyframes fill {
-    from {
-      transform: scaleX(0);
-    }
-  }
-
-  .timer {
-    animation: fill 10s linear both;
   }
 
   .nudge > svg:last-child:not(:first-child) {
