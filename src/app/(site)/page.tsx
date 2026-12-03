@@ -1,7 +1,7 @@
 import { ArrowRightIcon, ArrowUpRightIcon, LockSimpleIcon } from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { EditLink } from "@/components/edit-link";
 import { PhoneInset, Shot } from "@/components/shot";
@@ -12,13 +12,9 @@ import {
   getToolbox,
   getWork,
   usedIn,
-  type Project,
   type Role,
   type Shot as ShotData,
 } from "@/content";
-
-// A link inside a line of reading text: ink and medium weight, underlined in the star's gold.
-const starLink = "font-medium text-ink underline decoration-star decoration-2 underline-offset-[5px] transition-colors hover:text-star";
 
 export default function Home() {
   const site = getSite();
@@ -34,7 +30,7 @@ export default function Home() {
 
   return (
     <>
-      <Hero site={site} projects={projects} />
+      <Hero site={site} />
       <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
         {/* The old Projects section's anchor, so links to /#projects still land on Selected work. */}
         <div id="projects" />
@@ -89,11 +85,11 @@ export default function Home() {
 const overMoon = "[text-shadow:var(--over-moon)]";
 
 /**
- * The opening: the role, one headline (thin, then heavy and wide) and a line that links the case studies,
- * over NASA's moon (public domain, credited in the footer). `.band` keeps it, and the header above, in the
- * Night palette in both themes (globals.css).
+ * The opening: the role and location, then one headline (thin, then heavy and wide), over NASA's moon
+ * (public domain, credited in the footer). `.band` keeps it, and the header above, in the Night palette in
+ * both themes (globals.css).
  */
-function Hero({ site, projects }: { site: ReturnType<typeof getSite>; projects: Project[] }) {
+function Hero({ site }: { site: ReturnType<typeof getSite> }) {
   const rise = (i: number) => ({ "--i": i }) as CSSProperties;
   return (
     <section className="band relative overflow-hidden">
@@ -126,18 +122,6 @@ function Hero({ site, projects }: { site: ReturnType<typeof getSite>; projects: 
         >
           {site.headline} <span className="font-black tracking-[-0.005em] wdth-151">{site.headlineEmphasis}</span>
         </h1>
-        <p className="rise max-w-[31em] text-[clamp(17px,1.4vw,20px)] leading-[1.55] text-muted" style={rise(2)}>
-          {site.heroLine}
-          {projects.length > 0 && " On my own: "}
-          {projects.map((project, i) => (
-            <Fragment key={project.slug}>
-              <Link href={`/projects/${project.slug}`} className={starLink}>
-                {project.name}
-              </Link>
-              {i === projects.length - 1 ? "." : i === projects.length - 2 ? " and " : ", "}
-            </Fragment>
-          ))}
-        </p>
       </div>
     </section>
   );

@@ -146,9 +146,8 @@ export default config({
         name: text("Your name"),
         role: text("Role", "Sentence case, e.g. Software developer. Opens the hero, before your location."),
         location: text("Location", "Where you work, e.g. Manila, Philippines. Shown in the header above Manila's time, and after your role in the hero."),
-        headline: text("Headline", "The home page's opening line, set thin, e.g. I design and build web apps, from first sketch."),
+        headline: text("Headline", "The home page's opening line, set thin, e.g. From first sketch."),
         headlineEmphasis: text("Headline ending", "Set heavy and wide after the headline, e.g. to production."),
-        heroLine: paragraph("Hero line", "The sentence under the headline. \"On my own:\" and links to the case studies follow it."),
         description: paragraph("Search description", "The summary search engines and link previews show."),
         projectsIntro: paragraph("Selected work line", "The line under the Selected work label on the home page."),
         email: fields.text({

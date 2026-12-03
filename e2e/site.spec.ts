@@ -178,20 +178,15 @@ test("case studies show How it fits together: numbered tiers, plain words, techn
 });
 
 test.describe("hero", () => {
-  test("one headline, three lines at most from 1280 px, and a line that links the three case studies", async ({ page }) => {
+  test("one headline, three lines at most from 1280 px, and nothing under it", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
     const h1 = page.getByRole("heading", { level: 1 });
-    await expect(h1).toHaveText("I design and build web apps, from first sketch to production.");
+    await expect(h1).toHaveText("From first sketch to production.");
     const lines = await h1.evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
     expect(lines).toBeLessThanOrEqual(3.05);
-    const line = page.locator("h1 + p");
-    expect(await line.evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Roboto Flex");
-    const links = line.getByRole("link");
-    await expect(links).toHaveText(["Hoshikopi", "Hoshimono", "Hoshiask"]);
-    for (const [i, slug] of ["hoshikopi", "hoshimono", "hoshiask"].entries()) {
-      await expect(links.nth(i)).toHaveAttribute("href", `/projects/${slug}`);
-    }
+    await expect(page.locator("h1 + *")).toHaveCount(0);
+    await expect(page.locator("section:has(h1)").getByRole("link")).toHaveCount(0);
   });
 
   test("the header and hero keep the Night palette with Day picked; the sections below follow Day", async ({ page }) => {
