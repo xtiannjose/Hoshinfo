@@ -1,7 +1,12 @@
+import fs from "node:fs";
+
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const pages = ["/", "/projects/hoshikopi", "/projects/hoshimono", "/projects/hoshiask"];
+// Every case study in content/projects/, as src/content/index.ts names them, so one added in the live
+// editor (a commit straight to main) is checked too.
+const caseStudies = fs.readdirSync("content/projects").filter((f) => f.endsWith(".json"));
+const pages = ["/", ...caseStudies.map((f) => `/projects/${f.slice(0, -".json".length)}`)];
 
 /** Scrolls the page through once, so lazy images have loaded before checks. */
 async function scrollThrough(page: Page) {

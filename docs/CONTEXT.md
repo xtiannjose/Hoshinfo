@@ -21,7 +21,7 @@ Next.js 16.4 with Cache Components (`next.config.ts`), React 19, TypeScript, Tai
 | Built from | the working tree | `main`, by Vercel |
 | Editor saves | files in `content/` and `public/shots/`, committed like any change | a commit to `main` per save |
 
-The **host** is Vercel. With Deployment Checks on, a production deploy goes live only after CI's "Lint, build and browser tests" job passes; a bad deploy goes back with Instant Rollback on the project's Production Deployment tile, then a revert pull request (`docs/workflow/WORKFLOW.md` section 4, step 9). The site needs no settings; the live editor needs the four Keystatic variables, which live in `.env` and the Vercel project, never in git.
+The **host** is Vercel. With Deployment Checks on, a production deploy goes live only after CI's "Lint, build and browser tests" job passes. A bad deploy goes back first with Instant Rollback on the project's Production Deployment tile, an owner step (agents have no Vercel access), then a revert pull request (`docs/workflow/WORKFLOW.md` section 4, step 9). After a rollback Vercel stops promoting new production deploys, so once the revert is merged the owner promotes its deploy (Manage on the same tile, then Confirm). The site needs no settings; the live editor needs the four Keystatic variables, which live in `.env` and the Vercel project, never in git.
 
 ## 4. Commands
 
@@ -29,7 +29,7 @@ The **host** is Vercel. With Deployment Checks on, a production deploy goes live
 | --- | --- |
 | `npm run dev` | The site at http://localhost:3000 |
 | `npm run qa` | The **check command**, before every commit: lint, the docs checks (`check:docs`), the production build (which type-checks), and `npm audit` at high |
-| `npm run qa:full` | The **full check**: `qa` plus `npm run test:e2e` (Playwright on the build; first time `npx playwright install chromium`) |
+| `npm run qa:full` | The **full check**: `qa` plus `npm run test:e2e` (Playwright on the build; first time `npx playwright install chromium webkit`, as the `iphone` project runs WebKit) |
 
 CI also runs Lighthouse (mobile) on the home page and a case study against the budgets in `lighthouserc.json`.
 
@@ -39,7 +39,7 @@ CI also runs Lighthouse (mobile) on the home page and a case study against the b
 
 ## 6. Guardrails
 
-CI (`.github/workflows/ci.yml`): lint, the docs checks, the build and the Playwright checks in one job, which Vercel's Deployment Checks wait on; Lighthouse budgets in a second job. Actions are pinned to commits; Dependabot proposes updates monthly. No git hooks yet (T-1).
+CI (`.github/workflows/ci.yml`): lint, the docs checks, the build and the Playwright checks in one job, which Vercel's Deployment Checks wait on; Lighthouse budgets in a second job. Actions are pinned to commits; Dependabot proposes their updates monthly, and npm security fixes as advisories land (npm version updates come from the monthly check). No git hooks yet (T-1).
 
 ## 7. Coding conventions
 
@@ -57,9 +57,9 @@ CI (`.github/workflows/ci.yml`): lint, the docs checks, the build and the Playwr
 
 What this project adds to `docs/workflow/WORKFLOW.md`, by its sections:
 - **1 and 6, editor saves:** a save in the live editor commits content to `main` directly. It is the one exception to the branch and pull request rules (section 4, steps 4 to 6); CI still runs on it, and the deploy waits for CI.
-- **2, testing:** there is no unit-test runner yet (T-2): logic with a branch is covered by the Playwright checks in `e2e/` until one is chosen. The browser checks cover every page at four widths, the 404 pages, axe in both themes, the theme clock and the security headers. No visual tests.
-- **3, security:** the site takes no personal data (it has no forms; the email link is `mailto:`). The security headers are in `next.config.ts`. No secret scan runs before a push yet (T-1).
-- **4, how to work:** the framework of step 8 is Next.js (`npm outdated next`, `npm audit --omit=dev`, `gh api repos/vercel/next.js/security-advisories`). Errors are written in the build's output, CI's log and its `playwright-report` artifact (kept 7 days), and Vercel's build and runtime logs. Pull requests may still merge by squash or rebase until the repository allows merge commits only (T-3). The backup is the GitHub repository.
+- **2, testing:** there is no unit-test runner yet (T-2): logic with a branch is covered by the Playwright checks in `e2e/` until one is chosen. The browser checks cover every page at four widths, the 404 pages, axe in both themes, the theme clock and the security headers. No visual tests. CI runs them with no retries (`playwright.config.ts`). A check that fails only in CI: download the run's `playwright-report` artifact and open the trace with `npx playwright show-trace <trace.zip>`, then rerun on the build with `npm run build` and `npx playwright test --trace on`.
+- **3, security:** the site takes no personal data (it has no forms; the email link is `mailto:`). The security headers are in `next.config.ts`. No secret scan runs before a push yet (T-1). `.claude/settings.json` denies Claude Code's file tools the `.env` files, but not shell commands (T-6), so an agent never reads or prints a `.env` file from a shell.
+- **4, how to work:** the framework of step 8 is Next.js (`npm outdated next`, `npm audit --omit=dev`, `gh api repos/vercel/next.js/security-advisories`). Errors are written in the build's output, CI's log and its `playwright-report` artifact (kept 7 days), and Vercel's build and runtime logs. Pull requests may still merge by squash or rebase until the repository allows merge commits only (T-3); so step 9's revert drops `-m 1`: a squash-merged pull request or an editor save is one commit (`git revert <commit>`), a rebase-merged one a range (`git revert <first>^..<last>`). The backup is the GitHub repository. The roadmap has no phases: its "Now" block names the next work (step 1). No feature here has a spec, so for a bug in behaviour no check in `e2e/` covers, the owner agrees the expected behaviour in place of a spec criterion, and the failing test in `e2e/` records it.
 - **6, ask first:** the live editor's GitHub App and the Vercel project are the owner's; their steps are in `README.md`.
 
 ## 10. Gotchas
@@ -67,6 +67,8 @@ What this project adds to `docs/workflow/WORKFLOW.md`, by its sections:
 - **Keystatic** names screenshot files after their place in the form (`gallery/2/image.png`), so reordering screenshots renames their files.
 - **The editor's GitHub sign-in** returns to http://127.0.0.1:3000, not localhost; `allowedDevOrigins` in `next.config.ts` lets the dev server accept it.
 - **Content ships with the server functions** through `outputFileTracingIncludes` (`./content/**/*.json`, `next.config.ts`): pages read it with `fs`, so content kept outside `content/`, or not as JSON, is missing on Vercel.
+- **Cache Components:** a prerendered page fails the build if it calls `new Date()`, `Date.now()` or `Math.random()` while it renders (`node_modules/next/dist/docs/01-app/02-guides/migrating-to-cache-components.md`, "Fix synchronous IO"), so the theme clock runs in the browser.
+- **Playwright reuses a server already running** on port 3000 outside CI (`reuseExistingServer`, `playwright.config.ts`): stop `npm run dev` before `npm run test:e2e`, or the checks run against the dev server instead of the build.
 
 ## 11. Map of the docs
 

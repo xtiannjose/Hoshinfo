@@ -1,5 +1,6 @@
 {
   "linksSkip": {
     "docs/facts": "proof pointers into the Hoshi projects' own repositories"
-  }
+  },
+  "testDirs": ["e2e", "src"]
 }

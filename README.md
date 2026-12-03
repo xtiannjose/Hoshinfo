@@ -12,7 +12,7 @@ Next.js 16 (Cache Components), TypeScript, Tailwind CSS 4, Geist and Phosphor ic
 npm install
 npm run dev        # http://localhost:3000
 npm run build      # production build (also type-checks)
-npm run test:e2e   # Playwright checks against that build; first time: npx playwright install chromium
+npm run test:e2e   # Playwright checks against that build; first time: npx playwright install chromium webkit
 npm run qa         # before every commit: lint, the docs checks, the build, the audit
 ```
 
@@ -25,6 +25,7 @@ CI (`.github/workflows/ci.yml`) runs lint, the docs checks, the build and the Pl
 | Name, role, links, email, intro lines | `content/site.json` |
 | Experience, Toolbox | `content/experience.json`, `content/toolbox.json` |
 | Projects and case studies | `content/projects/<address>.json` |
+| The pages the browser checks and the sitemap list | every file in `content/projects/`, read by `e2e/site.spec.ts` and `src/app/sitemap.ts`: a new case study needs no other edit |
 | iOne work | `content/work/<address>.json` |
 | Screenshots | `public/shots/<address>/` |
 | Editor fields | `keystatic.config.ts` |
