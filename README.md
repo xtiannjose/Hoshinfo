@@ -25,6 +25,7 @@ CI (`.github/workflows/ci.yml`) runs lint, the docs checks, the build and the Pl
 | Name, role, links, email, intro lines | `content/site.json` |
 | Experience, Toolbox | `content/experience.json`, `content/toolbox.json` |
 | Projects and case studies | `content/projects/<address>.json` |
+| The pages the browser checks visit | the `pages` list at the top of `e2e/site.spec.ts`: a new case study goes there; the sitemap lists `content/projects/` by itself |
 | iOne work | `content/work/<address>.json` |
 | Screenshots | `public/shots/<address>/` |
 | Editor fields | `keystatic.config.ts` |
