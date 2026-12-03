@@ -1,4 +1,4 @@
-# Every pull request and every push to main (editor saves included): lint, a production build
+# Every pull request and every push to main (editor saves included): lint, the docs checks, a production build
 # (which type-checks), then the Playwright checks in e2e/ against that build. Vercel's Deployment
 # Checks wait for this job before a production deploy goes live, so keep its name in step with them.
 # Actions are pinned to exact commits (tag in the comment); Dependabot proposes updates monthly.
@@ -30,6 +30,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # The workflow kit's docs checks (docs/workflow/checks/).
+      - run: npm run check:docs
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e

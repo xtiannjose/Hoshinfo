@@ -4,6 +4,8 @@ Christian Jose's portfolio: the Hoshi projects ([Hoshikopi](https://github.com/x
 
 Next.js 16 (Cache Components), TypeScript, Tailwind CSS 4, Geist and Phosphor icons, with [Keystatic](https://keystatic.com) as the editor. Every page is prerendered; there is no database: content is JSON in `content/`.
 
+**How we work:** `docs/workflow/WORKFLOW.md`, from Hoshiflow, the owner's workflow kit, with this project's own part in `docs/CONTEXT.md`.
+
 ## Run it
 
 ```bash
@@ -11,9 +13,10 @@ npm install
 npm run dev        # http://localhost:3000
 npm run build      # production build (also type-checks)
 npm run test:e2e   # Playwright checks against that build; first time: npx playwright install chromium
+npm run qa         # before every commit: lint, the docs checks, the build, the audit
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint, the build and the Playwright checks on every pull request and every push to `main`, editor saves included. A second job runs Lighthouse (mobile, three runs, median) on the home page and a case study against the budgets in `lighthouserc.json`: performance 85, accessibility 95, best practices and SEO 100, layout shift under 0.1. Its reports are kept as a `lighthouse` artifact on the run for 7 days. The checks in `e2e/` cover every page at four widths (no errors, no sideways scroll, link previews), the 404 pages, WCAG 2.2 AA in Day and Night with axe, the skip link, the Projects dropdown, the clock-driven theme, the carousel fitting on screen, the editor's pencils, the security headers, and `robots.txt` and the sitemap.
+CI (`.github/workflows/ci.yml`) runs lint, the docs checks, the build and the Playwright checks on every pull request and every push to `main`, editor saves included. A second job runs Lighthouse (mobile, three runs, median) on the home page and a case study against the budgets in `lighthouserc.json`: performance 85, accessibility 95, best practices and SEO 100, layout shift under 0.1. Its reports are kept as a `lighthouse` artifact on the run for 7 days. The checks in `e2e/` cover every page at four widths (no errors, no sideways scroll, link previews), the 404 pages, WCAG 2.2 AA in Day and Night with axe, the skip link, the Projects dropdown, the clock-driven theme, the carousel fitting on screen, the editor's pencils, the security headers, and `robots.txt` and the sitemap.
 
 ## Where things are
 
