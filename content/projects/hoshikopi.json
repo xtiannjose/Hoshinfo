@@ -98,7 +98,7 @@
     },
     {
       "title": "Tested against a real database",
-      "body": "193 Vitest tests run against a Postgres test database, and 194 Playwright tests drive a real browser. 14 decision records explain the choices."
+      "body": "575 Vitest tests run against a Postgres test database, and 335 Playwright tests drive a real browser. 15 decision records explain the choices."
     }
   ],
   "architecture": [

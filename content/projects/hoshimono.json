@@ -110,7 +110,7 @@
     },
     {
       "title": "Checked on every merge",
-      "body": "391 Vitest tests, 81 Playwright tests with axe accessibility checks, and Lighthouse budgets. 22 decision records explain the choices."
+      "body": "396 Vitest tests, 83 Playwright tests with axe accessibility checks, and Lighthouse budgets. 23 decision records explain the choices."
     }
   ],
   "architecture": [
