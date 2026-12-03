@@ -13,6 +13,13 @@
   --star: #e8b74a;
   --star-ink: #8a5a00;
   --star-soft: #ecdab4;
+  /* The project covers' backdrops, in turn down the page, and the shadow under their screens. */
+  --tint-1: #c9ccd6;
+  --tint-2: #d3ddd8;
+  --tint-3: #dccaa6;
+  --tint-4: #cfd6bd;
+  --tint-5: #c8d2df;
+  --shadow: rgb(60 38 16 / 0.26);
   color-scheme: light;
 }
 
@@ -26,6 +33,12 @@
   --star: #e8b74a;
   --star-ink: #e8b74a;
   --star-soft: #2e2d31;
+  --tint-1: #262c44;
+  --tint-2: #1f3331;
+  --tint-3: #26304d;
+  --tint-4: #22342e;
+  --tint-5: #22304a;
+  --shadow: rgb(4 7 16 / 0.55);
   color-scheme: dark;
 }
 

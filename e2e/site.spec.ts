@@ -178,6 +178,20 @@ test.describe("hero", () => {
   });
 });
 
+test("selected work: the iOne projects first, then mine, each with its links", async ({ page }) => {
+  await page.goto("/");
+  const work = page.locator("#work");
+  await expect(work.getByRole("heading", { level: 4 })).toHaveText(["iOne website", "iOne Helpdesk", "Hoshikopi", "Hoshimono", "Hoshiask"]);
+  for (const slug of ["hoshikopi", "hoshimono", "hoshiask"]) {
+    const item = work.locator(`#${slug}`);
+    await expect(item.getByRole("link", { name: "Case study", exact: true })).toHaveAttribute("href", `/projects/${slug}`);
+    await expect(item.getByRole("link", { name: /case study$/ }).first()).toHaveAttribute("href", `/projects/${slug}`); // the cover
+  }
+  await expect(work.locator("#hoshikopi").getByRole("link", { name: "Live", exact: true })).toHaveAttribute("href", /^https:\/\//);
+  await expect(work.locator("#ione-helpdesk").getByRole("link", { name: "Live", exact: true })).toHaveAttribute("href", "https://ionesupport.net");
+  for (const slug of ["ione-website", "ione-helpdesk"]) await expect(work.locator(`#${slug}`)).toContainText("Company code, kept private");
+});
+
 test("contact: Get in touch emails the owner", async ({ page }) => {
   await page.goto("/");
   const contact = page.getByRole("link", { name: "Get in touch" });
