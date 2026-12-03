@@ -1,26 +1,15 @@
-import { Bodoni_Moda, Roboto_Flex } from "next/font/google";
+import { Roboto_Flex } from "next/font/google";
 
 import { THEME_SCRIPT } from "@/components/theme";
 
-// ADR-0001: Roboto Flex for the name, headlines, labels and navigation (its width and optical-size axes
-// give the thin and the heavy, extra-wide styles), Bodoni Moda for reading text. next/font downloads both
-// at build time and serves them from the site, so font-src 'self' holds and no request goes to Google.
-// Width and weight only: the optical-size axis made the file 192 KB, and every preloaded byte delays the
+// ADR-0002: Roboto Flex sets all the text; its weight and width axes give the thin and the heavy, extra-wide
+// styles. next/font downloads it at build time and serves it from the site, so font-src 'self' holds and no
+// request goes to Google. Width and weight only: the optical-size axis made the file 192 KB, and every preloaded byte delays the
 // hero on a slow phone (Lighthouse 0.84 against the 0.85 budget on PR #32).
 const robotoFlex = Roboto_Flex({
   variable: "--font-roboto-flex",
   subsets: ["latin"],
   axes: ["wdth"],
-});
-
-// Reading text, below the hero: not preloaded, so it never queues ahead of the moon and the headline;
-// it swaps in when it arrives (next/font sizes the fallback to match, so nothing shifts).
-const bodoniModa = Bodoni_Moda({
-  variable: "--font-bodoni-moda",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  preload: false,
 });
 
 /**
@@ -31,7 +20,7 @@ const bodoniModa = Bodoni_Moda({
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // The theme script sets data-theme before React hydrates, hence suppressHydrationWarning.
-    <html lang="en" suppressHydrationWarning className={`${robotoFlex.variable} ${bodoniModa.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${robotoFlex.variable} h-full antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

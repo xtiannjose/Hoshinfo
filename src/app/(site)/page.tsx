@@ -17,8 +17,8 @@ import {
   type Shot as ShotData,
 } from "@/content";
 
-// A link inside a line of reading text: italic, underlined in the star's gold.
-const starLink = "text-ink italic underline decoration-star decoration-2 underline-offset-[5px] transition-colors hover:text-star";
+// A link inside a line of reading text: ink and medium weight, underlined in the star's gold.
+const starLink = "font-medium text-ink underline decoration-star decoration-2 underline-offset-[5px] transition-colors hover:text-star";
 
 export default function Home() {
   const site = getSite();
@@ -126,7 +126,7 @@ function Hero({ site, projects }: { site: ReturnType<typeof getSite>; projects: 
         >
           {site.headline} <span className="font-black tracking-[-0.005em] wdth-151">{site.headlineEmphasis}</span>
         </h1>
-        <p className="rise max-w-[31em] font-serif text-[clamp(18px,1.5vw,21px)] leading-[1.55] text-muted" style={rise(2)}>
+        <p className="rise max-w-[31em] text-[clamp(17px,1.4vw,20px)] leading-[1.55] text-muted" style={rise(2)}>
           {site.heroLine}
           {projects.length > 0 && " On my own: "}
           {projects.map((project, i) => (
@@ -179,9 +179,9 @@ function Experience({ roles }: { roles: Role[] }) {
                     title
                   )}
                 </h3>
-                <p className="max-w-[38em] font-serif text-[17px] leading-relaxed text-muted">{role.summary}</p>
+                <p className="max-w-[38em] text-base leading-relaxed text-muted">{role.summary}</p>
                 {role.highlights.length > 0 && (
-                  <ul className="mt-1 max-w-[42em] list-disc space-y-1.5 pl-4 font-serif text-[15px] leading-relaxed text-muted">
+                  <ul className="mt-1 max-w-[42em] list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-muted">
                     {role.highlights.map((item) => (
                       <li key={item}>{item}</li>
                     ))}
@@ -223,7 +223,7 @@ function Section({
           </h2>
           <EditLink {...edit} />
         </div>
-        {line && <p className="max-w-[24em] font-serif text-base leading-relaxed text-muted">{line}</p>}
+        {line && <p className="max-w-[24em] text-[15px] leading-relaxed text-muted">{line}</p>}
       </div>
       <div className="min-w-0 flex-[999_1_600px]">{children}</div>
     </section>
@@ -233,7 +233,7 @@ function Section({
 function Group({ name, children }: { name: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-[clamp(56px,6vw,88px)]">
-      <h3 className="-mb-6 border-b border-line pb-3.5 font-serif text-lg text-muted italic">{name}</h3>
+      <h3 className="-mb-6 border-b border-line pb-3.5 text-lg font-medium text-muted">{name}</h3>
       {children}
     </div>
   );
@@ -292,7 +292,7 @@ function Entry({
         cover
       )}
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <p className="max-w-[38em] font-serif text-[17px] leading-[1.55] text-muted">{line}</p>
+        <p className="max-w-[38em] text-base leading-[1.55] text-muted">{line}</p>
         <p className="flex gap-5 text-[15px] whitespace-nowrap">
           {href && (
             <Link href={href} className="font-semibold underline decoration-star decoration-2 underline-offset-[5px]">
@@ -347,7 +347,7 @@ function Toolbox({ groups, items }: { groups: { group: string; tools: string[] }
                 const where = usedIn(tool, items);
                 return (
                   <li key={tool}>
-                    <p className="font-serif text-xl">{tool}</p>
+                    <p className="text-lg">{tool}</p>
                     {where.length > 0 && <p className="mt-0.5 text-[13px] leading-snug text-muted">{where.join(", ")}</p>}
                   </li>
                 );

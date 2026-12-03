@@ -85,9 +85,8 @@ header:has(~ main .band) {
   --color-star-ink: var(--star-ink);
   --color-star-soft: var(--star-soft);
   --color-rim: var(--rim);
-  /* ADR-0001: Roboto Flex is the default; font-serif is Bodoni Moda, for reading text. */
+  /* ADR-0002: Roboto Flex sets all the text. */
   --font-sans: var(--font-roboto-flex);
-  --font-serif: var(--font-bodoni-moda);
 }
 
 /* Roboto Flex's width axis, from 25 (narrow) to 151 (widest): wdth-125, wdth-151. */

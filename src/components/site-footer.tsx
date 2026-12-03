@@ -5,7 +5,7 @@ import { Year } from "@/components/clock";
 import { getSite } from "@/content";
 
 const small = "py-0.5 text-[13px] font-semibold tracking-[0.08em] uppercase";
-const reading = "font-serif text-[15px]";
+const reading = "text-[15px]";
 
 /**
  * The contact section and the colophon in one: a large line with the page's one email link, the name set
@@ -18,10 +18,10 @@ export function SiteFooter() {
     <footer id="contact" className="border-t border-line">
       <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-baseline justify-between gap-x-12 gap-y-4 border-b border-line py-[clamp(48px,6vw,88px)]">
-          <h2 className="font-serif text-[clamp(40px,5.4vw,82px)] leading-[1.05] tracking-[-0.015em]">Have a project in mind?</h2>
+          <h2 className="text-[clamp(40px,5.4vw,82px)] leading-[1.05] font-light tracking-[-0.015em]">Have a project in mind?</h2>
           <a
             href={`mailto:${site.email}`}
-            className="font-serif text-[clamp(22px,2vw,30px)] break-all italic underline decoration-star decoration-2 underline-offset-[7px]"
+            className="text-[clamp(22px,2vw,30px)] break-all underline decoration-star decoration-2 underline-offset-[7px]"
           >
             {site.email} <ArrowRightIcon className="inline size-[0.8em]" aria-hidden />
           </a>
@@ -62,7 +62,7 @@ export function SiteFooter() {
             </p>
             <p className="text-[26px] leading-tight font-black tracking-[0.01em] uppercase wdth-140">{site.name}</p>
             <p className={`max-w-[24em] ${reading} leading-normal text-muted`}>
-              Set in Roboto Flex and Bodoni Moda. Moon from NASA&apos;s Scientific Visualization Studio. The colours follow
+              Set in Roboto Flex. Moon from NASA&apos;s Scientific Visualization Studio. The colours follow
               your clock: Day from 6 AM, Night from 6 PM.
             </p>
           </div>

@@ -124,7 +124,7 @@ test.describe("header", () => {
   });
 });
 
-test("fonts: Roboto Flex and Bodoni Moda, served from the site itself (ADR-0001)", async ({ page }) => {
+test("fonts: Roboto Flex alone, served from the site itself (ADR-0002)", async ({ page }) => {
   const google: string[] = [];
   page.on("request", (r) => /fonts\.(googleapis|gstatic)\.com/.test(r.url()) && google.push(r.url()));
   await page.goto("/");
@@ -134,18 +134,20 @@ test("fonts: Roboto Flex and Bodoni Moda, served from the site itself (ADR-0001)
     return [...document.fonts].map((face) => face.family).join(", ");
   });
   expect(families).toContain("Roboto Flex");
-  expect(families).toContain("Bodoni Moda");
+  expect(families).not.toContain("Bodoni");
   expect(families).not.toContain("Geist");
-  expect(await page.locator("h1").evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Roboto Flex");
+  for (const selector of ["h1", "#work p", "#experience li p", "footer"]) {
+    expect(await page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontFamily), selector).toContain("Roboto Flex");
+  }
   expect(google).toEqual([]);
 });
 
-test("case studies: the way back leads to Selected work, and the reading text is in Bodoni Moda", async ({ page }) => {
+test("case studies: the way back leads to Selected work, and the text is in Roboto Flex", async ({ page }) => {
   await page.goto("/projects/hoshikopi");
   await expect(page.getByRole("link", { name: "All projects" })).toHaveAttribute("href", "/#work");
   const family = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontFamily);
   expect(await family("h1")).toContain("Roboto Flex");
-  expect(await family("main header p")).toContain("Bodoni Moda");
+  expect(await family("main header p")).toContain("Roboto Flex");
 });
 
 test("case studies: each screenshot in A closer look shows its phone version in the corner", async ({ page }) => {
@@ -184,7 +186,7 @@ test.describe("hero", () => {
     const lines = await h1.evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
     expect(lines).toBeLessThanOrEqual(3.05);
     const line = page.locator("h1 + p");
-    expect(await line.evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Bodoni Moda");
+    expect(await line.evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Roboto Flex");
     const links = line.getByRole("link");
     await expect(links).toHaveText(["Hoshikopi", "Hoshimono", "Hoshiask"]);
     for (const [i, slug] of ["hoshikopi", "hoshimono", "hoshiask"].entries()) {

@@ -51,8 +51,8 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           <h1 className="text-4xl font-extrabold tracking-[-0.01em] wdth-125 md:text-5xl">{project.name}</h1>
           <EditLink path={`collection/projects/item/${project.slug}`} label={`Edit ${project.name}`} />
         </div>
-        <p className="mt-4 font-serif text-xl leading-snug text-balance">{project.tagline}</p>
-        <p className="mt-4 max-w-[62ch] font-serif text-[17px] leading-relaxed text-muted">{project.summary}</p>
+        <p className="mt-4 text-xl leading-snug text-balance">{project.tagline}</p>
+        <p className="mt-4 max-w-[62ch] leading-relaxed text-muted">{project.summary}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           {project.live && (
             <LinkButton href={project.live}>
@@ -80,7 +80,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
               <h2 className="text-2xl font-semibold tracking-tight">What it does</h2>
               <ul className="mt-6 space-y-4">
                 {project.features.map((feature) => (
-                  <li key={feature} className="font-serif text-[17px] leading-relaxed text-muted">
+                  <li key={feature} className="leading-relaxed text-muted">
                     {feature}
                   </li>
                 ))}
@@ -94,7 +94,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                 {project.build.map((item) => (
                   <div key={item.title}>
                     <dt className="font-medium">{item.title}</dt>
-                    <dd className="mt-2 font-serif text-[15px] leading-relaxed text-muted">{item.body}</dd>
+                    <dd className="mt-2 text-sm leading-relaxed text-muted">{item.body}</dd>
                   </div>
                 ))}
               </dl>
