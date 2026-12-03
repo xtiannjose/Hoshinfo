@@ -264,6 +264,21 @@ test("contact: the footer holds the page's one email link, the year and the moon
   }
 });
 
+test("back to top: a round button once the header is out of view, which brings the header back", async ({ page }) => {
+  for (const path of ["/", "/projects/hoshikopi"]) {
+    await page.goto(path);
+    const button = page.getByRole("link", { name: "Back to top" });
+    await expect(button).toBeHidden(); // out of sight, the tab order and screen readers at the top
+    await page.locator("footer").scrollIntoViewIfNeeded();
+    await expect(button).toBeVisible();
+    const box = await button.boundingBox();
+    expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
+    await button.click();
+    await expect(page.getByRole("banner")).toBeInViewport();
+    await expect(button).toBeHidden();
+  }
+});
+
 test("edit pencils: hidden from visitors, shown to the signed-in owner", async ({ page, context }) => {
   const pencils = page.locator('a[href^="/keystatic/"]');
   await page.goto("/");
