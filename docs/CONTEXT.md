@@ -21,7 +21,7 @@ Next.js 16.4 with Cache Components (`next.config.ts`), React 19, TypeScript, Tai
 | Built from | the working tree | `main`, by Vercel |
 | Editor saves | files in `content/` and `public/shots/`, committed like any change | a commit to `main` per save |
 
-The **host** is Vercel. With Deployment Checks on, a production deploy goes live only after CI's "Lint, build and browser tests" job passes. A bad deploy goes back first with Instant Rollback on the project's Production Deployment tile, an owner step (agents have no Vercel access), then a revert pull request (`docs/workflow/WORKFLOW.md` section 4, step 9). After a rollback Vercel stops promoting new production deploys, so once the revert is merged the owner promotes its deploy (Manage on the same tile, then Confirm). The site needs no settings; the live editor needs the four Keystatic variables, which live in `.env` and the Vercel project, never in git.
+The **host** is Vercel. Its Deployment Checks are on (Settings, Build and Deployment, Deployment Checks; confirmed 2026-12-03), so a production deploy goes live only after CI's "Lint, build and browser tests" job passes. A bad deploy goes back first with Instant Rollback on the project's Production Deployment tile, an owner step (agents have no Vercel access), then a revert pull request (`docs/workflow/WORKFLOW.md` section 4, step 9). After a rollback Vercel stops promoting new production deploys, so once the revert is merged the owner promotes its deploy (Manage on the same tile, then Confirm). The site needs no settings; the live editor needs the four Keystatic variables, which live in `.env` and the Vercel project, never in git.
 
 ## 4. Commands
 
