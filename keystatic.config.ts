@@ -196,7 +196,7 @@ export default config({
                 name: text("Tool name", "Match how projects write it in their stack, without the version."),
                 logo: fields.text({
                   label: "Logo",
-                  description: "Not shown since the editorial redesign; kept until it and the simple-icons package go (T-9 in docs/BACKLOG.md).",
+                  description: "Not shown since the editorial redesign; kept until the owner removes it with the role Stack field (T-9 in docs/BACKLOG.md).",
                 }),
               }),
               { label: "Tools", itemLabel: (props) => props.fields.name.value },
