@@ -2,13 +2,13 @@
 
 | | |
 | --- | --- |
-| Status | Approved |
+| Status | Built |
 | Updated | 2026-12-03 |
-| Related | `src/app/(site)/page.tsx`, `src/components/site-header.tsx`, `src/components/section-nav.tsx`, `src/components/project-carousel.tsx`, `src/components/site-footer.tsx`, `src/app/globals.css`, `e2e/site.spec.ts` |
+| Related | ADR-0001 (`docs/adr/0001-roboto-flex-and-bodoni-moda.md`), T-9 (`docs/BACKLOG.md`), `src/app/(site)/page.tsx`, `src/components/site-header.tsx`, `src/components/clock.tsx`, `src/components/site-footer.tsx`, `src/components/shot.tsx`, `src/app/globals.css`, `e2e/site.spec.ts` |
 
 ## 1. Problem
 
-The site reads like a developer template: a carousel at the top, framed screenshots, rows of buttons and round icon buttons. The owner wants it to read as a designer's portfolio, after the editorial style of amlan.me, while keeping what is Hoshinfo's own: the Day and Night palettes that follow Manila time, the star, and the case studies.
+The site reads like a developer template: a carousel at the top, framed screenshots, rows of buttons and round icon buttons. The owner wants it to read as a designer's portfolio, after the editorial style of amlan.me, while keeping what is Hoshinfo's own: the Day and Night palettes that follow the visitor's clock, the star, and the case studies.
 
 ## 2. Approaches
 
@@ -52,3 +52,4 @@ None of them adds a package. B replaces Geist (`docs/CONTEXT.md` section 2) with
 | 2026-12-03 | Approved as B; iOne projects first; a display typeface and a richer footer added; the mock-up gained typeface and opening-line options | The owner's review of the first mock-up |
 | 2026-12-03 | Roboto Flex and Bodoni Moda chosen in place of Geist; the moon added to the hero; the footer combines amlan.me's and marcyen.com's | The owner's review of the second mock-up |
 | 2026-12-03 | The header and hero form one band in the Night palette with stars, in both themes, apart from the sections below; the opening line is "I design and build web apps, from first sketch to production."; Watermelon UI is used for inspiration only, no code or packages; the typefaces are recorded as ADR-0001 | The owner's review of the third mock-up |
+| 2026-12-03 | Built on `feature/editorial-redesign`. Two criteria changed in section 3: the opening takes three lines at most from 1280 px up (was two), and the header shows Manila's local time while the switch shows the active theme (was the time and the current phase). Section 1 now says the palettes follow the visitor's clock | The owner approved the three-line opening in the mock-ups; the colours follow the visitor's clock (`src/components/theme.ts`), not Manila's, so a phase beside Manila's time could contradict them |
