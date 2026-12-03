@@ -16,13 +16,13 @@ npm run test:e2e   # Playwright checks against that build; first time: npx playw
 npm run qa         # before every commit: lint, the docs checks, the build, the audit
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint, the docs checks, the build and the Playwright checks on every pull request and every push to `main`, editor saves included. A second job runs Lighthouse (mobile, three runs, median) on the home page and a case study against the budgets in `lighthouserc.json`: performance 85, accessibility 95, best practices and SEO 100, layout shift under 0.1. Its reports are kept as a `lighthouse` artifact on the run for 7 days. The checks in `e2e/` cover every page at four widths (no errors, no sideways scroll, link previews), the 404 pages, WCAG 2.2 AA in Day and Night with axe, the skip link, the header's columns, the clock-driven theme with Manila's time, the fonts served from the site, the hero and its Night band, the order and links of Selected work, the home sections' label-left layout, the footer's one email link and colophon, the case studies' way back and their phone insets, the old `#projects` link, the editor's pencils, the security headers, and `robots.txt` and the sitemap.
+CI (`.github/workflows/ci.yml`) runs lint, the docs checks, the build and the Playwright checks on every pull request and every push to `main`, editor saves included. A second job runs Lighthouse (mobile, three runs, median) on the home page and a case study against the budgets in `lighthouserc.json`: performance 85, accessibility 95, best practices and SEO 100, layout shift under 0.1. Its reports are kept as a `lighthouse` artifact on the run for 7 days. The checks in `e2e/` cover every page at four widths (no errors, no sideways scroll, link previews), the 404 pages, WCAG 2.2 AA in Day and Night with axe, the skip link, the header's columns, the clock-driven theme with Manila's time, the fonts served from the site, the hero and its Night band, the order, labels and links of Selected work, the home sections' label-left layout, the footer's one email link and the moon's credit, the Back to top button, the case studies' way back and their phone insets, the old `#projects` link, the editor's pencils, the security headers, and `robots.txt` and the sitemap.
 
 ## Where things are
 
 | What | Where |
 | --- | --- |
-| Name, role, location, links, email, the hero's headline and line, the line under Selected work | `content/site.json` |
+| Name, role, location, links, email, the hero's headline, the line under Selected work | `content/site.json` |
 | Experience, Toolbox | `content/experience.json`, `content/toolbox.json` |
 | Projects and case studies | `content/projects/<address>.json` |
 | The pages the browser checks and the sitemap list | every file in `content/projects/`, read by `e2e/site.spec.ts` and `src/app/sitemap.ts`: a new case study needs no other edit |
