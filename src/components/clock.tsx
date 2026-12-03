@@ -25,3 +25,13 @@ export function ManilaTime() {
   // min-h keeps the line's height before the time arrives, so nothing below it moves.
   return <p className="min-h-[1lh] text-ink tabular-nums">{text}</p>;
 }
+
+const never = () => () => {};
+
+/**
+ * This year, for the copyright line. Filled in after hydration like the time above: the prerender may not
+ * read the clock, and a year fixed at build time would go stale until the next deploy.
+ */
+export function Year() {
+  return useSyncExternalStore(never, () => new Date().getFullYear(), () => null);
+}

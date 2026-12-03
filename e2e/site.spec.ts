@@ -210,16 +210,23 @@ test("home sections: the label on the left from 1280 px, one column at 375 px", 
   }
 });
 
-test("contact: Get in touch emails the owner", async ({ page }) => {
-  await page.goto("/");
-  const contact = page.getByRole("link", { name: "Get in touch" });
-  await expect(contact).toHaveCount(2); // under the page title and in the footer
-  for (const link of await contact.all()) await expect(link).toHaveAttribute("href", /^mailto:[^@\s]+@[^@\s]+\.\w+$/);
-  expect(await page.getByRole("link", { name: /^Email / }).count()).toBeGreaterThan(0); // footer icon, and the header's from lg up
+test("contact: the footer holds the page's one email link, the colophon and the year", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 10, 19, 10));
+  for (const path of ["/", "/projects/hoshikopi"]) {
+    await page.goto(path);
+    await expect(page.locator('a[href^="mailto:"]')).toHaveCount(1);
+    const footer = page.locator("footer#contact");
+    await expect(footer.getByRole("link", { name: /@/ })).toHaveAttribute("href", /^mailto:[^@\s]+@[^@\s]+\.\w+$/);
+    await expect(footer.getByRole("heading", { name: "Have a project in mind?" })).toBeVisible();
+    // The colours follow the visitor's clock (src/components/theme.ts), not Manila's.
+    await expect(footer).toContainText("The colours follow your clock: Day from 6 AM, Night from 6 PM.");
+    await expect(footer).toContainText("© 2026 Christian Jose"); // filled in after hydration, never at build time
+    await expect(footer.getByRole("link", { name: "Back to top" })).toHaveAttribute("href", "#top");
+  }
 });
 
 test("edit pencils: hidden from visitors, shown to the signed-in owner", async ({ page, context }) => {
-  const pencils = page.locator('a[href^="/keystatic/"]:not([inert] *)');
+  const pencils = page.locator('a[href^="/keystatic/"]');
   await page.goto("/");
   await expect(pencils).toHaveCount(0);
   await context.addCookies([{ name: "keystatic-gh-access-token", value: "x", domain: "localhost", path: "/" }]);
