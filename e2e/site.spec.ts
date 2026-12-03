@@ -137,6 +137,14 @@ test("fonts: Roboto Flex and Bodoni Moda, served from the site itself (ADR-0001)
   expect(google).toEqual([]);
 });
 
+test("case studies: the way back leads to Selected work, and the reading text is in Bodoni Moda", async ({ page }) => {
+  await page.goto("/projects/hoshikopi");
+  await expect(page.getByRole("link", { name: "All projects" })).toHaveAttribute("href", "/#work");
+  const family = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(await family("h1")).toContain("Roboto Flex");
+  expect(await family("main header p")).toContain("Bodoni Moda");
+});
+
 test("case studies show How it fits together: numbered tiers, plain words, technical names", async ({ page }) => {
   await page.goto("/projects/hoshiask");
   const diagram = page.locator("section[aria-labelledby=architecture-title]");
