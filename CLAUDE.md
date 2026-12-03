@@ -10,7 +10,7 @@ Instructions for Claude Code. How we work is in `docs/workflow/WORKFLOW.md` (fro
 
 - Look at a visible change in the running app, not only in tests (the `run` skill starts it and takes screenshots).
 - The review pass before a pull request (`docs/workflow/WORKFLOW.md` section 4, step 13) is the `code-review` skill with the branch as its target, plus `security-review` when that step asks for it.
-- A spec group's readiness review uses EGM's reviewers, sent as fresh agents (`docs/workflow/PROMPTS.md`, "Readiness review").
+- A spec group's readiness review uses EGM's reviewers, sent as fresh agents (`docs/workflow/PROMPTS.md`, "Readiness review"); the EGM plugin must be installed on the computer, and switched off, for its files to be there.
 
 ## Agents
 
