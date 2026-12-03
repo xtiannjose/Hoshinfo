@@ -28,7 +28,8 @@ export function SiteHeader() {
     <header className="relative z-10">
       <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-start gap-x-12 gap-y-6 border-b border-line pt-7 pb-6">
-          <div className="flex-[1_1_260px]">
+          {/* Its own row below 1024 px, so the three columns below it stay side by side. */}
+          <div className="flex-[1_1_100%] lg:flex-[1_1_260px]">
             <Link href="/" className="inline-flex items-center gap-3">
               <Boop rotate={24} scale={1.18} fromParent>
                 <StarIcon weight="fill" className="size-6 text-star" aria-hidden />
