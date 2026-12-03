@@ -16,9 +16,8 @@ From `package.json` at that commit (Next and React pinned exactly, the rest care
 ## Counts
 
 - 15 decision records in `docs/adr` (0001 to 0015).
-- Last green CI run on `main` (GitHub Actions run 45108802071, 2026-11-23, job "Lint, types and tests"): 575 Vitest tests passed in 73 files. Playwright does not run in that CI, so its count comes from a local run.
-
-The case study still says 193 Vitest tests, 194 Playwright tests and 14 decision records; T-5 in `docs/BACKLOG.md` brings it up to date.
+- Last green CI run on `main` (GitHub Actions run 45108802071, 2026-11-23, job "Lint, types and tests"): 575 Vitest tests passed in 73 files.
+- 335 Playwright tests in 21 files: `npx playwright test --list` at that commit, counting each of its three projects (phone, desktop, cafe-wide). Playwright does not run in Hoshikopi's CI.
 
 ## Other facts on the page
 

@@ -45,10 +45,12 @@ Versions installed from `package-lock.json` (package.json pins Next and React ex
 
 ## Counts
 
-- 22 Architecture Decision Records in `docs/adr` (0001 to 0022).
+Checked again 2026-12-03 against `main` at commit 72c5d4d (2026-11-14):
+
+- 23 Architecture Decision Records in `docs/adr` (0001 to 0023).
 - 36 Vitest test files (14 in `src`, 22 in `tests`) and 25 Playwright spec files in `e2e`.
-- Last green CI run on `main` (run 41310345102, 1 Nov 2026, jobs check, e2e and lighthouse all passed): 391 Vitest tests passed in 36 files; 81 Playwright tests passed and 1 skipped.
-- 13 domain modules in `src/modules`, 26 database migrations.
+- Last green CI run on `main` (run 43539550594, 14 Nov 2026, jobs check, e2e and lighthouse all passed): 396 Vitest tests passed in 36 files; 83 Playwright tests passed and 1 skipped.
+- 13 domain modules in `src/modules`, 28 database migrations.
 - Seed data: 155 Products in 41 categories (9 top level), 3 recipes, 3 delivery Zones, 6 delivery slots a day.
 
 ## Standout features and decisions
