@@ -12,7 +12,7 @@ export default defineConfig({
   use: { baseURL: "http://localhost:3000", trace: "retain-on-failure" },
   // Desktop Chrome, and Safari's engine on an iPhone (where most phone visitors are). For Firefox and
   // desktop Safari too, add { name: "firefox", use: devices["Desktop Firefox"] } and
-  // { name: "webkit", use: devices["Desktop Safari"] } and run `npx playwright install firefox webkit`.
+  // { name: "webkit", use: devices["Desktop Safari"] } and run `npx playwright install firefox` (WebKit is already installed for the iphone project).
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "iphone", use: { ...devices["iPhone 15"] } },
