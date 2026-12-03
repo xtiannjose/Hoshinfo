@@ -1,0 +1,26 @@
+# Hoshikopi: fact sheet
+
+Where the numbers on Hoshikopi's case study (`content/projects/hoshikopi.json`) come from. Hoshikopi is the website of an invented cafe: the menu, order-ahead pickup, a Stars loyalty card, events and a Bar Screen for the baristas.
+
+Checked 2026-12-03 against Hoshikopi's `main` at commit 3eb0d48 (2026-11-23).
+
+## Stack
+
+From `package.json` at that commit (Next and React pinned exactly, the rest caret ranges):
+
+- Next.js 16.4.6, React 19.3.1, TypeScript 5
+- Prisma 7.10.1 (`prisma`, `@prisma/client`) on PostgreSQL
+- Tailwind CSS 4, Better Auth 1.7.25
+- Vitest 5.1.1, Playwright 1.65.1
+
+## Counts
+
+- 15 decision records in `docs/adr` (0001 to 0015).
+- Last green CI run on `main` (GitHub Actions run 45108802071, 2026-11-23, job "Lint, types and tests"): 575 Vitest tests passed in 73 files. Playwright does not run in that CI, so its count comes from a local run.
+
+The case study still says 193 Vitest tests, 194 Playwright tests and 14 decision records; T-5 in `docs/BACKLOG.md` brings it up to date.
+
+## Other facts on the page
+
+- Pickup in 15-minute windows. Proof: `docs/adr/0007-pickup-windows-and-capacity.md`.
+- The palette turns to Night at 18:00 (6 PM) Manila time. Proof: `docs/adr/0010-theme-follows-manila-time.md`.
