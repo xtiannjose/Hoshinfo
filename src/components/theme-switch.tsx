@@ -1,13 +1,15 @@
 "use client";
 
+import { StarIcon, SunIcon, TimerIcon } from "@phosphor-icons/react";
 import { useLayoutEffect, useSyncExternalStore } from "react";
 
 import { THEME_KEY, type ThemeChoice } from "@/components/theme";
 
+// Auto runs on the clock, hence the stopwatch.
 const choices = [
-  { value: "auto", label: "Auto" },
-  { value: "day", label: "Day" },
-  { value: "night", label: "Night" },
+  { value: "auto", label: "Auto", Icon: TimerIcon },
+  { value: "day", label: "Day", Icon: SunIcon },
+  { value: "night", label: "Night", Icon: StarIcon },
 ] as const;
 
 /** The <head> script's palette pick (components/theme.ts), run again. */
@@ -47,7 +49,10 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** Auto follows the visitor's clock; Day or Night pins one. Three small words; the chosen one is underlined in gold. */
+/**
+ * Auto follows the visitor's clock; Day or Night pins one. A pill of three icons, the chosen one filled;
+ * in the header's Night band its tokens are Night's, so it reads the same in both themes.
+ */
 export function ThemeSwitch() {
   const current = useSyncExternalStore(subscribe, read, () => "auto");
   // In development React's Strict Mode remount clears data-theme from <html>; put it back before paint.
@@ -57,13 +62,13 @@ export function ThemeSwitch() {
   }, []);
 
   return (
-    <fieldset className="flex gap-3">
+    <fieldset className="inline-flex rounded-full border border-line p-0.5">
       <legend className="sr-only">Colours</legend>
-      {choices.map(({ value, label }) => (
+      {choices.map(({ value, label, Icon }) => (
         <label
           key={value}
           title={label}
-          className="cursor-pointer py-1 text-[13px] tracking-[0.04em] text-muted uppercase decoration-star decoration-2 underline-offset-[5px] transition-colors hover:text-ink has-checked:text-ink has-checked:underline has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-star-ink"
+          className="relative grid size-8 cursor-pointer place-items-center rounded-full text-muted transition-colors hover:text-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-star-ink"
         >
           <input
             type="radio"
@@ -73,7 +78,8 @@ export function ThemeSwitch() {
             onChange={() => choose(value)}
             className="sr-only"
           />
-          {label}
+          <Icon className="size-4" aria-hidden />
+          <span className="sr-only">{label}</span>
         </label>
       ))}
     </fieldset>
