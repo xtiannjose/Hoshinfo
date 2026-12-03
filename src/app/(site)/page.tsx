@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 
 import { EditLink } from "@/components/edit-link";
-import { Shot } from "@/components/shot";
+import { PhoneInset, Shot } from "@/components/shot";
 import {
   getExperience,
   getProjects,
@@ -293,7 +293,6 @@ function Entry({
 
 /** A 16:10 tinted backdrop with the desktop screen inset and, when there is one, the phone screen over its corner. */
 function Cover({ shot, tint }: { shot?: ShotData; tint: number }) {
-  const shadow = "shadow-[0_24px_60px_var(--shadow)]";
   // Five backdrops per theme, --tint-1 to --tint-5 in globals.css, taken in turn.
   return (
     <div className="relative aspect-[16/10] overflow-hidden rounded-[6px]" style={{ background: `var(--tint-${(tint % 5) + 1})` }}>
@@ -302,15 +301,9 @@ function Cover({ shot, tint }: { shot?: ShotData; tint: number }) {
           <Shot
             shot={shot}
             sizes="(min-width: 1408px) 850px, (min-width: 1024px) 60vw, 80vw"
-            className={`absolute top-[9%] rounded-[6px] ${shadow} ${shot.phone ? "left-[6%] w-[74%]" : "left-[9%] w-[82%]"}`}
+            className={`absolute top-[9%] rounded-[6px] shadow-[0_24px_60px_var(--shadow)] ${shot.phone ? "left-[6%] w-[74%]" : "left-[9%] w-[82%]"}`}
           />
-          {shot.phone && (
-            <Shot
-              shot={shot.phone}
-              sizes="(min-width: 1408px) 170px, (min-width: 1024px) 12vw, 16vw"
-              className={`absolute right-[6%] bottom-[7%] w-[16%] rounded-[14px] border-3 border-[#0d0d0f] ${shadow}`}
-            />
-          )}
+          {shot.phone && <PhoneInset shot={shot.phone} sizes="(min-width: 1408px) 170px, (min-width: 1024px) 12vw, 16vw" />}
         </>
       ) : (
         <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">

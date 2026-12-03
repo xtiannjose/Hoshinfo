@@ -20,6 +20,8 @@
   --tint-4: #cfd6bd;
   --tint-5: #c8d2df;
   --shadow: rgb(60 38 16 / 0.26);
+  /* A phone's dark rim around its screenshot, the same in both themes. */
+  --rim: #0d0d0f;
   color-scheme: light;
 }
 
@@ -79,6 +81,7 @@ header:has(~ main .band) {
   --color-star: var(--star);
   --color-star-ink: var(--star-ink);
   --color-star-soft: var(--star-soft);
+  --color-rim: var(--rim);
   /* ADR-0001: Roboto Flex is the default; font-serif is Bodoni Moda, for reading text. */
   --font-sans: var(--font-roboto-flex);
   --font-serif: var(--font-bodoni-moda);

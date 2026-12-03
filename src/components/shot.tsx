@@ -30,3 +30,14 @@ export function Shot({
     />
   );
 }
+
+/** A phone screen over the bottom-right corner of a desktop one; the parent must be positioned. */
+export function PhoneInset({ shot, sizes }: { shot: ShotData; sizes: string }) {
+  return (
+    <Shot
+      shot={shot}
+      sizes={sizes}
+      className="pointer-events-none absolute right-[6%] bottom-[7%] w-[16%] rounded-[14px] border-3 border-rim shadow-[0_18px_40px_var(--shadow)]"
+    />
+  );
+}

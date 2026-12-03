@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { Architecture } from "@/components/architecture";
 import { EditLink } from "@/components/edit-link";
 import { LinkButton, StackList } from "@/components/link-button";
-import { Shot } from "@/components/shot";
+import { PhoneInset, Shot } from "@/components/shot";
 import { getProject, readProjects } from "@/content";
 
 // Every known case study is prerendered whole, so it still opens instantly; only an unknown address
@@ -118,7 +118,10 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           <div className="mt-8 grid gap-x-8 gap-y-12 md:grid-cols-2">
             {desktops.map((shot, i) => (
               <figure key={shot.src} className={i === 0 && desktops.length % 2 === 1 ? "md:col-span-2" : undefined}>
-                <Shot shot={shot} sizes={i === 0 && desktops.length % 2 === 1 ? "(min-width: 1408px) 1344px, 100vw" : "(min-width: 768px) 660px, 100vw"} />
+                <div className="relative">
+                  <Shot shot={shot} sizes={i === 0 && desktops.length % 2 === 1 ? "(min-width: 1408px) 1344px, 100vw" : "(min-width: 768px) 660px, 100vw"} />
+                  {shot.phone && <PhoneInset shot={shot.phone} sizes="(min-width: 768px) 220px, 16vw" />}
+                </div>
                 <figcaption className="mt-3 text-sm text-muted">{shot.caption}</figcaption>
               </figure>
             ))}

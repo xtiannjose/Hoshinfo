@@ -145,6 +145,19 @@ test("case studies: the way back leads to Selected work, and the reading text is
   expect(await family("main header p")).toContain("Bodoni Moda");
 });
 
+test("case studies: each screenshot in A closer look shows its phone version in the corner", async ({ page }) => {
+  type Screen = { kind?: string; phone?: string | null };
+  const gallery: Screen[] = JSON.parse(fs.readFileSync("content/projects/hoshikopi.json", "utf8")).gallery;
+  const phones = gallery.filter((shot) => (shot.kind ?? "desktop") === "desktop" && shot.phone).length;
+  expect(phones).toBeGreaterThan(0);
+  await page.goto("/projects/hoshikopi");
+  await scrollThrough(page);
+  const closer = page.locator("section", { has: page.getByRole("heading", { name: "A closer look" }) });
+  const insets = closer.getByRole("img", { name: /, on a phone$/ });
+  await expect(insets).toHaveCount(phones);
+  for (const inset of await insets.all()) await expect(inset).toBeVisible();
+});
+
 test("case studies show How it fits together: numbered tiers, plain words, technical names", async ({ page }) => {
   await page.goto("/projects/hoshiask");
   const diagram = page.locator("section[aria-labelledby=architecture-title]");
