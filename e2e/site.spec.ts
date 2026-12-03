@@ -249,18 +249,18 @@ test("home sections: the label on the left from 1280 px, one column at 375 px", 
   await expect(page.locator("#experience > div:first-child > p")).toHaveText(/^\d{4} - (\d{4}|Now)$/);
 });
 
-test("contact: the footer holds the page's one email link, the colophon and the year", async ({ page }) => {
+test("contact: the footer holds the page's one email link, the year and the moon's credit", async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 10, 19, 10));
   for (const path of ["/", "/projects/hoshikopi"]) {
     await page.goto(path);
     await expect(page.locator('a[href^="mailto:"]')).toHaveCount(1);
     const footer = page.locator("footer#contact");
-    await expect(footer.getByRole("link", { name: /@/ })).toHaveAttribute("href", /^mailto:[^@\s]+@[^@\s]+\.\w+$/);
-    await expect(footer.getByRole("heading", { name: "Have a project in mind?" })).toBeVisible();
-    // The colours follow the visitor's clock (src/components/theme.ts), not Manila's.
-    await expect(footer).toContainText("The colours follow your clock: Day from 6 AM, Night from 6 PM.");
+    const mail = footer.locator('a[href^="mailto:"]');
+    await expect(mail).toHaveAttribute("href", /^mailto:[^@\s]+@[^@\s]+\.\w+$/);
+    expect(`mailto:${(await mail.innerText()).trim()}`).toBe(await mail.getAttribute("href")); // shown as the address
     await expect(footer).toContainText("© 2026 Christian Jose"); // filled in after hydration, never at build time
-    await expect(footer.getByRole("link", { name: "Back to top" })).toHaveAttribute("href", "#top");
+    await expect(footer).toContainText("Moon: NASA's Scientific Visualization Studio");
+    await expect(footer).not.toContainText("Have a project in mind?");
   }
 });
 
