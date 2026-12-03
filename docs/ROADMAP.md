@@ -4,8 +4,8 @@ The one status file: where the project stands, what is open in what order, and w
 
 ## Now (2026-12-03)
 
-- **Done:** the way of working comes from Hoshiflow, the owner's workflow kit (`docs/workflow/`), with this project's part in `docs/CONTEXT.md`; Hoshinfo is one of the kit's two pilots. The first docs check ran and its defects are fixed or filed; the case studies' numbers match their fact sheets (T-5).
-- **Next:** the owner's steps: confirm Vercel's Deployment Checks are on (`docs/CONTEXT.md` section 3), then T-3, T-6 and T-7. After them, the first monthly check (below). The other open items are in `docs/BACKLOG.md`.
+- **Done:** the way of working comes from Hoshiflow, the owner's workflow kit (`docs/workflow/`), with this project's part in `docs/CONTEXT.md`; the first docs check ran and its defects are fixed or filed. The editorial redesign is live (PR #32, `docs/specs/editorial-redesign.md`, ADR-0002), `simple-icons` is gone (PR #33), and pull requests merge as merge commits only (T-3).
+- **Next:** the owner's steps: confirm Vercel's Deployment Checks are on (`docs/CONTEXT.md` section 3), then T-6 and T-7. After them, the first monthly check (below), with Next.js 16.5.0 waiting. The other open items are in `docs/BACKLOG.md`.
 
 ## Always on
 
