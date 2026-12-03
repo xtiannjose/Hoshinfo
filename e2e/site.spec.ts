@@ -96,7 +96,7 @@ test.describe("header", () => {
     await expect(header.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "#contact");
   });
 
-  test("Day and Night follow the visitor's clock; the header shows Manila's time and the phase; a pinned choice survives a reload", async ({
+  test("Day and Night follow the visitor's clock; the header shows Manila's time, the switch the active theme; a pinned choice survives a reload", async ({
     page,
   }) => {
     const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
@@ -108,16 +108,19 @@ test.describe("header", () => {
     await page.clock.setFixedTime(morning);
     await page.goto("/");
     expect(await theme()).toBe("day");
-    await expect.poll(shown).toContain(`${manila(morning)} · Day`);
+    await expect.poll(shown).toContain(manila(morning));
+    expect(await shown()).not.toMatch(/· (Day|Night)/); // the switch shows the theme, not a phase beside the time
+    await expect(page.getByRole("radio", { name: "Auto" })).toBeChecked();
     const evening = new Date(2026, 10, 19, 20);
     await page.clock.setFixedTime(evening);
     await page.reload();
     expect(await theme()).toBe("night");
-    await expect.poll(shown).toContain(`${manila(evening)} · Night`);
+    await expect.poll(shown).toContain(manila(evening));
     await page.getByTitle("Day").click();
-    await expect.poll(shown).toContain(`${manila(evening)} · Day`);
+    await expect(page.getByRole("radio", { name: "Day" })).toBeChecked();
     await page.reload();
     expect(await theme()).toBe("day");
+    await expect(page.getByRole("radio", { name: "Day" })).toBeChecked();
   });
 });
 
