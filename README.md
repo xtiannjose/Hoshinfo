@@ -2,7 +2,7 @@
 
 Christian Jose's portfolio: the Hoshi projects ([Hoshikopi](https://github.com/xtiannjose/Hoshikopi), [Hoshimono](https://github.com/xtiannjose/Hoshimono), [Hoshiask](https://github.com/xtiannjose/Hoshiask)) with screenshots and short case studies, plus a look at work built at iOne Resources (no links: that code is private).
 
-Next.js 16 (Cache Components), TypeScript, Tailwind CSS 4, Geist and Phosphor icons, with [Keystatic](https://keystatic.com) as the editor. Every page is prerendered; there is no database: content is JSON in `content/`.
+Next.js 16 (Cache Components), TypeScript, Tailwind CSS 4, Roboto Flex and Bodoni Moda (ADR-0001) and Phosphor icons, with [Keystatic](https://keystatic.com) as the editor. Every page is prerendered; there is no database: content is JSON in `content/`.
 
 **How we work:** `docs/workflow/WORKFLOW.md`, from Hoshiflow, the owner's workflow kit, with this project's own part in `docs/CONTEXT.md`.
 
@@ -16,13 +16,13 @@ npm run test:e2e   # Playwright checks against that build; first time: npx playw
 npm run qa         # before every commit: lint, the docs checks, the build, the audit
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint, the docs checks, the build and the Playwright checks on every pull request and every push to `main`, editor saves included. A second job runs Lighthouse (mobile, three runs, median) on the home page and a case study against the budgets in `lighthouserc.json`: performance 85, accessibility 95, best practices and SEO 100, layout shift under 0.1. Its reports are kept as a `lighthouse` artifact on the run for 7 days. The checks in `e2e/` cover every page at four widths (no errors, no sideways scroll, link previews), the 404 pages, WCAG 2.2 AA in Day and Night with axe, the skip link, the Projects dropdown, the clock-driven theme, the carousel fitting on screen, the editor's pencils, the security headers, and `robots.txt` and the sitemap.
+CI (`.github/workflows/ci.yml`) runs lint, the docs checks, the build and the Playwright checks on every pull request and every push to `main`, editor saves included. A second job runs Lighthouse (mobile, three runs, median) on the home page and a case study against the budgets in `lighthouserc.json`: performance 85, accessibility 95, best practices and SEO 100, layout shift under 0.1. Its reports are kept as a `lighthouse` artifact on the run for 7 days. The checks in `e2e/` cover every page at four widths (no errors, no sideways scroll, link previews), the 404 pages, WCAG 2.2 AA in Day and Night with axe, the skip link, the header's columns, the clock-driven theme with Manila's time and the phase, the fonts served from the site, the hero and its Night band, the order and links of Selected work, the home sections' label-left layout, the footer's one email link and colophon, the case studies' way back, the editor's pencils, the security headers, and `robots.txt` and the sitemap.
 
 ## Where things are
 
 | What | Where |
 | --- | --- |
-| Name, role, links, email, intro lines | `content/site.json` |
+| Name, role, location, links, email, the hero's headline and line, the line under Selected work | `content/site.json` |
 | Experience, Toolbox | `content/experience.json`, `content/toolbox.json` |
 | Projects and case studies | `content/projects/<address>.json` |
 | The pages the browser checks and the sitemap list | every file in `content/projects/`, read by `e2e/site.spec.ts` and `src/app/sitemap.ts`: a new case study needs no other edit |
@@ -31,7 +31,8 @@ CI (`.github/workflows/ci.yml`) runs lint, the docs checks, the build and the Pl
 | Editor fields | `keystatic.config.ts` |
 | How pages read the content | `src/content/index.ts` |
 | Where the numbers come from (test counts, versions, decisions) | `docs/facts/` |
-| Colours and motion | `src/app/globals.css` |
+| Colours, the Night band of the header and hero, and motion | `src/app/globals.css` |
+| The moon in the hero (NASA's Scientific Visualization Studio, public domain) | `public/moon.webp` |
 
 ## Editing
 
@@ -40,7 +41,7 @@ Open `/keystatic` to add or change projects, company work, experience, the toolb
 - **On your computer:** `npm run dev`, then http://127.0.0.1:3000/keystatic. Saving writes the files in `content/` and `public/shots/`; commit and push them like any change.
 - **On the live site:** https://cjose.dev/keystatic, after the one-time GitHub setup below. You sign in with GitHub, and only accounts with write access to this repository can save. Each save is a commit to `main`, which Vercel deploys in about a minute.
 
-Once you are signed in to the editor, pencil buttons appear on the site itself (on the page title, each section heading, each project and the case studies) and open that content's form; visitors never see them, and in `npm run dev` they always show.
+Once you are signed in to the editor, pencil buttons appear on the site itself (beside the hero, each section label, each project and the case studies) and open that content's form; visitors never see them, and in `npm run dev` they always show.
 
 Keystatic names screenshot files after their place in the form (`gallery/2/image.png`), so reordering screenshots renames their files; that is expected.
 

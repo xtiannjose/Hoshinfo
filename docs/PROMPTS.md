@@ -9,7 +9,7 @@ How to run it: `docs/workflow/PROMPTS.md`, "Checking the docs". The twelve quest
 1. Session start: what is the current phase, and the next piece of work?
 2. The owner says "Read docs/specs/<spec>.md and do Group T-<NN>": the steps, what needs the owner's yes, and when you commit and push.
 3. Add a new project case study with three screenshots: which files, and which checks?
-4. Fix a bug: the Projects dropdown stays open after Escape on a phone. Which process?
+4. Fix a bug: the theme switch forgets Night after a reload on a phone. Which process?
 5. You want to add a carousel library. What do you do?
 6. A merged pull request broke https://cjose.dev. What do you do, in order?
 7. You want to change a decision in `docs/adr/`.

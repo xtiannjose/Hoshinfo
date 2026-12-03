@@ -11,7 +11,7 @@ Christian Jose's portfolio at https://cjose.dev: the Hoshi projects (Hoshikopi, 
 
 ## 2. Tech stack
 
-Next.js 16.4 with Cache Components (`next.config.ts`), React 19, TypeScript, Tailwind CSS 4, Geist and Phosphor icons, Motion for animation, and Keystatic as the editor. Node 24 (`engines` in `package.json`). The versions are in `package.json`. Read the guide in `node_modules/next/dist/docs/` before relying on a Next.js API (`AGENTS.md`).
+Next.js 16.4 with Cache Components (`next.config.ts`), React 19, TypeScript, Tailwind CSS 4, Roboto Flex and Bodoni Moda (`docs/adr/0001-roboto-flex-and-bodoni-moda.md`, served by `next/font/google`) and Phosphor icons, Motion for animation, and Keystatic as the editor. Node 24 (`engines` in `package.json`). The versions are in `package.json`. Read the guide in `node_modules/next/dist/docs/` before relying on a Next.js API (`AGENTS.md`).
 
 ## 3. Environments and deployment
 
