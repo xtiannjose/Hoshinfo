@@ -287,6 +287,11 @@ test("back to top: a round button once the header is out of view, which brings t
     await expect(button).toBeVisible();
     const box = await button.boundingBox();
     expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
+    // At the very end of the page it covers none of the footer's text.
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const credit = await page.getByText("Moon: NASA's Scientific Visualization Studio").boundingBox();
+    const end = await button.boundingBox();
+    expect((credit?.y ?? 0) + (credit?.height ?? 0), "the credit ends above the button").toBeLessThanOrEqual(end?.y ?? 0);
     await button.click();
     await expect(page.getByRole("banner")).toBeInViewport();
     await expect(button).toBeHidden();

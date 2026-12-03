@@ -28,7 +28,8 @@ export function SiteFooter() {
             {site.name}
           </p>
         </div>
-        <div className="flex flex-wrap items-start justify-between gap-x-12 gap-y-8 border-t border-line pt-7 pb-9">
+        {/* pb-24: at the page's end the Back to top button (44 px, 16 to 24 px from the corner) clears the text. */}
+        <div className="flex flex-wrap items-start justify-between gap-x-12 gap-y-8 border-t border-line pt-7 pb-24">
           <nav aria-label="Footer" className="flex flex-[1_1_200px] flex-col items-start gap-2">
             {[
               ["Work", "/#work"],
