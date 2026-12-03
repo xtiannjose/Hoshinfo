@@ -144,7 +144,7 @@ export default config({
       schema: {
         brand: text("Brand", "The name in the header, e.g. Christian Jose."),
         name: text("Your name"),
-        role: text("Role", "Under your name, in sentence case, e.g. Software developer. The newest Experience entry's company follows it."),
+        role: text("Role", "Sentence case, e.g. Software developer. Opens the hero, before your location."),
         location: text("Location", "Where you work, e.g. Manila, Philippines. Shown in the header above Manila's time, and after your role in the hero."),
         headline: text("Headline", "The home page's opening line, set thin, e.g. I design and build web apps, from first sketch."),
         headlineEmphasis: text("Headline ending", "Set heavy and wide after the headline, e.g. to production."),
@@ -153,7 +153,7 @@ export default config({
         projectsIntro: paragraph("Selected work line", "The line under the Selected work label on the home page."),
         email: fields.text({
           label: "Contact email",
-          description: "Behind every \"Get in touch\" button and the envelope icon.",
+          description: "The footer's email link, the only one on the site.",
           validation: { isRequired: true, pattern: { regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "An email address" } },
         }),
         github: fields.url({ label: "GitHub profile", ...required }),

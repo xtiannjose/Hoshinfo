@@ -23,7 +23,7 @@
   color-scheme: light;
 }
 
-/* :is() so a browser without :has() still reads the Night theme. */
+/* Night, and the home page's band in both themes (below). :is() keeps the rule in a browser without :has(). */
 :is([data-theme="night"], .band, header:has(~ main .band)) {
   --bg: #141b2e;
   --surface: #1c2540;
