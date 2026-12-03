@@ -70,9 +70,6 @@ export type Role = {
   stack: string[];
 };
 
-/** `logo` is a Simple Icons path; tools without one get a generic glyph. */
-export type Tool = { name: string; logo?: string };
-
 // The JSON as Keystatic writes it. Optional fields can be missing, null or "".
 type RawScreen = { kind?: "desktop" | "phone"; image: string; alt: string; caption: string; phone?: string | null };
 type RawProject = Omit<Project, "slug" | "live" | "cover" | "phone" | "gallery" | "architecture"> & {
@@ -196,17 +193,11 @@ export const getWork = (): WorkItem[] =>
     shots: w.shots.map((s) => shot(s, "desktop")),
   }));
 
-/** The SVG path of a Simple Icons logo, by its slug. An unknown slug gets the generic glyph, not a failed build. */
-function logo(slug: string): string | undefined {
-  const file = path.join(process.cwd(), "node_modules/simple-icons/icons", `${path.basename(slug)}.svg`);
-  if (!slug || !fs.existsSync(file)) return undefined;
-  return fs.readFileSync(file, "utf8").match(/ d="([^"]+)"/)?.[1];
-}
-
-export const getToolbox = (): { group: string; tools: Tool[] }[] =>
-  read<{ groups: { name: string; tools: { name: string; logo: string }[] }[] }>("toolbox.json").groups.map((g) => ({
+/** The toolbox's groups and tool names. Its `logo` fields are no longer shown (T-9). */
+export const getToolbox = (): { group: string; tools: string[] }[] =>
+  read<{ groups: { name: string; tools: { name: string }[] }[] }>("toolbox.json").groups.map((g) => ({
     group: g.name,
-    tools: g.tools.map((t) => ({ name: t.name, logo: logo(t.logo) })),
+    tools: g.tools.map((t) => t.name),
   }));
 
 /** Names of the projects and work whose stack lists this tool, at any version ("Next.js 16" counts, "PHPUnit" is not "PHP"). */

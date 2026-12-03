@@ -1,10 +1,9 @@
-import { ArrowRightIcon, ArrowUpRightIcon, LockSimpleIcon, TestTubeIcon } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon, ArrowUpRightIcon, LockSimpleIcon } from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 
 import { EditLink } from "@/components/edit-link";
-import { StackList } from "@/components/link-button";
 import { Shot } from "@/components/shot";
 import {
   getExperience,
@@ -16,7 +15,6 @@ import {
   type Project,
   type Role,
   type Shot as ShotData,
-  type Tool,
 } from "@/content";
 
 // A link inside a line of reading text: italic, underlined in the star's gold.
@@ -127,80 +125,54 @@ function Hero({ site, projects }: { site: ReturnType<typeof getSite>; projects: 
   );
 }
 
-/** A section heading; `edit` adds the editor's pencil beside it (only the signed-in owner sees it). */
-function SectionTitle({ id, children, edit }: { id: string; children: string; edit: { path: string; label: string } }) {
-  return (
-    <div className="flex items-center gap-3">
-      <h2 id={id} className="text-3xl font-semibold tracking-tight md:text-4xl">
-        {children}
-      </h2>
-      <EditLink {...edit} />
-    </div>
-  );
-}
-
 function Experience({ roles }: { roles: Role[] }) {
+  // The label's line, e.g. "2022 - Now": the oldest role's first year to the newest role's end.
+  const since = roles.at(-1)?.period.match(/\d{4}/)?.[0];
+  const until = roles[0]?.period.split(" - ").at(-1);
   return (
-    <section id="experience" aria-labelledby="experience-title" className="scroll-mt-20">
-      <SectionTitle id="experience-title" edit={{ path: "singleton/experience", label: "Edit experience" }}>
-        Experience
-      </SectionTitle>
-      {/* Pointing at one linked entry dims the others a little on wide screens (90% keeps muted text above 4.5:1).
-          isolate keeps each card layer inside the list. */}
-      <ol className="group/list isolate mt-10 space-y-10 lg:space-y-4">
+    <Section
+      id="experience"
+      label="Experience"
+      line={since && until ? `${since} - ${until}` : undefined}
+      edit={{ path: "singleton/experience", label: "Edit experience" }}
+    >
+      <ol>
         {roles.map((role) => {
           const external = role.href?.startsWith("http");
           const Arrow = external ? ArrowUpRightIcon : ArrowRightIcon;
+          const title = (
+            <>
+              {role.title} <span className="font-normal text-muted">· {role.org}</span>
+            </>
+          );
           return (
-            <li
-              key={`${role.org} ${role.period}`}
-              data-linked={role.href ? "" : undefined}
-              className="group relative grid gap-3 transition-opacity duration-150 sm:grid-cols-[8rem_1fr] sm:gap-8 lg:py-4 lg:group-has-[li[data-linked]:focus-within]/list:opacity-90 lg:group-has-[li[data-linked]:hover]/list:opacity-90 lg:focus-within:opacity-100! lg:hover:opacity-100!"
-            >
-              {/* Linked entries only: the card grows outward from the text, so the text stays aligned. */}
-              {role.href && (
-                <div
-                  aria-hidden
-                  className="absolute -inset-x-6 inset-y-0 -z-10 hidden rounded-xl border border-transparent transition-colors duration-150 motion-reduce:transition-none lg:block lg:group-focus-within:border-line lg:group-focus-within:bg-surface lg:group-hover:border-line lg:group-hover:bg-surface"
-                />
-              )}
-              <p className="pt-1 text-xs tabular-nums text-muted">{role.period}</p>
-              <div>
-                <h3 className="font-semibold">
+            <li key={`${role.org} ${role.period}`} className="flex flex-wrap gap-x-8 gap-y-1.5 border-b border-line py-6 first:pt-0.5">
+              <p className="flex-[0_0_150px] pt-1 text-sm tracking-[0.02em] text-muted tabular-nums">{role.period}</p>
+              <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-2">
+                <h3 className="text-[19px] font-semibold">
                   {role.href ? (
-                    <a
-                      href={role.href}
-                      {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-                      className="inline-flex items-baseline gap-1.5 transition-colors after:absolute after:inset-0 group-hover:text-star-ink lg:after:-inset-x-6"
-                    >
-                      {role.title}, {role.org}
-                      <Arrow
-                        className="size-3.5 self-center transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-                        aria-hidden
-                      />
+                    // A section of this page (such as one of the iOne projects) or an outside link.
+                    <a href={role.href} {...(external ? { target: "_blank", rel: "noreferrer" } : {})} className="transition-colors hover:text-star-ink">
+                      {title} <Arrow className="inline size-4" aria-hidden />
                     </a>
                   ) : (
-                    `${role.title}, ${role.org}`
+                    title
                   )}
                 </h3>
-                <p className="mt-2 max-w-[62ch] leading-relaxed text-muted">{role.summary}</p>
-                {role.highlights && (
-                  <ul className="mt-3 max-w-[62ch] list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-muted marker:text-muted">
+                <p className="max-w-[38em] font-serif text-[17px] leading-relaxed text-muted">{role.summary}</p>
+                {role.highlights.length > 0 && (
+                  <ul className="mt-1 max-w-[42em] list-disc space-y-1.5 pl-4 font-serif text-[15px] leading-relaxed text-muted">
                     {role.highlights.map((item) => (
                       <li key={item}>{item}</li>
                     ))}
                   </ul>
                 )}
-                <div className="mt-4">
-                  <StackList items={role.stack} />
-                </div>
               </div>
             </li>
           );
         })}
       </ol>
-
-    </section>
+    </Section>
   );
 }
 
@@ -350,40 +322,27 @@ function Cover({ shot, tint }: { shot?: ShotData; tint: number }) {
   );
 }
 
-function Toolbox({ groups, items }: { groups: { group: string; tools: Tool[] }[]; items: { name: string; stack: string[] }[] }) {
+function Toolbox({ groups, items }: { groups: { group: string; tools: string[] }[]; items: { name: string; stack: string[] }[] }) {
   return (
-    <section id="toolbox" aria-labelledby="toolbox-title" className="scroll-mt-20 pt-24 md:pt-32">
-      <SectionTitle id="toolbox-title" edit={{ path: "singleton/toolbox", label: "Edit the toolbox" }}>
-        Toolbox
-      </SectionTitle>
-      <p className="mt-3 max-w-[60ch] text-muted">What I build with, and where each tool is used.</p>
-      <div className="mt-10 grid gap-10 sm:grid-cols-3 lg:gap-14">
+    <Section id="toolbox" label="Toolbox" line="What I build with, and where each tool is used." edit={{ path: "singleton/toolbox", label: "Edit the toolbox" }}>
+      <div className="flex flex-wrap gap-x-12 gap-y-8">
         {groups.map(({ group, tools }) => (
-          <div key={group}>
-            <h3 className="text-sm text-muted">{group}</h3>
-            <ul className="mt-5 space-y-5">
-              {tools.map((tool) => (
-                <li key={tool.name} className="flex items-center gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface">
-                    {tool.logo ? (
-                      <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
-                        <path d={tool.logo} />
-                      </svg>
-                    ) : (
-                      // Tools without a Simple Icons logo, such as the test runners.
-                      <TestTubeIcon className="size-5" aria-hidden />
-                    )}
-                  </span>
-                  <span>
-                    <span className="block font-medium">{tool.name}</span>
-                    <span className="block text-sm text-muted">{usedIn(tool.name, items).join(", ")}</span>
-                  </span>
-                </li>
-              ))}
+          <div key={group} className="flex-[1_1_180px]">
+            <h3 className="text-[13px] font-medium tracking-[0.06em] text-muted uppercase">{group}</h3>
+            <ul className="mt-3.5 space-y-3">
+              {tools.map((tool) => {
+                const where = usedIn(tool, items);
+                return (
+                  <li key={tool}>
+                    <p className="font-serif text-xl">{tool}</p>
+                    {where.length > 0 && <p className="mt-0.5 text-[13px] leading-snug text-muted">{where.join(", ")}</p>}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }

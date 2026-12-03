@@ -192,6 +192,24 @@ test("selected work: the iOne projects first, then mine, each with its links", a
   for (const slug of ["ione-website", "ione-helpdesk"]) await expect(work.locator(`#${slug}`)).toContainText("Company code, kept private");
 });
 
+test("home sections: the label on the left from 1280 px, one column at 375 px", async ({ page }) => {
+  const box = async (selector: string) => {
+    const found = await page.locator(selector).first().boundingBox();
+    if (!found) throw new Error(`${selector} is not on screen`);
+    return found;
+  };
+  for (const [width, beside] of [[1280, true], [375, false]] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    for (const id of ["work", "experience", "toolbox"]) {
+      const label = await box(`#${id} h2`);
+      const content = await box(`#${id} > div:nth-child(2)`);
+      if (beside) expect(content.x, `${id} at ${width}px`).toBeGreaterThan(label.x + label.width);
+      else expect(content.y, `${id} at ${width}px`).toBeGreaterThan(label.y + label.height);
+    }
+  }
+});
+
 test("contact: Get in touch emails the owner", async ({ page }) => {
   await page.goto("/");
   const contact = page.getByRole("link", { name: "Get in touch" });
