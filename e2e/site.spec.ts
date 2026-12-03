@@ -227,6 +227,9 @@ test("selected work: the iOne projects first, then mine, each with its links", a
   await expect(work.locator("#hoshikopi").getByRole("link", { name: "Live", exact: true })).toHaveAttribute("href", /^https:\/\//);
   await expect(work.locator("#ione-helpdesk").getByRole("link", { name: "Live", exact: true })).toHaveAttribute("href", "https://ionesupport.net");
   for (const slug of ["ione-website", "ione-helpdesk"]) await expect(work.locator(`#${slug}`)).toContainText("Company code, kept private");
+  // Links to the old Projects section (/#projects) still land on Selected work.
+  await page.goto("/#projects");
+  await expect(work).toBeInViewport();
 });
 
 test("home sections: the label on the left from 1280 px, one column at 375 px", async ({ page }) => {

@@ -36,6 +36,8 @@ export default function Home() {
     <>
       <Hero site={site} projects={projects} />
       <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
+        {/* The old Projects section's anchor, so links to /#projects still land on Selected work. */}
+        <div id="projects" />
         <Section id="work" label="Selected work" line={site.projectsIntro} edit={{ path: "collection/projects", label: "Edit or add personal projects" }}>
           <div className="flex flex-col gap-[clamp(64px,7vw,104px)]">
             {companies.map(({ company, items }) => (
