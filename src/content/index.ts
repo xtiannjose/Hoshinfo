@@ -152,7 +152,8 @@ export const getSite = () =>
   }>("site.json");
 
 export const getExperience = (): Role[] =>
-  read<{ roles: Role[] }>("experience.json").roles.map((role) => ({ ...role, href: role.href || undefined }));
+  // Optional fields can be missing in the JSON (an entry added by hand), so they get their empty values here.
+  read<{ roles: Role[] }>("experience.json").roles.map((role) => ({ ...role, href: role.href || undefined, highlights: role.highlights ?? [] }));
 
 /** Projects without their screenshots: names and links, cheap to read. */
 export const readProjects = () => entries<RawProject>("projects");

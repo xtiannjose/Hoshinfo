@@ -242,6 +242,8 @@ test("home sections: the label on the left from 1280 px, one column at 375 px", 
       else expect(content.y, `${id} at ${width}px`).toBeGreaterThan(label.y + label.height);
     }
   }
+  // Experience's line: the first year to the newest role's end, from the periods in content/experience.json.
+  await expect(page.locator("#experience > div:first-child > p")).toHaveText(/^\d{4} - (\d{4}|Now)$/);
 });
 
 test("contact: the footer holds the page's one email link, the colophon and the year", async ({ page }) => {
