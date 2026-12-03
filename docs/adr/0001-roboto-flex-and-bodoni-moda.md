@@ -1,5 +1,5 @@
 ---
-status: Active
+status: Replaced by ADR-0002
 date: 2026-12-03
 who: Owner, 2026-12-03 (a chat, reviewing the mock-ups of the editorial redesign)
 ---
