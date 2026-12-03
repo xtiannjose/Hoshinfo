@@ -12,7 +12,7 @@ Next.js 16 (Cache Components), TypeScript, Tailwind CSS 4, Geist and Phosphor ic
 npm install
 npm run dev        # http://localhost:3000
 npm run build      # production build (also type-checks)
-npm run test:e2e   # Playwright checks against that build; first time: npx playwright install chromium
+npm run test:e2e   # Playwright checks against that build; first time: npx playwright install chromium webkit
 npm run qa         # before every commit: lint, the docs checks, the build, the audit
 ```
 
