@@ -1,15 +1,21 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bodoni_Moda, Roboto_Flex } from "next/font/google";
 
 import { THEME_SCRIPT } from "@/components/theme";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// ADR-0001: Roboto Flex for the name, headlines, labels and navigation (its width and optical-size axes
+// give the thin and the heavy, extra-wide styles), Bodoni Moda for reading text. next/font downloads both
+// at build time and serves them from the site, so font-src 'self' holds and no request goes to Google.
+const robotoFlex = Roboto_Flex({
+  variable: "--font-roboto-flex",
   subsets: ["latin"],
+  axes: ["opsz", "wdth"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const bodoniModa = Bodoni_Moda({
+  variable: "--font-bodoni-moda",
   subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
 });
 
 /**
@@ -20,7 +26,7 @@ const geistMono = Geist_Mono({
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // The theme script sets data-theme before React hydrates, hence suppressHydrationWarning.
-    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${robotoFlex.variable} ${bodoniModa.variable} h-full antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

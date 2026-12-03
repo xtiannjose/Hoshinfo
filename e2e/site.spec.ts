@@ -118,6 +118,22 @@ test.describe("header", () => {
   });
 });
 
+test("fonts: Roboto Flex and Bodoni Moda, served from the site itself (ADR-0001)", async ({ page }) => {
+  const google: string[] = [];
+  page.on("request", (r) => /fonts\.(googleapis|gstatic)\.com/.test(r.url()) && google.push(r.url()));
+  await page.goto("/");
+  await scrollThrough(page);
+  const families = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].map((face) => face.family).join(", ");
+  });
+  expect(families).toContain("Roboto Flex");
+  expect(families).toContain("Bodoni Moda");
+  expect(families).not.toContain("Geist");
+  expect(await page.locator("h1").evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Roboto Flex");
+  expect(google).toEqual([]);
+});
+
 test("case studies show How it fits together: numbered tiers, plain words, technical names", async ({ page }) => {
   await page.goto("/projects/hoshiask");
   const diagram = page.locator("section[aria-labelledby=architecture-title]");

@@ -125,7 +125,7 @@ function Experience({ roles }: { roles: Role[] }) {
                   className="absolute -inset-x-6 inset-y-0 -z-10 hidden rounded-xl border border-transparent transition-colors duration-150 motion-reduce:transition-none lg:block lg:group-focus-within:border-line lg:group-focus-within:bg-surface lg:group-hover:border-line lg:group-hover:bg-surface"
                 />
               )}
-              <p className="pt-1 font-mono text-xs text-muted">{role.period}</p>
+              <p className="pt-1 text-xs tabular-nums text-muted">{role.period}</p>
               <div>
                 <h3 className="font-semibold">
                   {role.href ? (
