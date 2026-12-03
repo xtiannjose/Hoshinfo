@@ -103,7 +103,8 @@ function Hero({ site, projects }: { site: ReturnType<typeof getSite>; projects: 
         width={1200}
         height={1200}
         preload
-        sizes="(min-width: 1520px) 720px, 48vw"
+        // As the CSS width below: 48vw, never under 200px or over 720px.
+        sizes="(min-width: 1520px) 720px, max(200px, 48vw)"
         className="pointer-events-none absolute top-[clamp(8px,2vw,32px)] right-[clamp(-260px,-10vw,-60px)] w-[clamp(200px,48vw,720px)] opacity-85 brightness-[.6] lg:brightness-[.75]"
       />
       <div
