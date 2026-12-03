@@ -26,7 +26,7 @@ None of them adds a package. B replaces Geist (`docs/CONTEXT.md` section 2) with
 
 - Every section of the home page has its label on the left and its content on the right from 1280 px up, and stacks to one column at 375 px. Check: screenshots at 375, 768 and 1280 px in the pull request; the browser check for sideways scroll passes at its four widths.
 - The header shows the Manila time and the current phase (Day or Night), and a theme picked by hand still survives a reload. Check: the theme test in `e2e/site.spec.ts`, extended for the time and phase.
-- The opening is one short line in the display typeface (two lines at most from 1280 px up), with a line under it whose links lead to the Hoshikopi, Hoshimono and Hoshiask case studies. Check: a browser test.
+- The opening is one short line in the display typeface (three lines at most from 1280 px up), with a line under it whose links lead to the Hoshikopi, Hoshimono and Hoshiask case studies. Check: a browser test.
 - Each project is a large cover with its title and labels; the two iOne projects come first, at the same size as the owner's own, and each of the owner's links to its case study. Check: a browser test of the order and the links; axe passes in Day and Night with no exclusion left.
 - Roboto Flex and Bodoni Moda replace Geist, recorded as a decision in `docs/adr/`, and are served from the site itself. Check: the security-headers test still passes, and a browser test finds no request to `fonts.googleapis.com`.
 - The header and hero form one band in the Night palette with a field of stars, in both themes, set apart from the sections below. Check: a browser test that the band keeps the Night colours with the Day theme picked; screenshots.

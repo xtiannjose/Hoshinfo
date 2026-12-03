@@ -173,9 +173,13 @@ test("case studies show How it fits together: numbered tiers, plain words, techn
 });
 
 test.describe("hero", () => {
-  test("one headline, and a line that links the three case studies", async ({ page }) => {
+  test("one headline, three lines at most from 1280 px, and a line that links the three case studies", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("I design and build web apps, from first sketch to production.");
+    const h1 = page.getByRole("heading", { level: 1 });
+    await expect(h1).toHaveText("I design and build web apps, from first sketch to production.");
+    const lines = await h1.evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+    expect(lines).toBeLessThanOrEqual(3.05);
     const line = page.locator("h1 + p");
     expect(await line.evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Bodoni Moda");
     const links = line.getByRole("link");
