@@ -25,6 +25,12 @@ export default function Home() {
   const roles = getExperience();
   const projects = getProjects();
   const work = getWork();
+  // One group per company, in the order of its first project; the covers' tints follow this order.
+  const companies = [...new Set(work.map((item) => item.company))].map((company) => ({
+    company,
+    items: work.filter((item) => item.company === company),
+  }));
+  const ordered = companies.flatMap(({ items }) => items);
 
   return (
     <>
@@ -32,37 +38,41 @@ export default function Home() {
       <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
         <Section id="work" label="Selected work" line={site.projectsIntro} edit={{ path: "collection/projects", label: "Edit or add personal projects" }}>
           <div className="flex flex-col gap-[clamp(64px,7vw,104px)]">
-            <Group name={`At ${work[0]?.company ?? "work"}`}>
-              {work.map((item, i) => (
-                <Entry
-                  key={item.slug}
-                  tint={i}
-                  slug={item.slug}
-                  name={item.name}
-                  edit={`collection/work/item/${item.slug}`}
-                  chips={[item.company, item.stack[0], item.live && "Live"]}
-                  line={item.summary}
-                  shot={item.shots[0]}
-                  live={item.live}
-                />
-              ))}
-            </Group>
-            <Group name="My own products">
-              {projects.map((project, i) => (
-                <Entry
-                  key={project.slug}
-                  tint={work.length + i}
-                  slug={project.slug}
-                  name={project.name}
-                  edit={`collection/projects/item/${project.slug}`}
-                  chips={["Personal", project.stack[0], project.live && "Live"]}
-                  line={project.tagline}
-                  shot={project.cover}
-                  live={project.live}
-                  href={`/projects/${project.slug}`}
-                />
-              ))}
-            </Group>
+            {companies.map(({ company, items }) => (
+              <Group key={company} name={`At ${company}`}>
+                {items.map((item) => (
+                  <Entry
+                    key={item.slug}
+                    tint={ordered.indexOf(item)}
+                    slug={item.slug}
+                    name={item.name}
+                    edit={`collection/work/item/${item.slug}`}
+                    chips={[item.company, item.stack[0], item.live && "Live"]}
+                    line={item.summary}
+                    shot={item.shots[0]}
+                    live={item.live}
+                  />
+                ))}
+              </Group>
+            ))}
+            {projects.length > 0 && (
+              <Group name="My own products">
+                {projects.map((project, i) => (
+                  <Entry
+                    key={project.slug}
+                    tint={ordered.length + i}
+                    slug={project.slug}
+                    name={project.name}
+                    edit={`collection/projects/item/${project.slug}`}
+                    chips={["Personal", project.stack[0], project.live && "Live"]}
+                    line={project.tagline}
+                    shot={project.cover}
+                    live={project.live}
+                    href={`/projects/${project.slug}`}
+                  />
+                ))}
+              </Group>
+            )}
           </div>
         </Section>
         <Experience roles={roles} />
@@ -110,7 +120,8 @@ function Hero({ site, projects }: { site: ReturnType<typeof getSite>; projects: 
           {site.headline} <span className="font-black tracking-[-0.005em] wdth-151">{site.headlineEmphasis}</span>
         </h1>
         <p className="rise max-w-[31em] font-serif text-[clamp(18px,1.5vw,21px)] leading-[1.55] text-muted" style={rise(2)}>
-          {site.heroLine} On my own:{" "}
+          {site.heroLine}
+          {projects.length > 0 && " On my own: "}
           {projects.map((project, i) => (
             <Fragment key={project.slug}>
               <Link href={`/projects/${project.slug}`} className={starLink}>

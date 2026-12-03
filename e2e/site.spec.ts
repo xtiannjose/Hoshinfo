@@ -206,6 +206,15 @@ test.describe("hero", () => {
 test("selected work: the iOne projects first, then mine, each with its links", async ({ page }) => {
   await page.goto("/");
   const work = page.locator("#work");
+  // One group per company, in content order (src/content/index.ts: order, then name), then the owner's own.
+  type Company = { company: string; order: number; name: string };
+  const companies = fs
+    .readdirSync("content/work")
+    .filter((file) => file.endsWith(".json"))
+    .map((file): Company => JSON.parse(fs.readFileSync(`content/work/${file}`, "utf8")))
+    .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))
+    .map((item) => `At ${item.company}`);
+  await expect(work.getByRole("heading", { level: 3 })).toHaveText([...new Set(companies), "My own products"]);
   await expect(work.getByRole("heading", { level: 4 })).toHaveText(["iOne website", "iOne Helpdesk", "Hoshikopi", "Hoshimono", "Hoshiask"]);
   for (const slug of ["hoshikopi", "hoshimono", "hoshiask"]) {
     const item = work.locator(`#${slug}`);
