@@ -82,9 +82,9 @@ export default function Home() {
   );
 }
 
-// Keeps the text legible where it crosses the moon (on narrow screens): a tight dark edge, then a soft dark
-// glow. With the moon dimmed to 60%, the text measured at least 6.5:1 on screenshots at 375 and 768 px.
-const overMoon = "[text-shadow:0_0_2px_rgb(20_27_46/0.9),0_0_12px_rgb(20_27_46/0.8),0_2px_28px_rgb(20_27_46/0.85)]";
+// Keeps the text legible where it crosses the moon on narrow screens (--over-moon in globals.css). With the
+// moon dimmed to 60%, the text measured at least 6.5:1 on screenshots at 375 and 768 px.
+const overMoon = "[text-shadow:var(--over-moon)]";
 
 /**
  * The opening: the role, one headline (thin, then heavy and wide) and a line that links the case studies,
@@ -278,7 +278,7 @@ function Entry({
         </ul>
       </div>
       {href ? (
-        <Link href={href} aria-label={`${name} case study`} className="block transition-transform duration-200 hover:-translate-y-1 motion-reduce:transition-none">
+        <Link href={href} aria-label={`${name} case study`} className="block transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 motion-reduce:transition-none">
           {cover}
         </Link>
       ) : (
