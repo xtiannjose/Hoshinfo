@@ -187,6 +187,10 @@ test.describe("hero", () => {
     expect(lines).toBeLessThanOrEqual(3.05);
     await expect(page.locator("h1 + *")).toHaveCount(0);
     await expect(page.locator("section:has(h1)").getByRole("link")).toHaveCount(0);
+    // The band is tall enough for the whole moon: no flat cut along its lower edge.
+    const band = await page.locator("section:has(h1)").boundingBox();
+    const moon = await page.locator("section:has(h1) img").boundingBox();
+    expect((moon?.y ?? 0) + (moon?.height ?? 0)).toBeLessThanOrEqual((band?.y ?? 0) + (band?.height ?? 0));
   });
 
   test("the header and hero keep the Night palette with Day picked; the sections below follow Day", async ({ page }) => {

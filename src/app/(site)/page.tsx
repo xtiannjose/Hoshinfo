@@ -95,7 +95,9 @@ const overMoon = "[text-shadow:var(--over-moon)]";
 function Hero({ site }: { site: ReturnType<typeof getSite> }) {
   const rise = (i: number) => ({ "--i": i }) as CSSProperties;
   return (
-    <section className="band relative overflow-hidden">
+    // At least as tall as the moon (its width, 48vw, plus its top offset), so the band never cuts it flat; the
+    // text sits in the middle.
+    <section className="band relative flex min-h-[clamp(320px,52vw,780px)] flex-col justify-center overflow-hidden">
       <Image
         src="/moon.webp"
         alt=""
@@ -111,7 +113,7 @@ function Hero({ site }: { site: ReturnType<typeof getSite> }) {
         className="pointer-events-none absolute top-[clamp(8px,2vw,32px)] right-[clamp(-260px,-10vw,-60px)] w-[clamp(200px,48vw,720px)] opacity-85 brightness-[.6] lg:brightness-[.75]"
       />
       <div
-        className={`relative mx-auto flex max-w-page flex-col gap-7 px-4 pt-[clamp(72px,9vw,140px)] pb-[clamp(80px,9vw,140px)] sm:px-6 lg:px-8 ${overMoon}`}
+        className={`relative mx-auto flex w-full max-w-page flex-col gap-7 px-4 pt-[clamp(72px,9vw,140px)] pb-[clamp(80px,9vw,140px)] sm:px-6 lg:px-8 ${overMoon}`}
       >
         <div className="rise flex items-center gap-3" style={rise(0)}>
           <p className="text-sm tracking-[0.08em] text-muted uppercase">
