@@ -194,7 +194,7 @@ function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="flex flex-wrap gap-x-12 gap-y-6 border-t border-line py-[clamp(56px,6vw,96px)] first:border-t-0"
+      className="flex flex-wrap gap-x-12 gap-y-6 border-t border-line py-[clamp(56px,6vw,96px)]"
     >
       <div className="flex flex-[1_1_260px] flex-col gap-1.5">
         <div className="flex items-center gap-3">
