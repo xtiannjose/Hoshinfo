@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Copies from Hoshiflow, the workflow kit: never edited here (docs/workflow/WORKFLOW.md).
+    "docs/workflow/**",
   ]),
 ]);
 

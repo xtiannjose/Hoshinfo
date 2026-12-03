@@ -1,0 +1,73 @@
+# Project context
+
+This project's part of the instructions: what the code cannot tell you, and what it adds to the way of working in `docs/workflow/WORKFLOW.md`. Every session loads both files. Terms in **bold** are defined in `docs/GLOSSARY.md`. The setup steps, the screenshot rules and the editor's one-time GitHub setup are in `README.md`.
+
+## 1. Project overview
+
+Christian Jose's portfolio at https://cjose.dev: the Hoshi projects (Hoshikopi, Hoshimono, Hoshiask) with screenshots and short case studies, and the work built at iOne Resources, shown without links because that code is private. The repository is **public**: nothing private goes into it (no client names, real people's details, secrets, or text from private repositories beyond what a case study shows).
+
+- **Content** is JSON in `content/` and screenshots in `public/shots/`, edited in the **Editor** (Keystatic, `/keystatic`) or by hand.
+- **Not built, on purpose:** no database, no forms, no analytics; every page is prerendered.
+
+## 2. Tech stack
+
+Next.js 16.4 with Cache Components (`next.config.ts`), React 19, TypeScript, Tailwind CSS 4, Geist and Phosphor icons, Motion for animation, and Keystatic as the editor. Node 24 (`engines` in `package.json`). The versions are in `package.json`. Read the guide in `node_modules/next/dist/docs/` before relying on a Next.js API (`AGENTS.md`).
+
+## 3. Environments and deployment
+
+| | This computer | Live |
+| --- | --- | --- |
+| Address | http://localhost:3000 (`npm run dev`); the editor at http://127.0.0.1:3000/keystatic | https://cjose.dev, the editor at `/keystatic` |
+| Built from | the working tree | `main`, by Vercel |
+| Editor saves | files in `content/` and `public/shots/`, committed like any change | a commit to `main` per save |
+
+The **host** is Vercel. With Deployment Checks on, a production deploy goes live only after CI's "Lint, build and browser tests" job passes; a bad deploy goes back with Instant Rollback on the project's Production Deployment tile, then a revert pull request (`docs/workflow/WORKFLOW.md` section 4, step 9). The site needs no settings; the live editor needs the four Keystatic variables, which live in `.env` and the Vercel project, never in git.
+
+## 4. Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | The site at http://localhost:3000 |
+| `npm run qa` | The **check command**, before every commit: lint, the docs checks (`check:docs`), the production build (which type-checks), and `npm audit` at high |
+| `npm run qa:full` | The **full check**: `qa` plus `npm run test:e2e` (Playwright on the build; first time `npx playwright install chromium`) |
+
+CI also runs Lighthouse (mobile) on the home page and a case study against the budgets in `lighthouserc.json`.
+
+## 5. Folder structure
+
+`src/app/(site)/` the pages; `src/app/keystatic/` and `src/app/api/keystatic/` the editor; `src/content/index.ts` how pages read the content; `src/proxy.ts` a real 404 for unknown case studies; `content/` the JSON; `public/shots/<address>/` the screenshots; `e2e/` the Playwright checks; `docs/facts/` where the numbers on the site come from. `README.md`, "Where things are", maps each piece of content to its file.
+
+## 6. Guardrails
+
+CI (`.github/workflows/ci.yml`): lint, the docs checks, the build and the Playwright checks in one job, which Vercel's Deployment Checks wait on; Lighthouse budgets in a second job. Actions are pinned to commits; Dependabot proposes updates monthly. No git hooks yet (T-1).
+
+## 7. Coding conventions
+
+- Components are Server Components; `"use client"` only on the smallest part that needs state, effects or a browser API.
+- Colours and motion live in `src/app/globals.css`; one motion curve, and every animation respects `prefers-reduced-motion`.
+- The Content Security Policy is in `next.config.ts`; its comments say why each rule is there.
+
+## 8. Content rules
+
+- Screenshots show only fictional demo data: no real names, phone numbers or addresses. Desktop shots are 1440x900 at 2x, phone shots 390 or 412 px wide at 2x.
+- Every number on the site (test counts, versions, decisions) has its source in `docs/facts/`.
+- Every image has alt text; one `<h1>` per page, headings in order; WCAG 2.2 AA in Day and Night (the axe checks in `e2e/`).
+
+## 9. Additions to the workflow
+
+What this project adds to `docs/workflow/WORKFLOW.md`, by its sections:
+- **1 and 6, editor saves:** a save in the live editor commits content to `main` directly. It is the one exception to the branch and pull request rules (section 4, steps 4 to 6); CI still runs on it, and the deploy waits for CI.
+- **2, testing:** there is no unit-test runner yet (T-2): logic with a branch is covered by the Playwright checks in `e2e/` until one is chosen. The browser checks cover every page at four widths, the 404 pages, axe in both themes, the theme clock and the security headers. No visual tests.
+- **3, security:** the site takes no personal data (it has no forms; the email link is `mailto:`). The security headers are in `next.config.ts`. No secret scan runs before a push yet (T-1).
+- **4, how to work:** the framework of step 8 is Next.js (`npm outdated next`, `npm audit --omit=dev`, `gh api repos/vercel/next.js/security-advisories`). Errors are written in the build's output, CI's log and its `playwright-report` artifact (kept 7 days), and Vercel's build and runtime logs. Pull requests may still merge by squash or rebase until the repository allows merge commits only (T-3). The backup is the GitHub repository.
+- **6, ask first:** the live editor's GitHub App and the Vercel project are the owner's; their steps are in `README.md`.
+
+## 10. Gotchas
+
+- **Keystatic** names screenshot files after their place in the form (`gallery/2/image.png`), so reordering screenshots renames their files.
+- **The editor's GitHub sign-in** returns to http://127.0.0.1:3000, not localhost; `allowedDevOrigins` in `next.config.ts` lets the dev server accept it.
+- **Content ships with the server functions** through `outputFileTracingIncludes` (`./content/**/*.json`, `next.config.ts`): pages read it with `fs`, so content kept outside `content/`, or not as JSON, is missing on Vercel.
+
+## 11. Map of the docs
+
+- `docs/ROADMAP.md` (where things stand), `docs/BACKLOG.md` (deferred work), `docs/adr/` (decisions), `docs/specs/` (specs and briefs), `docs/GLOSSARY.md` (one name for each thing), `docs/PROMPTS.md` (this project's docs-check questions and review search), `docs/facts/` (the sources of the site's numbers), `docs/archive/` (finished work).
