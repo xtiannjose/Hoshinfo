@@ -39,7 +39,7 @@ CI also runs Lighthouse (mobile) on the home page and a case study against the b
 
 ## 6. Guardrails
 
-CI (`.github/workflows/ci.yml`): lint, the docs checks, the build and the Playwright checks in one job, which Vercel's Deployment Checks wait on; Lighthouse budgets in a second job. Actions are pinned to commits; Dependabot proposes updates monthly. No git hooks yet (T-1).
+CI (`.github/workflows/ci.yml`): lint, the docs checks, the build and the Playwright checks in one job, which Vercel's Deployment Checks wait on; Lighthouse budgets in a second job. Actions are pinned to commits; Dependabot proposes their updates monthly, and npm security fixes as advisories land (npm version updates come from the monthly check). No git hooks yet (T-1).
 
 ## 7. Coding conventions
 
@@ -59,7 +59,7 @@ What this project adds to `docs/workflow/WORKFLOW.md`, by its sections:
 - **1 and 6, editor saves:** a save in the live editor commits content to `main` directly. It is the one exception to the branch and pull request rules (section 4, steps 4 to 6); CI still runs on it, and the deploy waits for CI.
 - **2, testing:** there is no unit-test runner yet (T-2): logic with a branch is covered by the Playwright checks in `e2e/` until one is chosen. The browser checks cover every page at four widths, the 404 pages, axe in both themes, the theme clock and the security headers. No visual tests. CI runs them with no retries (`playwright.config.ts`). A check that fails only in CI: download the run's `playwright-report` artifact and open the trace with `npx playwright show-trace <trace.zip>`, then rerun on the build with `npm run build` and `npx playwright test --trace on`.
 - **3, security:** the site takes no personal data (it has no forms; the email link is `mailto:`). The security headers are in `next.config.ts`. No secret scan runs before a push yet (T-1).
-- **4, how to work:** the framework of step 8 is Next.js (`npm outdated next`, `npm audit --omit=dev`, `gh api repos/vercel/next.js/security-advisories`). Errors are written in the build's output, CI's log and its `playwright-report` artifact (kept 7 days), and Vercel's build and runtime logs. Pull requests may still merge by squash or rebase until the repository allows merge commits only (T-3); such a pull request, like an editor save, is a plain commit on `main`, so step 9's revert is `git revert <commit>`, without `-m 1`. The backup is the GitHub repository.
+- **4, how to work:** the framework of step 8 is Next.js (`npm outdated next`, `npm audit --omit=dev`, `gh api repos/vercel/next.js/security-advisories`). Errors are written in the build's output, CI's log and its `playwright-report` artifact (kept 7 days), and Vercel's build and runtime logs. Pull requests may still merge by squash or rebase until the repository allows merge commits only (T-3); such a pull request, like an editor save, is a plain commit on `main`, so step 9's revert is `git revert <commit>`, without `-m 1`. The backup is the GitHub repository. The roadmap has no phases: its "Now" block names the next work (step 1). No feature here has a spec, so for a bug in behaviour no check in `e2e/` covers, the owner agrees the expected behaviour in place of a spec criterion, and the failing test in `e2e/` records it.
 - **6, ask first:** the live editor's GitHub App and the Vercel project are the owner's; their steps are in `README.md`.
 
 ## 10. Gotchas
@@ -67,6 +67,7 @@ What this project adds to `docs/workflow/WORKFLOW.md`, by its sections:
 - **Keystatic** names screenshot files after their place in the form (`gallery/2/image.png`), so reordering screenshots renames their files.
 - **The editor's GitHub sign-in** returns to http://127.0.0.1:3000, not localhost; `allowedDevOrigins` in `next.config.ts` lets the dev server accept it.
 - **Content ships with the server functions** through `outputFileTracingIncludes` (`./content/**/*.json`, `next.config.ts`): pages read it with `fs`, so content kept outside `content/`, or not as JSON, is missing on Vercel.
+- **Cache Components:** a prerendered page fails the build if it calls `new Date()`, `Date.now()` or `Math.random()` while it renders (`node_modules/next/dist/docs/01-app/02-guides/migrating-to-cache-components.md`, "Fix synchronous IO"), so the theme clock runs in the browser.
 - **Playwright reuses a server already running** on port 3000 outside CI (`reuseExistingServer`, `playwright.config.ts`): stop `npm run dev` before `npm run test:e2e`, or the checks run against the dev server instead of the build.
 
 ## 11. Map of the docs
