@@ -248,6 +248,20 @@ test.describe("hero", () => {
     expect(await style("#experience", "color")).toBe("rgb(43, 29, 20)"); // Day ink
   });
 
+  test("the band holds at the top while the sections scroll up over it; with reduced motion it scrolls away", async ({ page }) => {
+    await page.goto("/");
+    const band = page.locator("section:has(h1)");
+    const header = (await page.getByRole("banner").boundingBox())?.height ?? 0;
+    const height = (await band.boundingBox())?.height ?? 0;
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), header + height / 2);
+    expect(Math.round((await band.boundingBox())?.y ?? -1)).toBe(0);
+    // Three quarters down the held band, the page's own ground (.paper) is what shows.
+    const over = await page.evaluate((y) => document.elementFromPoint(innerWidth / 2, y)?.closest(".paper") !== null, height * 0.75);
+    expect(over).toBe(true);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect((await band.boundingBox())?.y ?? 0).toBeLessThan(-height / 4);
+  });
+
   test("in Night the band is a deeper navy than the sections below, so it still stands apart", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("hoshinfo-theme", "night"));
     await page.goto("/");

@@ -132,9 +132,15 @@ body {
 
 /* Cream paper by day: Hoshikopi's 4 kB grain tile, never a live filter, under a cream wash that
    halves it, so small text sits on calm ground. The 50% is the knob: higher is calmer. */
-:root:not([data-theme="night"]) body {
+:root:not([data-theme="night"]) :is(body, .paper) {
   --wash: color-mix(in oklab, var(--bg) 50%, transparent);
   background-image: linear-gradient(var(--wash), var(--wash)), url("/grain.png");
+}
+
+/* The page's own ground for what scrolls over the band (F-4): the same colour, and by day the same grain, as
+   the body. */
+.paper {
+  background-color: var(--bg);
 }
 
 /* Day and Night crossfade through a view transition; reduced motion switches at once. */
@@ -185,6 +191,13 @@ a.nudge[data-out]:hover > svg:last-child:not(:first-child) {
   .rise {
     animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: calc(var(--i, 0) * 80ms);
+  }
+
+  /* The band with the moon holds at the top while the sections scroll up over it (F-4). Off with reduced
+     motion, where the page scrolls as one piece. */
+  .band-hold {
+    position: sticky;
+    top: 0;
   }
 
   /* The header's star twitches when a mouse reaches the brand link, then settles, in CSS so it costs the page
