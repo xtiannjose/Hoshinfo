@@ -1,0 +1,46 @@
+# Brief: Case studies in the home page's language
+
+| | |
+| --- | --- |
+| Status | Built |
+| Updated | 2026-12-04 |
+| Related | F-4 (`docs/BACKLOG.md`), ideas 13, 14 and 17 of `docs/research/portfolio-look.md`, `docs/specs/editorial-redesign.md` (its non-goal: the case-study layouts were left to a later brief), `src/app/(site)/projects/[slug]/page.tsx`, `src/components/section.tsx`, `src/components/cover.tsx`, `keystatic.config.ts`, `src/content/index.ts` |
+
+## 1. Problem
+
+The home page was redesigned (`docs/specs/editorial-redesign.md`), but a case study still speaks the older language: pill buttons, a dot-separated line of tools, framed screenshots on the page colour and no label-left grid, so the step from the home page shows. It says what each product does and how it is built, but not the owner's role, the problem or the outcome, which NN/g's portfolio research and the editorial sites it studied all show. Its "On a phone" row fills less than half the width at 1280 px.
+
+## 2. Approaches
+
+None adds a package.
+
+| Approach | For | Against |
+| --- | --- | --- |
+| A: Full: the home page's grid | Every section label-left, as on the home page, with the same sticky label from 1280 px; the name with the home page's labels; the first image on its tinted cover; text links instead of pills; "My role", "The problem" and "Outcome" from the editor; each phone beside its caption, so "On a phone" fills its row | The biggest change: the case-study browser checks are rewritten where they read the old markup |
+| B: Light: keep the layout | The home page's labels, text links instead of pills, screenshots on tinted backdrops | The two pages still differ in structure |
+| C: Skip | No work | The step from the home page stays |
+
+**Pick:** A, because the case study is where a visitor who clicked through spends the most time, and B leaves its structure unlike the page they came from. **The owner's choice:** A (2026-12-04), with the role, problem and outcome sections as editor fields the owner fills: each stays hidden until it has text, so nothing about the owner's work is invented.
+
+## 3. Done when
+
+- Every section of a case study has its label on the left and its content on the right when there is room, stacking on a phone, with the label staying in view from 1280 px, as on the home page. Check: a browser test of the label beside its content at 1280 px.
+- The top shows the name with the home page's labels (kind, up to three tools, Live), the tagline, and the first image on the project's tinted cover, still fetched first as the page's largest paint. Check: browser tests; CI's Lighthouse job.
+- "Live site" and "Code" are text links, and the full stack is one list in the Overview, not pills. Check: a browser test.
+- "My role", "The problem" and "Outcome and what I learned" come from editor fields, and each section shows only when its field has text. Check: a unit test of the reader; a browser test that empty ones are absent.
+- "A closer look" shows each desktop screen on the project's tint with its phone version in the corner, at every width. Check: the existing phone-inset test.
+- "On a phone" shows each phone screen beside its caption, two across from 640 px, so the row is full at 1280 px. Check: a browser test of the row's width.
+- axe passes in Day and Night, and the Lighthouse budgets hold. Check: the axe checks; CI.
+
+## 4. Non-goals
+
+- New copy: the owner writes the role, problem and outcome; the case studies keep their text.
+- A year field (the editorial brief's non-goal still holds).
+- The home page, which keeps its layout.
+
+## Changes
+
+| Date | Change | Why |
+| --- | --- | --- |
+| 2026-12-04 | Drafted with three approaches; approved as A, with the three new sections as editor fields the owner fills | The owner chose to build every idea of `docs/research/portfolio-look.md`, and picked the full grid |
+| 2026-12-04 | Built on `feature/f4-case-study`: the section and labels components moved out of the home page, the three fields added, the page rebuilt; its checks are the "case study in the home page's language" browser tests in `e2e/site.spec.ts` | Approach A |

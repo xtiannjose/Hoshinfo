@@ -31,12 +31,19 @@ export type Tint = (typeof TINTS)[number];
 /** The JSON's tint, or slate when it is missing or unknown (an entry added by hand). */
 export const tintOf = (value: unknown): Tint => (TINTS.includes(value as Tint) ? (value as Tint) : "slate");
 
+/** An optional text field's words, or undefined when it is missing, null or only spaces (the editor writes ""). */
+export const written = (value: string | null | undefined) => value?.trim() || undefined;
+
 export type Project = {
   slug: string;
   name: string;
   tint: Tint;
   tagline: string;
   summary: string;
+  /** "My role", "The problem" and "Outcome and what I learned": the owner's own words, each absent until written. */
+  role?: string;
+  problem?: string;
+  outcome?: string;
   stack: string[];
   live?: string;
   code: string;
@@ -80,7 +87,10 @@ export type Role = {
 
 // The JSON as Keystatic writes it. Optional fields can be missing, null or "".
 type RawScreen = { kind?: "desktop" | "phone"; image: string; alt: string; caption: string; phone?: string | null };
-type RawProject = Omit<Project, "slug" | "tint" | "live" | "cover" | "phone" | "gallery" | "architecture"> & {
+type RawProject = Omit<Project, "slug" | "tint" | "role" | "problem" | "outcome" | "live" | "cover" | "phone" | "gallery" | "architecture"> & {
+  role?: string | null;
+  problem?: string | null;
+  outcome?: string | null;
   tint?: string | null;
   architecture?: Tier[];
   slug: string;
@@ -173,6 +183,9 @@ function project(raw: RawProject & { slug: string }): Project {
     tint: tintOf(raw.tint),
     tagline: raw.tagline,
     summary: raw.summary,
+    role: written(raw.role),
+    problem: written(raw.problem),
+    outcome: written(raw.outcome),
     stack: raw.stack,
     live: raw.live || undefined,
     code: raw.code,

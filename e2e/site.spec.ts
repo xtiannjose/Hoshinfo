@@ -205,6 +205,56 @@ test("case studies: each screenshot in A closer look shows its phone version in 
   for (const inset of await insets.all()) await expect(inset).toBeVisible();
 });
 
+test.describe("case study in the home page's language", () => {
+  test("from 1280 px each section's label sits left of its content, as on the home page", async ({ page, isMobile }) => {
+    test.skip(isMobile, "on a phone the label sits above its content");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/projects/hoshikopi");
+    for (const id of ["overview", "closer", "phones", "next"]) {
+      const label = await page.locator(`#${id}-title`).boundingBox();
+      const content = await page.locator(`#${id} > div`).last().boundingBox();
+      expect(label!.x + label!.width, `${id}: the label ends before its content starts`).toBeLessThan(content!.x);
+    }
+  });
+
+  test("the top has the home page's labels and the cover on its tint; Live site and Code are text links", async ({ page }) => {
+    await page.goto("/projects/hoshikopi");
+    await expect(page.locator("main header").getByRole("list", { name: "Labels" })).toBeVisible();
+    await expect(page.locator('main figure [style*="--tint-"]').first()).toBeVisible();
+    const overview = page.locator("#overview");
+    for (const name of [/^Live site/, /^Code/]) {
+      const link = overview.getByRole("link", { name });
+      await expect(link).toHaveAttribute("href", /^https:\/\//);
+      expect(await link.evaluate((el) => getComputedStyle(el).borderRadius)).toBe("0px"); // not a pill
+    }
+    await expect(overview.getByRole("list", { name: "Built with" }).getByRole("listitem")).not.toHaveCount(0);
+  });
+
+  test("My role, The problem and Outcome show only once written in the editor", async ({ page }) => {
+    for (const file of fs.readdirSync("content/projects").filter((f) => f.endsWith(".json"))) {
+      const project = JSON.parse(fs.readFileSync(`content/projects/${file}`, "utf8"));
+      await page.goto(`/projects/${file.slice(0, -".json".length)}`);
+      for (const [field, label] of [["role", "My role"], ["problem", "The problem"], ["outcome", "Outcome and what I learned"]]) {
+        const heading = page.getByRole("heading", { level: 2, name: label, exact: true });
+        await expect(heading, `${file}: ${field}`).toHaveCount(String(project[field] ?? "").trim() ? 1 : 0);
+      }
+    }
+  });
+
+  test("On a phone: each phone beside its caption, two across from 640 px", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the test sets its own width");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/projects/hoshikopi");
+    const figures = page.locator("#phones figure");
+    const first = await figures.nth(0).boundingBox();
+    const second = await figures.nth(1).boundingBox();
+    expect(Math.round(second!.y)).toBe(Math.round(first!.y)); // side by side
+    const image = await figures.nth(0).locator("img").boundingBox();
+    const caption = await figures.nth(0).locator("figcaption").boundingBox();
+    expect(caption!.x).toBeGreaterThan(image!.x + image!.width); // the caption beside its phone
+  });
+});
+
 test("case studies show How it fits together: numbered tiers, plain words, technical names", async ({ page }) => {
   await page.goto("/projects/hoshiask");
   const diagram = page.locator("section[aria-labelledby=architecture-title]");
@@ -316,7 +366,7 @@ test("a case study ends with the next one as its cover, with room above the foot
   const next = page.getByRole("link", { name: /^Next project: / });
   await expect(next).toHaveAttribute("href", /^\/projects\/(?!hoshikopi$)/);
   await expect(next.locator('[style*="--tint-"] img').first()).toBeAttached(); // its cover, screen on its backdrop
-  const end = await page.locator("section[aria-labelledby=next-title]").boundingBox();
+  const end = await next.boundingBox(); // the room is between its cover and the footer
   const footer = await page.locator("footer").boundingBox();
   expect((footer?.y ?? 0) - ((end?.y ?? 0) + (end?.height ?? 0))).toBeGreaterThanOrEqual(48);
 });

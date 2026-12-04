@@ -54,15 +54,20 @@ export function PhoneFirst({
   sizes,
   phoneSizes,
   className,
+  priority = false,
 }: {
   shot: ShotData;
   phone: ShotData;
   sizes: string;
   phoneSizes: string;
   className: string;
+  /** The page's largest paint: fetched at once and first. getImageProps has no preload, as a <picture>'s source
+      depends on the width, so it is eager with a high fetch priority instead. */
+  priority?: boolean;
 }) {
-  const { props: desktop } = getImageProps({ src: shot.src, alt: shot.alt, width: shot.size[0], height: shot.size[1], sizes });
-  const { props: small } = getImageProps({ src: phone.src, alt: shot.alt, width: phone.size[0], height: phone.size[1], sizes: phoneSizes });
+  const first = priority ? ({ loading: "eager", fetchPriority: "high" } as const) : {};
+  const { props: desktop } = getImageProps({ src: shot.src, alt: shot.alt, width: shot.size[0], height: shot.size[1], sizes, ...first });
+  const { props: small } = getImageProps({ src: phone.src, alt: shot.alt, width: phone.size[0], height: phone.size[1], sizes: phoneSizes, ...first });
   return (
     <picture>
       <source media="(min-width: 640px)" srcSet={desktop.srcSet} sizes={desktop.sizes} width={desktop.width} height={desktop.height} />
