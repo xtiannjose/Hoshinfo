@@ -155,4 +155,18 @@ a.nudge[data-out]:hover > svg:last-child:not(:first-child) {
     animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: calc(var(--i, 0) * 80ms);
   }
+
+  /* The header's star twitches when a mouse reaches the brand link, then settles, in CSS so it costs the page
+     no JavaScript (T-12). */
+  @keyframes boop {
+    45% {
+      transform: rotate(24deg) scale(1.18);
+    }
+  }
+
+  @media (hover: hover) {
+    a:hover > .boop {
+      animation: boop 330ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
 }

@@ -1,7 +1,6 @@
 import { ArrowUpRightIcon, StarIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 
-import { Boop } from "@/components/boop";
 import { ManilaTime } from "@/components/clock";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { getSite } from "@/content";
@@ -31,9 +30,9 @@ export function SiteHeader() {
           {/* Its own row below 1024 px, so the three columns below it stay side by side. */}
           <div className="flex-[1_1_100%] lg:flex-[1_1_260px]">
             <Link href="/" className="inline-flex items-center gap-3">
-              <Boop rotate={24} scale={1.18} fromParent>
+              <span className="boop inline-flex">
                 <StarIcon weight="fill" className="size-6 text-star" aria-hidden />
-              </Boop>
+              </span>
               <span className="text-[22px] font-extrabold tracking-[0.01em] uppercase wdth-140">{site.brand}</span>
             </Link>
           </div>
