@@ -4,7 +4,7 @@
 | --- | --- |
 | Status | Built |
 | Updated | 2026-12-03 |
-| Related | ADR-0002 (`docs/adr/0002-roboto-flex-alone.md`, replacing ADR-0001), T-9 and T-10 (`docs/BACKLOG.md`), `src/app/(site)/page.tsx`, `src/components/site-header.tsx`, `src/components/clock.tsx`, `src/components/theme-switch.tsx`, `src/components/site-footer.tsx`, `src/components/back-to-top.tsx`, `src/components/shot.tsx`, `src/app/globals.css`, `e2e/site.spec.ts` |
+| Related | ADR-0002 (`docs/adr/0002-roboto-flex-alone.md`, replacing ADR-0001), T-9 (done, `docs/archive/BACKLOG-DONE.md`) and T-10 (`docs/BACKLOG.md`), `src/app/(site)/page.tsx`, `src/components/site-header.tsx`, `src/components/clock.tsx`, `src/components/theme-switch.tsx`, `src/components/site-footer.tsx`, `src/components/back-to-top.tsx`, `src/components/shot.tsx`, `src/app/globals.css`, `e2e/site.spec.ts` |
 
 ## 1. Problem
 
@@ -54,3 +54,4 @@ None of them adds a package. B replaces Geist (`docs/CONTEXT.md` section 2) with
 | 2026-12-03 | The header and hero form one band in the Night palette with stars, in both themes, apart from the sections below; the opening line is "I design and build web apps, from first sketch to production."; Watermelon UI is used for inspiration only, no code or packages; the typefaces are recorded as ADR-0001 | The owner's review of the third mock-up |
 | 2026-12-03 | Built on `feature/editorial-redesign`. Two criteria changed in section 3: the opening takes three lines at most from 1280 px up (was two), and the header shows Manila's local time while the switch shows the active theme (was the time and the current phase). Section 1 now says the palettes follow the visitor's clock | The owner approved the three-line opening in the mock-ups; the colours follow the visitor's clock (`src/components/theme.ts`), not Manila's, so a phase beside Manila's time could contradict them |
 | 2026-12-03 | After the owner's review of PR #32: Roboto Flex alone (ADR-0002 replaces ADR-0001); the hero is the line "From first sketch to production." with nothing under it; the footer drops the contact line and colophon and keeps the name, the links, the email, the copyright and the moon's credit; a round Back to top button; the icon pill switch again; richer labels beside each project. Section 3 changed to match | The owner's review of the built pages |
+| 2026-12-04 | The editor's toolbox Logo and role Stack fields are gone, with their values in `content/toolbox.json` and `content/experience.json` (T-9) | Neither has shown on the site since this redesign; the owner chose to remove them |

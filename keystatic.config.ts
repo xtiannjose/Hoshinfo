@@ -173,11 +173,6 @@ export default config({
             href: fields.text({ label: "Link", description: "Optional. A home page section such as #ione-website, or an outside link." }),
             summary: paragraph("Summary"),
             highlights: fields.array(fields.text({ label: "Highlight", multiline: true, ...required }), { label: "Highlights", itemLabel: (props) => props.value }),
-            stack: fields.array(fields.text({ label: "Tool", ...required }), {
-              label: "Stack",
-              description: "Not shown since the editorial redesign; kept until it goes with T-9 in docs/BACKLOG.md.",
-              itemLabel: (props) => props.value,
-            }),
           }),
           { label: "Roles", description: "Newest first. Drag to reorder. Keep phone, address, email and references off the site.", itemLabel: (props) => `${props.fields.title.value}, ${props.fields.org.value}` },
         ),
@@ -194,10 +189,6 @@ export default config({
             tools: fields.array(
               fields.object({
                 name: text("Tool name", "Match how projects write it in their stack, without the version."),
-                logo: fields.text({
-                  label: "Logo",
-                  description: "Not shown since the editorial redesign; kept until the owner removes it with the role Stack field (T-9 in docs/BACKLOG.md).",
-                }),
               }),
               { label: "Tools", itemLabel: (props) => props.fields.name.value },
             ),

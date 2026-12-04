@@ -12,15 +12,6 @@
         "Built network monitoring on the Omada API that tracks device status and data use per site, in support of the project's SLA.",
         "Configured and checked election transmission devices for the 2025 national and 2026 BARMM elections, with standby support during field testing and mock elections.",
         "Wrote a Selenium tool that configures election transmission devices, cutting setup from 10 to 5 minutes per device and reducing manual errors."
-      ],
-      "stack": [
-        "Next.js",
-        "TypeScript",
-        "Laravel",
-        "PostgreSQL",
-        "Google Apps Script",
-        "Omada API",
-        "Selenium"
       ]
     },
     {
@@ -31,11 +22,6 @@
       "summary": "Configured and deployed Teltonika routers for nationwide connectivity during the 2025 COMELEC elections, and handled firmware updates, configuration backups and inventory for a fleet of 2,000+ routers.",
       "highlights": [
         "Built a web automation tool and scripts with PRTG and XPath to speed up router setup, and trained fellow interns to use it."
-      ],
-      "stack": [
-        "Teltonika",
-        "PRTG",
-        "XPath"
       ]
     },
     {
@@ -44,10 +30,7 @@
       "org": "Cyware Inc.",
       "href": "",
       "summary": "Designed Figma wireframes for a point-of-sale system (inventory, sales tracking and payments), revised them with the developers as they built the features, and tested web and mobile apps before release.",
-      "highlights": [],
-      "stack": [
-        "Figma"
-      ]
+      "highlights": []
     }
   ]
 }

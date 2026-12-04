@@ -67,7 +67,6 @@ export type Role = {
   href?: string;
   summary: string;
   highlights: string[];
-  stack: string[];
 };
 
 // The JSON as Keystatic writes it. Optional fields can be missing, null or "".
@@ -193,7 +192,7 @@ export const getWork = (): WorkItem[] =>
     shots: w.shots.map((s) => shot(s, "desktop")),
   }));
 
-/** The toolbox's groups and tool names. Its `logo` fields are no longer shown (T-9). */
+/** The toolbox's groups and tool names. */
 export const getToolbox = (): { group: string; tools: string[] }[] =>
   read<{ groups: { name: string; tools: { name: string }[] }[] }>("toolbox.json").groups.map((g) => ({
     group: g.name,
