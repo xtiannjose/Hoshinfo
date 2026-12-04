@@ -4,7 +4,7 @@
 | --- | --- |
 | Status | Built |
 | Updated | 2026-12-03 |
-| Related | ADR-0002 (`docs/adr/0002-roboto-flex-alone.md`, replacing ADR-0001), T-9, T-10, T-12 and F-2 (done, `docs/archive/BACKLOG-DONE.md`), `docs/research/portfolio-look.md`, `src/app/(site)/page.tsx`, `src/components/site-header.tsx`, `src/components/clock.tsx`, `src/components/theme-switch.tsx`, `src/components/site-footer.tsx`, `src/components/back-to-top.tsx`, `src/components/shot.tsx`, `src/app/globals.css`, `e2e/site.spec.ts` |
+| Related | ADR-0002 (`docs/adr/0002-roboto-flex-alone.md`, replacing ADR-0001), T-9, T-10, T-12, F-2 and F-3 (done, `docs/archive/BACKLOG-DONE.md`), `docs/research/portfolio-look.md`, `src/app/(site)/page.tsx`, `src/components/site-header.tsx`, `src/components/clock.tsx`, `src/components/theme-switch.tsx`, `src/components/site-footer.tsx`, `src/components/back-to-top.tsx`, `src/components/shot.tsx`, `src/app/globals.css`, `e2e/site.spec.ts` |
 
 ## 1. Problem
 
@@ -28,23 +28,25 @@ None of them adds a package. B replaces Geist (`docs/CONTEXT.md` section 2) with
 - The header shows Manila's local time; the icon pill switch (Auto, Day, Night) shows the active theme, and a theme picked by hand still survives a reload. Check: the theme test in `e2e/site.spec.ts`, extended for the time and the switch.
 - The opening is the one line "From first sketch to production." (three lines at most from 1280 px up), with nothing under it. Check: a browser test.
 - From 1280 px each section's label stays in view while its content scrolls past, so the left column is never empty. Check: the covers-and-labels browser tests in `e2e/site.spec.ts`.
+- Each cover's backdrop is its project's own "Cover colour" (`tint` in its file), not its place on the page. Check: the covers-and-labels browser tests.
 - Each project is a large cover with its title and labels (its kind with an icon, up to three of its tools, and Live when it has a live site); the two iOne projects come first, at the same size as the owner's own, and each of the owner's links to its case study. Check: a browser test of the order, the labels and the links; axe passes in Day and Night with no exclusion left.
 - Below 640 px a cover with a phone screen shows that screen alone, large enough to read, and the browser fetches only that file; in Night the covers' screens are dimmed a little and edged in light. Check: the covers-and-labels browser tests; screenshots in the pull request.
 - Roboto Flex alone replaces Geist (ADR-0002), served from the site itself. Check: the security-headers test still passes, and a browser test finds only Roboto Flex and no request to `fonts.googleapis.com`.
 - The header and hero form one band in the Night palette with a field of stars, in both themes, set apart from the sections below; its sky is a deeper navy than Night's page, so it stands apart in Night too. Check: the hero's browser tests (the band's navy with Day picked, and against Night's page); screenshots.
 - The hero shows the moon (NASA's Scientific Visualization Studio, public domain, credited in the footer) behind the headline, and the headline keeps at least 4.5:1 contrast where it crosses the moon in both themes. Check: contrast measured on screenshots, since axe cannot measure text over an image; the moon is a `next/image` of 200 KB at most, so the Lighthouse budget holds.
-- The footer has the name set very large, then the links on the left and, on the right, the page's one email link, the copyright and the moon's credit; it replaces the contact section. A round Back to top button appears at the bottom right once the header is out of view, on every page, and keyboard focus never lands under it. Check: browser tests for the one `mailto:` link and for the button (with its scroll padding); screenshots in the pull request.
+- The footer has the name set very large (96% of its container, one line from 640 px, two on a phone), then the links on the left and, on the right, the page's one email link, the copyright and the moon's credit; it replaces the contact section. A round Back to top button appears at the bottom right once the header is out of view, on every page, and keyboard focus never lands under it. Check: browser tests for the one `mailto:` link and for the button (with its scroll padding); screenshots in the pull request.
 - The carousel and the Projects dropdown are gone, with their tests, and no other check is lost. Check: the review search for lines a test file lost (`docs/PROMPTS.md`) lists only theirs.
 - The Lighthouse budgets in `lighthouserc.json` hold. Check: CI's Lighthouse job.
 - Every animation respects reduced motion (`docs/CONTEXT.md` section 7). Check: looked at with reduced motion on.
-- The case-study pages share the new header, type and footer. Check: screenshots in the pull request.
+- The case-study pages share the new header, type and footer, and end with the next project as its cover, with room above the footer. Check: the next-project browser test; screenshots in the pull request.
+- Day's muted text reaches 7:1 on the cream page, Apple's aim for small text. Check: a browser test that measures it.
 
 ## 4. Non-goals
 
 - New content: the owner picks the opening line and any new labels; the case studies keep their text.
 - Any new package. The display typeface is not one, but changing the stack still needs its decision first (`docs/workflow/WORKFLOW.md` section 6).
 - Editor fields: labels come from the stack and the kind of project; a year field in `keystatic.config.ts` is a later change, if wanted.
-- The case-study page layouts beyond the shared header, type and footer: a later brief.
+- The case-study page layouts beyond the shared header, type, footer and next-project ending: a later brief.
 
 ## Changes
 
@@ -58,3 +60,4 @@ None of them adds a package. B replaces Geist (`docs/CONTEXT.md` section 2) with
 | 2026-12-03 | After the owner's review of PR #32: Roboto Flex alone (ADR-0002 replaces ADR-0001); the hero is the line "From first sketch to production." with nothing under it; the footer drops the contact line and colophon and keeps the name, the links, the email, the copyright and the moon's credit; a round Back to top button; the icon pill switch again; richer labels beside each project. Section 3 changed to match | The owner's review of the built pages |
 | 2026-12-04 | The editor's toolbox Logo and role Stack fields are gone, with their values in `content/toolbox.json` and `content/experience.json` (T-9) | Neither has shown on the site since this redesign; the owner chose to remove them |
 | 2026-12-04 | Section labels stick from 1280 px; covers with a phone screen show it alone below 640 px; the band has its own deeper navy; Night dims and edges the covers' screens; the page keeps focus clear of Back to top. Section 3 changed to match (F-2) | The owner picked the top five ideas of `docs/research/portfolio-look.md` |
+| 2026-12-04 | Each cover's colour is its project's own pick (a "Cover colour" field); Day's muted text reaches 7:1; the footer name fills 96% of its container; a case study ends with the next project as its cover. Section 3 changed to match (F-3). The cover morph (idea 9) was built and taken out: Next resets the scroll after React captures the new page, so on a long page the cover flew off-screen (F-5) | The owner picked ideas 6 to 10 of `docs/research/portfolio-look.md` |
