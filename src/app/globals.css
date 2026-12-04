@@ -174,8 +174,8 @@ a.nudge[data-out]:hover > svg:last-child:not(:first-child) {
 }
 
 /* Motion: one ease-out curve, cubic-bezier(0.22, 1, 0.36, 1), with no overshoot anywhere on the site.
-   The hero settles in on load; the sections below stay still. Nothing moves for people who ask for
-   reduced motion. */
+   The hero settles in on load and holds while the sections scroll up over it; the sections themselves
+   never animate. Nothing moves for people who ask for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   /* Smooth for in-page links, but not for the jump to a #hash on a fresh load. */
   html:focus-within {
