@@ -23,11 +23,11 @@ function subscribe(change: () => void) {
 
 const read = () => manila.format(new Date());
 
-/** The time in Manila, where the owner works. The theme switch below it shows the colours in use. */
-export function ManilaTime() {
+/** The time in Manila, where the owner works: in the header, and in the footer where the page ends. */
+export function ManilaTime({ className = "" }: { className?: string }) {
   const text = useSyncExternalStore(subscribe, read, () => "");
   // min-h keeps the line's height before the time arrives, so nothing below it moves.
-  return <p className="min-h-[1lh] text-ink tabular-nums">{text}</p>;
+  return <p className={`min-h-[1lh] text-ink tabular-nums ${className}`}>{text}</p>;
 }
 
 const never = () => () => {};

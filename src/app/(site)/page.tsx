@@ -31,53 +31,56 @@ export default function Home() {
   return (
     <>
       <Hero site={site} />
-      <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
-        {/* The old Projects section's anchor, so links to /#projects still land on Selected work. */}
-        <div id="projects" />
-        <Section id="work" label="Selected work" line={site.projectsIntro} edit={{ path: "collection/projects", label: "Edit or add personal projects" }}>
-          <div className="flex flex-col gap-[clamp(64px,7vw,104px)]">
-            {companies.map(({ company, items }) => (
-              <Group key={company} name={`At ${company}`}>
-                {items.map((item) => (
-                  <Entry
-                    key={item.slug}
-                    tint={item.tint}
-                    slug={item.slug}
-                    name={item.name}
-                    edit={`collection/work/item/${item.slug}`}
-                    kind={item.company}
-                    stack={item.stack}
-                    line={item.summary}
-                    shot={item.shots[0]}
-                    live={item.live}
-                  />
-                ))}
-              </Group>
-            ))}
-            {projects.length > 0 && (
-              <Group name="My own products">
-                {projects.map((project) => (
-                  <Entry
-                    key={project.slug}
-                    tint={project.tint}
-                    slug={project.slug}
-                    name={project.name}
-                    edit={`collection/projects/item/${project.slug}`}
-                    kind="Personal"
-                    own
-                    stack={project.stack}
-                    line={project.tagline}
-                    shot={project.cover}
-                    live={project.live}
-                    href={`/projects/${project.slug}`}
-                  />
-                ))}
-              </Group>
-            )}
-          </div>
-        </Section>
-        <Experience roles={roles} />
-        <Toolbox groups={getToolbox()} items={[...projects, ...work]} />
+      {/* .paper: the page's own ground, so the sections cover the band as they scroll up over it (F-4). */}
+      <div className="paper relative z-10">
+        <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
+          {/* The old Projects section's anchor, so links to /#projects still land on Selected work. */}
+          <div id="projects" />
+          <Section id="work" label="Selected work" line={site.projectsIntro} edit={{ path: "collection/projects", label: "Edit or add personal projects" }}>
+            <div className="flex flex-col gap-[clamp(64px,7vw,104px)]">
+              {companies.map(({ company, items }) => (
+                <Group key={company} name={`At ${company}`}>
+                  {items.map((item) => (
+                    <Entry
+                      key={item.slug}
+                      tint={item.tint}
+                      slug={item.slug}
+                      name={item.name}
+                      edit={`collection/work/item/${item.slug}`}
+                      kind={item.company}
+                      stack={item.stack}
+                      line={item.summary}
+                      shot={item.shots[0]}
+                      live={item.live}
+                    />
+                  ))}
+                </Group>
+              ))}
+              {projects.length > 0 && (
+                <Group name="My own products">
+                  {projects.map((project) => (
+                    <Entry
+                      key={project.slug}
+                      tint={project.tint}
+                      slug={project.slug}
+                      name={project.name}
+                      edit={`collection/projects/item/${project.slug}`}
+                      kind="Personal"
+                      own
+                      stack={project.stack}
+                      line={project.tagline}
+                      shot={project.cover}
+                      live={project.live}
+                      href={`/projects/${project.slug}`}
+                    />
+                  ))}
+                </Group>
+              )}
+            </div>
+          </Section>
+          <Experience roles={roles} />
+          <Toolbox groups={getToolbox()} items={[...projects, ...work]} />
+        </div>
       </div>
     </>
   );
@@ -97,7 +100,7 @@ function Hero({ site }: { site: ReturnType<typeof getSite> }) {
   return (
     // At least as tall as the moon (its width, 48vw, plus its top offset), so the band never cuts it flat; the
     // text sits in the middle.
-    <section className="band relative flex min-h-[clamp(320px,52vw,780px)] flex-col justify-center overflow-hidden">
+    <section className="band band-hold relative flex min-h-[clamp(320px,52vw,780px)] flex-col justify-center overflow-hidden">
       <Image
         src="/moon.webp"
         alt=""
