@@ -54,6 +54,10 @@ export default config({
         order: fields.integer({ label: "Order", description: "Lower numbers show first on the home page and in lists.", defaultValue: 100, ...required }),
         tagline: text("Tagline", "One line: under the project's cover on the home page, and under its name on the case study."),
         summary: paragraph("Summary", "The general idea, shown on the case study."),
+        // Optional: each shows as its own section on the case study only once it has text (F-4).
+        role: fields.text({ label: "My role", description: "Optional. What you did on it, and with whom.", multiline: true }),
+        problem: fields.text({ label: "The problem", description: "Optional. What it set out to fix, and for whom.", multiline: true }),
+        outcome: fields.text({ label: "Outcome and what I learned", description: "Optional. What it changed, and what you learned.", multiline: true }),
         live: fields.url({ label: "Live site", description: "Optional." }),
         code: fields.url({ label: "Code", description: "The GitHub repository.", ...required }),
         stack,

@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, mock, test } from "node:test";
 
-import { getExperience, readProjects, tintOf, usedIn } from "./index.ts";
+import { getExperience, readProjects, tintOf, usedIn, written } from "./index.ts";
 
 // The reader's files, faked: paths are relative to content/ (testing rule 6, docs/workflow/WORKFLOW.md section 2).
 function fakeContent(files: Record<string, unknown>) {
@@ -51,6 +51,14 @@ test("tintOf: a known cover colour is kept; a missing or unknown one falls back 
   assert.equal(tintOf(undefined), "slate");
   assert.equal(tintOf(null), "slate");
   assert.equal(tintOf("purple"), "slate");
+});
+
+test("written: an optional field counts only when it has words", () => {
+  assert.equal(written("I designed and built it."), "I designed and built it.");
+  assert.equal(written(""), undefined);
+  assert.equal(written("   "), undefined);
+  assert.equal(written(null), undefined);
+  assert.equal(written(undefined), undefined);
 });
 
 test("getExperience: a role added by hand without a link or highlights gets their empty values", () => {
