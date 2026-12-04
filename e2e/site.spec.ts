@@ -279,6 +279,15 @@ test("a case study ends with the next one as its cover, with room above the foot
   expect((footer?.y ?? 0) - ((end?.y ?? 0) + (end?.height ?? 0))).toBeGreaterThanOrEqual(48);
 });
 
+test("paragraphs wrap so their last line is never one lone word, where the browser can", async ({ page }) => {
+  await page.goto("/");
+  const wrap = await page.evaluate(() =>
+    CSS.supports("text-wrap", "pretty") ? getComputedStyle(document.querySelector("main p")!).textWrapStyle : "unsupported",
+  );
+  test.skip(wrap === "unsupported", "this browser has no text-wrap: pretty");
+  expect(wrap).toBe("pretty");
+});
+
 test.describe("covers and labels", () => {
   test("from 1280 px a section's label stays in view while its content scrolls past", async ({ page, isMobile }) => {
     test.skip(isMobile, "on a phone the label sits above its content");
