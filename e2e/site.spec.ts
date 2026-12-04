@@ -232,6 +232,24 @@ test.describe("covers and labels", () => {
     expect(label?.y ?? -1).toBeGreaterThanOrEqual(0);
     expect(label?.y ?? 1000).toBeLessThan(100);
   });
+
+  test("below 640 px a cover with a phone screen shows that screen alone; wider, the desktop one with the phone over its corner", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "the test sets its own widths");
+    const main = page.locator("#hoshikopi picture img");
+    const inset = page.locator("#hoshikopi picture + img");
+    const shown = () => main.evaluate((img: HTMLImageElement) => decodeURIComponent(img.currentSrc));
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto("/");
+    await main.scrollIntoViewIfNeeded();
+    await expect.poll(shown).toContain("/shots/hoshikopi/cover/phone.png");
+    await expect(inset).toBeHidden();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect.poll(shown).toContain("/shots/hoshikopi/cover/image.png");
+    await expect(inset).toBeVisible();
+  });
 });
 
 test("selected work: the iOne projects first, then mine, each with its links", async ({ page }) => {

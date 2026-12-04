@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 
 import type { Shot as ShotData } from "@/content";
 
@@ -32,12 +32,43 @@ export function Shot({
 }
 
 /** A phone screen over the bottom-right corner of a desktop one; the parent must be positioned. */
-export function PhoneInset({ shot, sizes }: { shot: ShotData; sizes: string }) {
+export function PhoneInset({ shot, sizes, className = "" }: { shot: ShotData; sizes: string; className?: string }) {
   return (
     <Shot
       shot={shot}
       sizes={sizes}
-      className="pointer-events-none absolute right-[6%] bottom-[7%] w-[16%] rounded-[14px] border-3 border-rim shadow-[0_18px_40px_var(--shadow)]"
+      className={`pointer-events-none absolute right-[6%] bottom-[7%] w-[16%] rounded-[14px] border-3 border-rim shadow-[0_18px_40px_var(--shadow)] ${className}`}
     />
+  );
+}
+
+/**
+ * A desktop screen that gives way to its phone screen below 640 px, where the desktop one shrinks past
+ * reading (F-2). A <picture>, so the browser fetches only the one it shows: next/image's art direction
+ * (node_modules/next/dist/docs/app/api-reference/components/image.md, "Art direction", line 1346). The alt is
+ * the desktop shot's, since both show the same page.
+ */
+export function PhoneFirst({
+  shot,
+  phone,
+  sizes,
+  phoneSizes,
+  className,
+}: {
+  shot: ShotData;
+  phone: ShotData;
+  sizes: string;
+  phoneSizes: string;
+  className: string;
+}) {
+  const { props: desktop } = getImageProps({ src: shot.src, alt: shot.alt, width: shot.size[0], height: shot.size[1], sizes });
+  const { props: small } = getImageProps({ src: phone.src, alt: shot.alt, width: phone.size[0], height: phone.size[1], sizes: phoneSizes });
+  return (
+    <picture>
+      <source media="(min-width: 640px)" srcSet={desktop.srcSet} sizes={desktop.sizes} width={desktop.width} height={desktop.height} />
+      {/* The alt comes in with the spread props, which the rule cannot see. */}
+      {/* eslint-disable-next-line jsx-a11y/alt-text */}
+      <img {...small} className={`h-auto bg-surface ${className}`} />
+    </picture>
   );
 }
