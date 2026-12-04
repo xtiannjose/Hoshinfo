@@ -212,12 +212,20 @@ test.describe("hero", () => {
     await page.goto("/");
     const style = (selector: string, property: "backgroundColor" | "color") =>
       page.locator(selector).first().evaluate((el, p) => getComputedStyle(el)[p], property);
-    const navy = "rgb(20, 27, 46)";
+    const navy = "rgb(11, 16, 32)"; // the band's own deeper navy (globals.css), in both themes
     expect(await style("header", "backgroundColor")).toBe(navy);
     expect(await style("section:has(h1)", "backgroundColor")).toBe(navy);
     expect(await style("section:has(h1)", "color")).toBe("rgb(238, 240, 247)"); // Night ink
     expect(await style("body", "backgroundColor")).toBe("rgb(239, 230, 216)"); // Day cream
     expect(await style("#experience", "color")).toBe("rgb(43, 29, 20)"); // Day ink
+  });
+
+  test("in Night the band is a deeper navy than the sections below, so it still stands apart", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("hoshinfo-theme", "night"));
+    await page.goto("/");
+    const background = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(await background("section:has(h1)")).toBe("rgb(11, 16, 32)");
+    expect(await background("body")).toBe("rgb(20, 27, 46)"); // Night's page
   });
 });
 
