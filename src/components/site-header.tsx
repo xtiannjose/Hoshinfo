@@ -12,13 +12,17 @@ const sections = [
   { label: "Toolbox", href: "/#toolbox" },
 ];
 
-const column = "flex flex-col items-start gap-2 text-[15px]";
+// On a phone (below 640 px) the columns become rows: the links side by side, wrapping (F-4).
+const column = "flex flex-col items-start gap-2 text-[15px] max-sm:flex-row max-sm:flex-wrap max-sm:gap-x-5 max-sm:gap-y-1";
 const link = "py-0.5 text-muted transition-colors hover:text-ink";
+// A small caps caption over each column from 640 px, as editorial sites title theirs (F-4).
+const caption = "pb-1 text-[12px] font-semibold tracking-[0.08em] text-muted uppercase max-sm:hidden";
 
 /**
- * Four columns that wrap on a phone, so nothing hides behind a menu: the name, the sections, the
- * profiles and Contact, and Manila's time with the theme switch. Not sticky. On the home page it joins
- * the hero's Night band (`.band` in globals.css); z-10 keeps it above the hero's moon.
+ * Four columns, each under a small caption, so nothing hides behind a menu: the name, the sections, the
+ * profiles and Contact, and Manila's time with the theme switch. On a phone it shortens to the name and the
+ * switch on one row, then the links in wrapping rows; the time moves to the footer (F-4). Not sticky. On the
+ * home page it joins the hero's Night band (`.band` in globals.css); z-10 keeps it above the hero's moon.
  */
 export function SiteHeader() {
   const site = getSite();
@@ -26,24 +30,27 @@ export function SiteHeader() {
   return (
     <header className="relative z-10">
       <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-start gap-x-12 gap-y-6 border-b border-line pt-7 pb-6">
-          {/* Its own row below 1024 px, so the three columns below it stay side by side. */}
-          <div className="flex-[1_1_100%] lg:flex-[1_1_260px]">
-            <Link href="/" className="inline-flex items-center gap-3">
+        <div className="flex flex-wrap items-start gap-x-12 gap-y-6 border-b border-line pt-7 pb-6 max-sm:items-center max-sm:gap-x-4 max-sm:gap-y-3 max-sm:pt-5 max-sm:pb-4">
+          {/* Its own row from 640 to 1023 px, so the three columns below it stay side by side; on a phone it
+              shares the first row with the theme switch. */}
+          <div className="flex-1 sm:flex-[1_1_100%] lg:flex-[1_1_260px]">
+            <Link href="/" className="inline-flex items-center gap-3 max-sm:gap-2">
               <span className="boop inline-flex">
-                <StarIcon weight="fill" className="size-6 text-star" aria-hidden />
+                <StarIcon weight="fill" className="size-6 text-star max-sm:size-5" aria-hidden />
               </span>
-              <span className="text-[22px] font-extrabold tracking-[0.01em] uppercase wdth-140">{site.brand}</span>
+              <span className="text-[22px] font-extrabold tracking-[0.01em] uppercase wdth-140 max-sm:text-[19px]">{site.brand}</span>
             </Link>
           </div>
-          <nav aria-label="Main" className={`flex-[0_1_140px] ${column}`}>
+          <nav aria-label="Main" className={`flex-[0_1_140px] max-sm:order-3 max-sm:basis-full ${column}`}>
+            <p className={caption}>Sections</p>
             {sections.map(({ label, href }) => (
               <Link key={href} href={href} className={link}>
                 {label}
               </Link>
             ))}
           </nav>
-          <div className={`flex-[0_1_140px] ${column}`}>
+          <div className={`flex-[0_1_140px] max-sm:order-4 max-sm:basis-full ${column}`}>
+            <p className={caption}>Elsewhere</p>
             <a href={site.github} {...out} className={link}>
               GitHub <ArrowUpRightIcon className="inline size-3.5" aria-hidden />
             </a>
@@ -55,9 +62,10 @@ export function SiteHeader() {
               Contact
             </a>
           </div>
-          <div className={`flex-[0_1_200px] ${column}`}>
-            <p className="py-0.5 text-muted">{site.location}</p>
-            <ManilaTime />
+          <div className={`flex-[0_1_200px] max-sm:order-2 max-sm:flex-none ${column}`}>
+            <p className={caption}>Local time</p>
+            <p className="py-0.5 text-muted max-sm:hidden">{site.location}</p>
+            <ManilaTime className="max-sm:hidden" />
             <ThemeSwitch />
           </div>
         </div>
