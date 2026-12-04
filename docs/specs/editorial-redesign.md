@@ -46,7 +46,7 @@ None of them adds a package. B replaces Geist (`docs/CONTEXT.md` section 2) with
 - New content: the owner picks the opening line and any new labels; the case studies keep their text.
 - Any new package. The display typeface is not one, but changing the stack still needs its decision first (`docs/workflow/WORKFLOW.md` section 6).
 - Editor fields: labels come from the stack and the kind of project; a year field in `keystatic.config.ts` is a later change, if wanted.
-- The case-study page layouts beyond the shared header, type, footer and next-project ending: a later brief.
+- The case-study page layouts beyond the shared header, type, footer and next-project ending: `docs/specs/case-study-redesign.md` took them up.
 
 ## Changes
 
