@@ -17,6 +17,7 @@
     "Vitest",
     "Playwright"
   ],
+  "tint": "sky",
   "cover": {
     "image": "/shots/hoshiask/cover/image.png",
     "alt": "Hoshiask staff dashboard",

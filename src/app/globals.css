@@ -8,17 +8,19 @@
   --bg: #efe6d8;
   --surface: #f6f0e6;
   --ink: #2b1d14;
-  --muted: #69564a;
+  /* 7:1 on the cream page, Apple's aim for small text, so the 13 to 15 px lines stay easy to read (F-3). */
+  --muted: #574538;
   --line: #d8c9b3;
   --star: #e8b74a;
   --star-ink: #8a5a00;
   --star-soft: #ecdab4;
-  /* The project covers' backdrops, in turn down the page, and the shadow under their screens. */
-  --tint-1: #c9ccd6;
-  --tint-2: #d3ddd8;
-  --tint-3: #dccaa6;
-  --tint-4: #cfd6bd;
-  --tint-5: #c8d2df;
+  /* The project covers' backdrops, each project's own pick (its "Cover colour" in the editor, F-3), and the
+     shadow under their screens. */
+  --tint-slate: #c9ccd6;
+  --tint-mint: #d3ddd8;
+  --tint-kopi: #dccaa6;
+  --tint-leaf: #cfd6bd;
+  --tint-sky: #c8d2df;
   --shadow: rgb(60 38 16 / 0.26);
   /* A phone's dark rim around its screenshot, the same in both themes. */
   --rim: #0d0d0f;
@@ -35,11 +37,11 @@
   --star: #e8b74a;
   --star-ink: #e8b74a;
   --star-soft: #2e2d31;
-  --tint-1: #262c44;
-  --tint-2: #1f3331;
-  --tint-3: #26304d;
-  --tint-4: #22342e;
-  --tint-5: #22304a;
+  --tint-slate: #262c44;
+  --tint-mint: #1f3331;
+  --tint-kopi: #26304d;
+  --tint-leaf: #22342e;
+  --tint-sky: #22304a;
   --shadow: rgb(4 7 16 / 0.55);
   color-scheme: dark;
 }

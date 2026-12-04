@@ -11,6 +11,7 @@
     "Playwright",
     "Vercel"
   ],
+  "tint": "slate",
   "shots": [
     {
       "image": "/shots/ione-website/shots/0/image.png",

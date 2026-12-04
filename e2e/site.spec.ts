@@ -229,6 +229,56 @@ test.describe("hero", () => {
   });
 });
 
+// Apple's aim for small text is 7:1, above WCAG AA's 4.5:1; the 13 to 15 px muted lines meet it by day (F-3).
+test("Day's muted text reaches 7:1 on the cream page", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("hoshinfo-theme", "day"));
+  await page.goto("/");
+  const ratio = await page.evaluate(() => {
+    const rgb = (el: Element, p: "color" | "backgroundColor") => getComputedStyle(el)[p].match(/\d+/g)!.slice(0, 3).map(Number);
+    const lum = ([r, g, b]: number[]) => {
+      const [R, G, B] = [r, g, b].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+    };
+    const text = lum(rgb(document.querySelector("#work > div > p")!, "color"));
+    const ground = lum(rgb(document.body, "backgroundColor"));
+    return (Math.max(text, ground) + 0.05) / (Math.min(text, ground) + 0.05);
+  });
+  expect(ratio).toBeGreaterThanOrEqual(7);
+});
+
+test("the footer's name runs nearly edge to edge: one line from 640 px, two on a phone, never past its container", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const name = await page.evaluate(() => {
+    const p = document.querySelector("footer p[aria-hidden]")!;
+    const range = document.createRange();
+    range.selectNodeContents(p);
+    const lineHeight = parseFloat(getComputedStyle(p).fontSize) * 0.95;
+    const rows: { mid: number; left: number; right: number }[] = [];
+    for (const r of range.getClientRects()) {
+      const mid = (r.top + r.bottom) / 2;
+      const row = rows.find((x) => Math.abs(x.mid - mid) < lineHeight / 2);
+      if (row) Object.assign(row, { left: Math.min(row.left, r.left), right: Math.max(row.right, r.right) });
+      else rows.push({ mid, left: r.left, right: r.right });
+    }
+    const container = p.parentElement!.getBoundingClientRect();
+    return { lines: rows.length, share: Math.max(...rows.map((r) => r.right - r.left)) / container.width };
+  });
+  expect(name.lines).toBe((page.viewportSize()?.width ?? 0) < 640 ? 2 : 1);
+  expect(name.share).toBeGreaterThanOrEqual(0.93);
+  expect(name.share).toBeLessThanOrEqual(1);
+});
+
+test("a case study ends with the next one as its cover, with room above the footer", async ({ page }) => {
+  await page.goto("/projects/hoshikopi");
+  const next = page.getByRole("link", { name: /^Next project: / });
+  await expect(next).toHaveAttribute("href", /^\/projects\/(?!hoshikopi$)/);
+  await expect(next.locator('[style*="--tint-"] img').first()).toBeAttached(); // its cover, screen on its backdrop
+  const end = await page.locator("section[aria-labelledby=next-title]").boundingBox();
+  const footer = await page.locator("footer").boundingBox();
+  expect((footer?.y ?? 0) - ((end?.y ?? 0) + (end?.height ?? 0))).toBeGreaterThanOrEqual(48);
+});
+
 test.describe("covers and labels", () => {
   test("from 1280 px a section's label stays in view while its content scrolls past", async ({ page, isMobile }) => {
     test.skip(isMobile, "on a phone the label sits above its content");
@@ -257,6 +307,22 @@ test.describe("covers and labels", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect.poll(shown).toContain("/shots/hoshikopi/cover/image.png");
     await expect(inset).toBeVisible();
+  });
+
+  test("each cover's backdrop is its project's own colour from its file, wherever it sits on the page", async ({ page }) => {
+    await page.goto("/");
+    for (const dir of ["content/projects", "content/work"]) {
+      for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {
+        const { tint = "slate" } = JSON.parse(fs.readFileSync(`${dir}/${file}`, "utf8"));
+        const slug = file.slice(0, -".json".length);
+        const [shown, expected] = await page.locator(`#${slug} [style*="--tint-"]`).evaluate(
+          (el, name) => [getComputedStyle(el).backgroundColor, el.style.background.includes(`--tint-${name})`)],
+          tint,
+        );
+        expect(expected, `${file}: its cover uses --tint-${tint}`).toBe(true);
+        expect(shown, `${file}: the backdrop is painted`).not.toBe("rgba(0, 0, 0, 0)");
+      }
+    }
   });
 
   test("in Night the covers' screens are dimmed a little and edged in light; by day they are left alone", async ({ page }) => {

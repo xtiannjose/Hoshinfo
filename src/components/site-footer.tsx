@@ -17,12 +17,13 @@ export function SiteFooter() {
   return (
     <footer id="contact" className="border-t border-line">
       <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
-        {/* Sized to the container (cqi): one line about 97% of its width, or on a phone two lines, "★ Christian"
-            then "Jose", so it never overflows. */}
+        {/* Sized to the container (cqi): one line 96% of its width, or on a phone two lines, "★ Christian" then
+            "Jose", the first 96% wide; measured at 375 to 1920 px, with the margin left for other browsers' type
+            (F-3). A different name needs new sizes. */}
         <div className="@container">
           <p
             aria-hidden
-            className="pt-[clamp(40px,5vw,72px)] pb-[clamp(28px,3vw,44px)] text-center text-[12cqi] leading-[0.95] font-[1000] tracking-[0.01em] uppercase wdth-151 sm:text-[7.7cqi]"
+            className="pt-[clamp(40px,5vw,72px)] pb-[clamp(28px,3vw,44px)] text-center text-[13.3cqi] leading-[0.95] font-[1000] tracking-[0.01em] uppercase wdth-151 sm:text-[9.2cqi]"
           >
             <StarIcon weight="fill" className="mr-[0.3em] inline size-[0.78em] align-[-0.04em] text-star" />
             {site.name}
