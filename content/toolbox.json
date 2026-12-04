@@ -4,32 +4,25 @@
       "name": "Frontend",
       "tools": [
         {
-          "name": "Next.js",
-          "logo": "nextdotjs"
+          "name": "Next.js"
         },
         {
-          "name": "TypeScript",
-          "logo": "typescript"
+          "name": "TypeScript"
         },
         {
-          "name": "Tailwind CSS",
-          "logo": "tailwindcss"
+          "name": "Tailwind CSS"
         },
         {
-          "name": "Alpine.js",
-          "logo": "alpinedotjs"
+          "name": "Alpine.js"
         },
         {
-          "name": "HTML",
-          "logo": "html5"
+          "name": "HTML"
         },
         {
-          "name": "CSS",
-          "logo": "css"
+          "name": "CSS"
         },
         {
-          "name": "JavaScript",
-          "logo": "javascript"
+          "name": "JavaScript"
         }
       ]
     },
@@ -37,24 +30,19 @@
       "name": "Backend and data",
       "tools": [
         {
-          "name": "Laravel",
-          "logo": "laravel"
+          "name": "Laravel"
         },
         {
-          "name": "PHP",
-          "logo": "php"
+          "name": "PHP"
         },
         {
-          "name": "PostgreSQL",
-          "logo": "postgresql"
+          "name": "PostgreSQL"
         },
         {
-          "name": "Prisma",
-          "logo": "prisma"
+          "name": "Prisma"
         },
         {
-          "name": "Better Auth",
-          "logo": "betterauth"
+          "name": "Better Auth"
         }
       ]
     },
@@ -62,24 +50,19 @@
       "name": "Testing and shipping",
       "tools": [
         {
-          "name": "Vitest",
-          "logo": "vitest"
+          "name": "Vitest"
         },
         {
-          "name": "Playwright",
-          "logo": ""
+          "name": "Playwright"
         },
         {
-          "name": "PHPUnit",
-          "logo": ""
+          "name": "PHPUnit"
         },
         {
-          "name": "Vercel",
-          "logo": "vercel"
+          "name": "Vercel"
         },
         {
-          "name": "Docker",
-          "logo": "docker"
+          "name": "Docker"
         }
       ]
     }
