@@ -85,6 +85,12 @@ header:has(~ main .band) {
   outline-offset: -1px;
 }
 
+/* Keyboard focus never lands under the Back to top button: scrolling to a focused element keeps clear of the
+   bottom 5rem (the button is 44px, 24px from the bottom; WCAG 2.4.11, technique C43). F-2. */
+html {
+  scroll-padding-bottom: 5rem;
+}
+
 /* Page width: one value, used as max-w-page everywhere. */
 @theme {
   --container-page: 88rem;

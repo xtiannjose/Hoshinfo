@@ -361,6 +361,9 @@ test("back to top: a round button once the header is out of view, which brings t
     await expect(button).toBeVisible();
     const box = await button.boundingBox();
     expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
+    // Focus scrolls clear of the button (WCAG 2.4.11): the page's bottom scroll padding covers its whole height.
+    const padding = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom));
+    expect(padding).toBeGreaterThanOrEqual((page.viewportSize()?.height ?? 0) - (box?.y ?? 0));
     // At the very end of the page it covers none of the footer's text.
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const credit = await page.getByText("Moon: NASA's Scientific Visualization Studio").boundingBox();
