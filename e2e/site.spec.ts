@@ -246,6 +246,29 @@ test("Day's muted text reaches 7:1 on the cream page", async ({ page }) => {
   expect(ratio).toBeGreaterThanOrEqual(7);
 });
 
+test("the footer's name runs nearly edge to edge: one line from 640 px, two on a phone, never past its container", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const name = await page.evaluate(() => {
+    const p = document.querySelector("footer p[aria-hidden]")!;
+    const range = document.createRange();
+    range.selectNodeContents(p);
+    const lineHeight = parseFloat(getComputedStyle(p).fontSize) * 0.95;
+    const rows: { mid: number; left: number; right: number }[] = [];
+    for (const r of range.getClientRects()) {
+      const mid = (r.top + r.bottom) / 2;
+      const row = rows.find((x) => Math.abs(x.mid - mid) < lineHeight / 2);
+      if (row) Object.assign(row, { left: Math.min(row.left, r.left), right: Math.max(row.right, r.right) });
+      else rows.push({ mid, left: r.left, right: r.right });
+    }
+    const container = p.parentElement!.getBoundingClientRect();
+    return { lines: rows.length, share: Math.max(...rows.map((r) => r.right - r.left)) / container.width };
+  });
+  expect(name.lines).toBe((page.viewportSize()?.width ?? 0) < 640 ? 2 : 1);
+  expect(name.share).toBeGreaterThanOrEqual(0.93);
+  expect(name.share).toBeLessThanOrEqual(1);
+});
+
 test.describe("covers and labels", () => {
   test("from 1280 px a section's label stays in view while its content scrolls past", async ({ page, isMobile }) => {
     test.skip(isMobile, "on a phone the label sits above its content");
