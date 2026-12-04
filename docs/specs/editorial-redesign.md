@@ -12,7 +12,7 @@ The site reads like a developer template: a carousel at the top, framed screensh
 
 ## 2. Approaches
 
-None of them adds a package. B replaces Geist (`docs/CONTEXT.md` section 2) with Roboto Flex for all text (ADR-0002; the first build also set reading text in Bodoni Moda, ADR-0001, until the owner's review). It loads with `next/font/google`, which downloads the font at build time and serves them from the site, so the browser sends no request to Google (`node_modules/next/dist/docs/01-app/03-api-reference/02-components/font.md`, line 13) and the security policy's `font-src 'self'` stays as it is (`next.config.ts`, line 18).
+None of them adds a package. B replaces Geist (`docs/CONTEXT.md` section 2) with Roboto Flex for all text (ADR-0002; the first build also set reading text in Bodoni Moda, ADR-0001, until the owner's review). It loads with `next/font/google`, which downloads the font at build time and serves them from the site, so the browser sends no request to Google (`node_modules/next/dist/docs/app/api-reference/components/font.md`, line 13) and the security policy's `font-src 'self'` stays as it is (`next.config.ts`, line 18).
 
 | Approach | For | Against |
 | --- | --- | --- |
