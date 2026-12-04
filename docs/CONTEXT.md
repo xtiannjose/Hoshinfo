@@ -11,7 +11,7 @@ Christian Jose's portfolio at https://cjose.dev: the Hoshi projects (Hoshikopi, 
 
 ## 2. Tech stack
 
-Next.js 16.4 with Cache Components (`next.config.ts`), React 19, TypeScript, Tailwind CSS 4, Roboto Flex (`docs/adr/0002-roboto-flex-alone.md`, served by `next/font/google`) and Phosphor icons, Motion for animation, and Keystatic as the editor. Node 24 (`engines` in `package.json`). The versions are in `package.json`. Read the guide in `node_modules/next/dist/docs/` before relying on a Next.js API (`AGENTS.md`).
+Next.js 16.5 with Cache Components (`next.config.ts`), React 19, TypeScript, Tailwind CSS 4, Roboto Flex (`docs/adr/0002-roboto-flex-alone.md`, served by `next/font/google`) and Phosphor icons, Motion for animation, and Keystatic as the editor. Node 24 (`engines` in `package.json`). The versions are in `package.json`. Read the guide in `node_modules/next/dist/docs/` before relying on a Next.js API (`AGENTS.md`).
 
 ## 3. Environments and deployment
 
@@ -67,7 +67,7 @@ What this project adds to `docs/workflow/WORKFLOW.md`, by its sections:
 - **Keystatic** names screenshot files after their place in the form (`gallery/2/image.png`), so reordering screenshots renames their files.
 - **The editor's GitHub sign-in** returns to http://127.0.0.1:3000, not localhost; `allowedDevOrigins` in `next.config.ts` lets the dev server accept it.
 - **Content ships with the server functions** through `outputFileTracingIncludes` (`./content/**/*.json`, `next.config.ts`): pages read it with `fs`, so content kept outside `content/`, or not as JSON, is missing on Vercel.
-- **Cache Components:** a prerendered page fails the build if it calls `new Date()`, `Date.now()` or `Math.random()` while it renders (`node_modules/next/dist/docs/01-app/02-guides/migrating-to-cache-components.md`, "Fix synchronous IO"), so the theme clock runs in the browser.
+- **Cache Components:** a prerendered page fails the build if it calls `new Date()`, `Date.now()` or `Math.random()` while it renders (`node_modules/next/dist/docs/app/guides/migrating-to-cache-components.md`, "Adopting incrementally", step 3), so the theme clock runs in the browser.
 - **Playwright reuses a server already running** on port 3000 outside CI (`reuseExistingServer`, `playwright.config.ts`): stop `npm run dev` before `npm run test:e2e`, or the checks run against the dev server instead of the build.
 
 ## 11. Map of the docs
