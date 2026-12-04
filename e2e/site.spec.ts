@@ -211,15 +211,21 @@ test("selected work: the iOne projects first, then mine, each with its links", a
   await page.goto("/");
   const work = page.locator("#work");
   // One group per company, in content order (src/content/index.ts: order, then name), then the owner's own.
-  type Company = { company: string; order: number; name: string };
-  const companies = fs
-    .readdirSync("content/work")
-    .filter((file) => file.endsWith(".json"))
-    .map((file): Company => JSON.parse(fs.readFileSync(`content/work/${file}`, "utf8")))
-    .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))
-    .map((item) => `At ${item.company}`);
-  await expect(work.getByRole("heading", { level: 3 })).toHaveText([...new Set(companies), "My own products"]);
-  await expect(work.getByRole("heading", { level: 4 })).toHaveText(["iOne website", "iOne Helpdesk", "Hoshikopi", "Hoshimono", "Hoshiask"]);
+  // Both lists come from the files, so an entry added in the editor (a commit straight to main) passes.
+  type Entry = { company?: string; order: number; name: string };
+  const read = (dir: string) =>
+    fs
+      .readdirSync(dir)
+      .filter((file) => file.endsWith(".json"))
+      .map((file): Entry => JSON.parse(fs.readFileSync(`${dir}/${file}`, "utf8")))
+      .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
+  const companyWork = read("content/work");
+  const companies = [...new Set(companyWork.map((item) => item.company))];
+  await expect(work.getByRole("heading", { level: 3 })).toHaveText([...companies.map((c) => `At ${c}`), "My own products"]);
+  await expect(work.getByRole("heading", { level: 4 })).toHaveText([
+    ...companies.flatMap((c) => companyWork.filter((item) => item.company === c).map((item) => item.name)),
+    ...read("content/projects").map((item) => item.name),
+  ]);
   for (const slug of ["hoshikopi", "hoshimono", "hoshiask"]) {
     const item = work.locator(`#${slug}`);
     await expect(item.getByRole("link", { name: "Case study", exact: true })).toHaveAttribute("href", `/projects/${slug}`);

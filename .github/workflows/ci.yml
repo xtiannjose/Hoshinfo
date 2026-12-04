@@ -1,5 +1,5 @@
-# Every pull request and every push to main (editor saves included): lint, the docs checks, a production build
-# (which type-checks), then the Playwright checks in e2e/ against that build. Vercel's Deployment
+# Every pull request and every push to main (editor saves included): the secret scan, lint, the docs checks, the
+# unit tests, a production build (which type-checks), then the Playwright checks in e2e/ against that build. Vercel's Deployment
 # Checks wait for this job before a production deploy goes live, so keep its name in step with them.
 # Actions are pinned to exact commits (tag in the comment); Dependabot proposes updates monthly.
 name: CI
