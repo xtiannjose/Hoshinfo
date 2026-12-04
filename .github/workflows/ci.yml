@@ -48,7 +48,12 @@ jobs:
       # The unit tests next to the code in src/ (*.test.ts), on Node's own runner (ADR-0004).
       - run: npm run test:unit
       - run: npm run build
+      # --with-deps fetches about 150 MB of system packages from the runner's Ubuntu mirror: 2 s on a good day,
+      # but on PR #39 the mirror crawled and the step ate the whole job (T-15). Its own limit fails it in 5
+      # minutes and names this step, instead of a job cancelled at 15. ponytail: a slow mirror still fails the
+      # run, and a rerun fixes it; T-16 holds the way around the mirror if it keeps happening.
       - run: npx playwright install --with-deps chromium webkit
+        timeout-minutes: 5
       - run: npm run test:e2e
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
