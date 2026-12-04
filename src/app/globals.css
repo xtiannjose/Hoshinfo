@@ -43,6 +43,11 @@
   --tint-leaf: #22342e;
   --tint-sky: #22304a;
   --shadow: rgb(4 7 16 / 0.55);
+  /* Light text on navy looks heavier than dark text on cream, so Night takes a slightly lower grade, which
+     thins the strokes without changing any width or line break (F-4; Material's editorial treatments). The
+     wdth-* utility carries it too, since font-variation-settings replaces itself rather than merging. */
+  --grad: -25;
+  font-variation-settings: "GRAD" var(--grad);
   color-scheme: dark;
 }
 
@@ -112,9 +117,9 @@ html {
   --font-sans: var(--font-roboto-flex);
 }
 
-/* Roboto Flex's width axis, from 25 (narrow) to 151 (widest): wdth-125, wdth-151. */
+/* Roboto Flex's width axis, from 25 (narrow) to 151 (widest): wdth-125, wdth-151; with Night's grade, if any. */
 @utility wdth-* {
-  font-variation-settings: "wdth" --value(integer);
+  font-variation-settings: "wdth" --value(integer), "GRAD" var(--grad, 0);
 }
 
 body {

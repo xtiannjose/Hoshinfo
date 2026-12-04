@@ -330,6 +330,21 @@ test("paragraphs wrap so their last line is never one lone word, where the brows
   expect(wrap).toBe("pretty");
 });
 
+test("light text on navy takes a slightly lower grade: all of Night, and the band in Day; dark text on cream none", async ({ page }) => {
+  const settings = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontVariationSettings);
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("hoshinfo-theme", "day"));
+  await page.reload();
+  expect(await settings("#experience p")).toBe("normal");
+  expect(await settings("section:has(h1) p")).toContain('"GRAD" -25');
+  await page.evaluate(() => localStorage.setItem("hoshinfo-theme", "night"));
+  await page.reload();
+  expect(await settings("#experience p")).toContain('"GRAD" -25');
+  const brand = await settings("header .wdth-140"); // a width utility keeps the grade beside its width
+  expect(brand).toContain('"wdth" 140');
+  expect(brand).toContain('"GRAD" -25');
+});
+
 test.describe("covers and labels", () => {
   test("from 1280 px a section's label stays in view while its content scrolls past", async ({ page, isMobile }) => {
     test.skip(isMobile, "on a phone the label sits above its content");
