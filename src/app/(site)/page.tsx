@@ -14,6 +14,7 @@ import {
   usedIn,
   type Role,
   type Shot as ShotData,
+  type Tint,
 } from "@/content";
 
 export default function Home() {
@@ -21,12 +22,11 @@ export default function Home() {
   const roles = getExperience();
   const projects = getProjects();
   const work = getWork();
-  // One group per company, in the order of its first project; the covers' tints follow this order.
+  // One group per company, in the order of its first project.
   const companies = [...new Set(work.map((item) => item.company))].map((company) => ({
     company,
     items: work.filter((item) => item.company === company),
   }));
-  const ordered = companies.flatMap(({ items }) => items);
 
   return (
     <>
@@ -41,7 +41,7 @@ export default function Home() {
                 {items.map((item) => (
                   <Entry
                     key={item.slug}
-                    tint={ordered.indexOf(item)}
+                    tint={item.tint}
                     slug={item.slug}
                     name={item.name}
                     edit={`collection/work/item/${item.slug}`}
@@ -56,10 +56,10 @@ export default function Home() {
             ))}
             {projects.length > 0 && (
               <Group name="My own products">
-                {projects.map((project, i) => (
+                {projects.map((project) => (
                   <Entry
                     key={project.slug}
-                    tint={ordered.length + i}
+                    tint={project.tint}
                     slug={project.slug}
                     name={project.name}
                     edit={`collection/projects/item/${project.slug}`}
@@ -249,8 +249,8 @@ function Entry({
   live,
   href,
 }: {
-  /** Its place down the page, which picks the cover's backdrop. */
-  tint: number;
+  /** The cover's backdrop, the project's own pick. */
+  tint: Tint;
   slug: string;
   name: string;
   edit: string;
@@ -331,14 +331,14 @@ function Labels({ kind, own, stack, live }: { kind: string; own: boolean; stack:
  * since the desktop one would shrink past reading (F-2). `cover-shot` dims and edges the screens in Night
  * (globals.css).
  */
-function Cover({ shot, tint }: { shot?: ShotData; tint: number }) {
-  // Five backdrops per theme, --tint-1 to --tint-5 in globals.css, taken in turn.
+function Cover({ shot, tint }: { shot?: ShotData; tint: Tint }) {
+  // Five backdrops per theme, --tint-<name> in globals.css; each project picks its own (F-3).
   const desktopSizes = "(min-width: 1408px) 850px, (min-width: 1024px) 60vw, 80vw";
   const screen = "cover-shot absolute shadow-[0_24px_60px_var(--shadow)]";
   return (
     <div
       className={`relative overflow-hidden rounded-[6px] ${shot?.phone ? "aspect-square sm:aspect-[16/10]" : "aspect-[16/10]"}`}
-      style={{ background: `var(--tint-${(tint % 5) + 1})` }}
+      style={{ background: `var(--tint-${tint})` }}
     >
       {shot?.phone ? (
         <>

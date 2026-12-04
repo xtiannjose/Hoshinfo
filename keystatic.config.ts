@@ -57,6 +57,18 @@ export default config({
         live: fields.url({ label: "Live site", description: "Optional." }),
         code: fields.url({ label: "Code", description: "The GitHub repository.", ...required }),
         stack,
+        tint: fields.select({
+          label: "Cover colour",
+          description: "The backdrop behind its screenshots on the home page: the one nearest the product's own colours.",
+          options: [
+            { label: "Slate", value: "slate" },
+            { label: "Mint (teal by night)", value: "mint" },
+            { label: "Kopi (sand by day, navy by night)", value: "kopi" },
+            { label: "Leaf", value: "leaf" },
+            { label: "Sky", value: "sky" },
+          ],
+          defaultValue: "slate",
+        }),
         cover: screen("Cover screenshot"),
         phone: fields.object(
           { image: fields.image({ label: "Screenshot", description: "Phone screens at 780 × 1688.", ...shotFiles, ...required }), alt: screenFields.alt, caption: screenFields.caption },
@@ -128,6 +140,18 @@ export default config({
         summary: paragraph("Summary"),
         live: fields.url({ label: "Live site", description: "Optional. The code stays private; only the site is linked." }),
         stack,
+        tint: fields.select({
+          label: "Cover colour",
+          description: "The backdrop behind its screenshots on the home page: the one nearest the product's own colours.",
+          options: [
+            { label: "Slate", value: "slate" },
+            { label: "Mint (teal by night)", value: "mint" },
+            { label: "Kopi (sand by day, navy by night)", value: "kopi" },
+            { label: "Leaf", value: "leaf" },
+            { label: "Sky", value: "sky" },
+          ],
+          defaultValue: "slate",
+        }),
         shots: fields.array(screen("Screenshot"), {
           label: "Screenshots",
           description: "Leave empty when the screens cannot be shown.",

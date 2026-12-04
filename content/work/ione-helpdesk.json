@@ -17,6 +17,7 @@
     "Vitest",
     "Playwright"
   ],
+  "tint": "mint",
   "shots": [
     {
       "image": "/shots/ione-helpdesk/shots/0/image.png",

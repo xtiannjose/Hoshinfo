@@ -24,9 +24,17 @@ export type Shot = {
   phone?: Shot;
 };
 
+/** A cover's backdrop, --tint-<name> in globals.css: each project picks the one nearest its own colours. */
+export const TINTS = ["slate", "mint", "kopi", "leaf", "sky"] as const;
+export type Tint = (typeof TINTS)[number];
+
+/** The JSON's tint, or slate when it is missing or unknown (an entry added by hand). */
+export const tintOf = (value: unknown): Tint => (TINTS.includes(value as Tint) ? (value as Tint) : "slate");
+
 export type Project = {
   slug: string;
   name: string;
+  tint: Tint;
   tagline: string;
   summary: string;
   stack: string[];
@@ -51,6 +59,7 @@ export type WorkItem = {
   name: string;
   /** Who it was built for, e.g. iOne Resources. */
   company: string;
+  tint: Tint;
   summary: string;
   live?: string;
   stack: string[];
@@ -71,7 +80,8 @@ export type Role = {
 
 // The JSON as Keystatic writes it. Optional fields can be missing, null or "".
 type RawScreen = { kind?: "desktop" | "phone"; image: string; alt: string; caption: string; phone?: string | null };
-type RawProject = Omit<Project, "slug" | "live" | "cover" | "phone" | "gallery" | "architecture"> & {
+type RawProject = Omit<Project, "slug" | "tint" | "live" | "cover" | "phone" | "gallery" | "architecture"> & {
+  tint?: string | null;
   architecture?: Tier[];
   slug: string;
   order: number;
@@ -80,7 +90,7 @@ type RawProject = Omit<Project, "slug" | "live" | "cover" | "phone" | "gallery" 
   phone: RawScreen;
   gallery: RawScreen[];
 };
-type RawWork = Omit<WorkItem, "slug" | "live" | "shots"> & { slug: string; order: number; live?: string | null; shots: RawScreen[] };
+type RawWork = Omit<WorkItem, "slug" | "tint" | "live" | "shots"> & { slug: string; order: number; tint?: string | null; live?: string | null; shots: RawScreen[] };
 
 const root = path.join(process.cwd(), "content");
 const read = <T>(file: string): T => JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
@@ -160,6 +170,7 @@ function project(raw: RawProject & { slug: string }): Project {
   return {
     slug: raw.slug,
     name: raw.name,
+    tint: tintOf(raw.tint),
     tagline: raw.tagline,
     summary: raw.summary,
     stack: raw.stack,
@@ -186,6 +197,7 @@ export const getWork = (): WorkItem[] =>
     slug: w.slug,
     name: w.name,
     company: w.company,
+    tint: tintOf(w.tint),
     summary: w.summary,
     live: w.live || undefined,
     stack: w.stack,

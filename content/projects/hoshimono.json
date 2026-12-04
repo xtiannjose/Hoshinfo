@@ -17,6 +17,7 @@
     "Vercel",
     "Docker"
   ],
+  "tint": "leaf",
   "cover": {
     "image": "/shots/hoshimono/cover/image.png",
     "alt": "Hoshimono storefront home page",

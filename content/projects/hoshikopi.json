@@ -17,6 +17,7 @@
     "Vercel",
     "Docker"
   ],
+  "tint": "kopi",
   "cover": {
     "image": "/shots/hoshikopi/cover/image.png",
     "alt": "Hoshikopi home page in the Night palette",

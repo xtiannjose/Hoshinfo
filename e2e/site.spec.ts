@@ -299,6 +299,22 @@ test.describe("covers and labels", () => {
     await expect(inset).toBeVisible();
   });
 
+  test("each cover's backdrop is its project's own colour from its file, wherever it sits on the page", async ({ page }) => {
+    await page.goto("/");
+    for (const dir of ["content/projects", "content/work"]) {
+      for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {
+        const { tint = "slate" } = JSON.parse(fs.readFileSync(`${dir}/${file}`, "utf8"));
+        const slug = file.slice(0, -".json".length);
+        const [shown, expected] = await page.locator(`#${slug} [style*="--tint-"]`).evaluate(
+          (el, name) => [getComputedStyle(el).backgroundColor, el.style.background.includes(`--tint-${name})`)],
+          tint,
+        );
+        expect(expected, `${file}: its cover uses --tint-${tint}`).toBe(true);
+        expect(shown, `${file}: the backdrop is painted`).not.toBe("rgba(0, 0, 0, 0)");
+      }
+    }
+  });
+
   test("in Night the covers' screens are dimmed a little and edged in light; by day they are left alone", async ({ page }) => {
     const look = () =>
       page.locator("#hoshiask .cover-shot").evaluate((el) => {
