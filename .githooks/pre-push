@@ -1,0 +1,9 @@
+#!/bin/sh
+# Gitleaks scans the whole history before every push, so a secret stops here instead of reaching the
+# public repository (ADR-0003). CI runs the same scan for pushes made without this hook, editor saves included.
+# Turned on once per clone: git config core.hooksPath .githooks (README.md, "Run it").
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-push: gitleaks is not installed, so the push is stopped. Install it (winget install gitleaks, or brew install gitleaks) and push again." >&2
+  exit 1
+fi
+exec gitleaks git --redact --no-banner

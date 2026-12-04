@@ -14,9 +14,12 @@ npm run dev        # http://localhost:3000
 npm run build      # production build (also type-checks)
 npm run test:e2e   # Playwright checks against that build; first time: npx playwright install chromium webkit
 npm run qa         # before every commit: lint, the docs checks, the build, the audit
+git config core.hooksPath .githooks   # once per clone: Gitleaks scans for secrets before every push (ADR-0003)
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint, the docs checks, the build and the Playwright checks on every pull request and every push to `main`, editor saves included. A second job runs Lighthouse (mobile, three runs, median) on the home page and a case study against the budgets in `lighthouserc.json`: performance 85, accessibility 95, best practices and SEO 100, layout shift under 0.1. Its reports are kept as a `lighthouse` artifact on the run for 7 days. The checks in `e2e/` cover every page at four widths (no errors, no sideways scroll, link previews), the 404 pages, WCAG 2.2 AA in Day and Night with axe, the skip link, the header's columns, the clock-driven theme with Manila's time, the fonts served from the site, the hero and its Night band, the order, labels and links of Selected work, the home sections' label-left layout, the footer's one email link and the moon's credit, the Back to top button, the case studies' way back and their phone insets, the old `#projects` link, the editor's pencils, the security headers, and `robots.txt` and the sitemap.
+The pre-push hook needs Gitleaks on the computer (`winget install gitleaks`, or `brew install gitleaks`), and stops the push when it is missing.
+
+CI (`.github/workflows/ci.yml`) runs the same Gitleaks scan, then lint, the docs checks, the build and the Playwright checks on every pull request and every push to `main`, editor saves included. A second job runs Lighthouse (mobile, three runs, median) on the home page and a case study against the budgets in `lighthouserc.json`: performance 85, accessibility 95, best practices and SEO 100, layout shift under 0.1. Its reports are kept as a `lighthouse` artifact on the run for 7 days. The checks in `e2e/` cover every page at four widths (no errors, no sideways scroll, link previews), the 404 pages, WCAG 2.2 AA in Day and Night with axe, the skip link, the header's columns, the clock-driven theme with Manila's time, the fonts served from the site, the hero and its Night band, the order, labels and links of Selected work, the home sections' label-left layout, the footer's one email link and the moon's credit, the Back to top button, the case studies' way back and their phone insets, the old `#projects` link, the editor's pencils, the security headers, and `robots.txt` and the sitemap.
 
 ## Where things are
 
