@@ -309,11 +309,13 @@ test("edit pencils: hidden from visitors, shown to the signed-in owner", async (
 
 test("the editor loads none of the site's styles", async ({ request }) => {
   // Both share the root layout's font file; the site's own stylesheet (its tokens, Tailwind's reset)
-  // must stay off the editor, or it would restyle Keystatic.
+  // must stay off the editor, or it would restyle Keystatic. The build inlines CSS in <style> tags
+  // (experimental.inlineCss, next.config.ts), so both those and any linked sheets count.
   const sheets = async (path: string) => {
     const html = await (await request.get(path)).text();
     const hrefs = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
-    return Promise.all(hrefs.map(async (href) => (await request.get(href)).text()));
+    const inline = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]);
+    return [...inline, ...(await Promise.all(hrefs.map(async (href) => (await request.get(href)).text())))];
   };
   const hasSiteStyles = (css: string) => css.includes("--star-soft");
   expect((await sheets("/")).some(hasSiteStyles)).toBe(true);

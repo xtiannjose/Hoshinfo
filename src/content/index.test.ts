@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { afterEach, mock, test } from "node:test";
+
+import { getExperience, readProjects, usedIn } from "./index.ts";
+
+// The reader's files, faked: paths are relative to content/ (testing rule 6, docs/workflow/WORKFLOW.md section 2).
+function fakeContent(files: Record<string, unknown>) {
+  const root = path.join(process.cwd(), "content");
+  const key = (file: string) => path.relative(root, file).split(path.sep).join("/");
+  mock.method(fs, "readFileSync", ((file: string) => {
+    const k = key(file);
+    if (!(k in files)) throw new Error(`not faked: ${k}`);
+    return JSON.stringify(files[k]);
+  }) as unknown as typeof fs.readFileSync);
+  mock.method(fs, "readdirSync", ((dir: string) =>
+    Object.keys(files)
+      .filter((k) => path.posix.dirname(k) === key(dir))
+      .map((k) => path.posix.basename(k))) as unknown as typeof fs.readdirSync);
+}
+
+afterEach(() => mock.restoreAll());
+
+test("usedIn: a tool counts at any version, but not as part of a longer name", () => {
+  const items = [
+    { name: "Hoshikopi", stack: ["Next.js 16", "PHPUnit"] },
+    { name: "Hoshiask", stack: ["PHP", "Laravel"] },
+    { name: "Other", stack: ["Next.jsx"] },
+  ];
+  assert.deepEqual(usedIn("Next.js", items), ["Hoshikopi"]);
+  assert.deepEqual(usedIn("PHP", items), ["Hoshiask"]);
+  assert.deepEqual(usedIn("Docker", items), []);
+});
+
+test("readProjects: JSON files only, slug from the file name, in order then name order", () => {
+  fakeContent({
+    "projects/beta.json": { order: 1, name: "Beta" },
+    "projects/alpha.json": { order: 1, name: "Alpha" },
+    "projects/zed.json": { order: 0, name: "Zed" },
+    "projects/notes.txt": "not a project",
+  });
+  assert.deepEqual(
+    readProjects().map((p) => p.slug),
+    ["zed", "alpha", "beta"],
+  );
+});
+
+test("getExperience: a role added by hand without a link or highlights gets their empty values", () => {
+  fakeContent({
+    "experience.json": { roles: [{ period: "2026", title: "Developer", org: "Example Org", href: "", summary: "Built things." }] },
+  });
+  const [role] = getExperience();
+  assert.equal(role.href, undefined);
+  assert.deepEqual(role.highlights, []);
+});
