@@ -20,6 +20,16 @@ jobs:
   check:
     name: Lint, build and browser tests
     runs-on: ubuntu-latest
+    # Playwright's own image (ADR-0005): the browsers and their system packages come inside it, so the job
+    # downloads nothing from the runner's Ubuntu mirror, which once held it for 15 minutes (T-15, T-16). The tag
+    # must match @playwright/test in package-lock.json, or Playwright cannot find its browsers and every browser
+    # check fails; it is pinned by digest, like the actions (the new digest is the Docker-Content-Digest header of
+    # curl -sI -H 'Accept: application/vnd.oci.image.index.v1+json' https://mcr.microsoft.com/v2/playwright/manifests/v<version>-noble).
+    # --user 1001 is the runner's own user, so the checkout
+    # stays writable; --ipc=host is what Playwright's Docker guide recommends for Chromium.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      options: --user 1001 --ipc=host
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,12 +58,6 @@ jobs:
       # The unit tests next to the code in src/ (*.test.ts), on Node's own runner (ADR-0004).
       - run: npm run test:unit
       - run: npm run build
-      # --with-deps fetches about 150 MB of system packages from the runner's Ubuntu mirror: 2 s on a good day,
-      # but on PR #39 the mirror crawled and the step ate the whole job (T-15). Its own limit fails it in 5
-      # minutes and names this step, instead of a job cancelled at 15. ponytail: a slow mirror still fails the
-      # run, and a rerun fixes it; T-16 holds the way around the mirror if it keeps happening.
-      - run: npx playwright install --with-deps chromium webkit
-        timeout-minutes: 5
       - run: npm run test:e2e
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
