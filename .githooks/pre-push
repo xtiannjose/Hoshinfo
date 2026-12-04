@@ -6,4 +6,6 @@ if ! command -v gitleaks >/dev/null 2>&1; then
   echo "pre-push: gitleaks is not installed, so the push is stopped. Install it (winget install gitleaks, or brew install gitleaks) and push again." >&2
   exit 1
 fi
-exec gitleaks git --redact --no-banner
+# --all: every branch, not only the one checked out, so pushing another branch is scanned too. -v names the file
+# and commit of a finding; --redact keeps the secret itself out of the output.
+exec gitleaks git --redact --no-banner -v --log-opts=--all

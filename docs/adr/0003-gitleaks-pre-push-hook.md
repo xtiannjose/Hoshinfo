@@ -10,7 +10,7 @@ A pre-push hook in `.githooks/pre-push` runs Gitleaks on the whole history and s
 
 ## Why
 
-The repository is public, so a secret that reaches GitHub has to be rotated. GitHub's push protection is on, but it only knows token formats such as GitHub's and Vercel's, so a random string like the editor's `KEYSTATIC_SECRET` gets past it. Git runs hooks from any folder named in `core.hooksPath`, so no npm package is needed. Gitleaks is a single binary (8.30.1 on this computer, the version Hoshiask's CI pins). Saves from the live editor commit to `main` on GitHub, where no local hook runs, so the CI scan covers them. Because the scan runs in the job that Vercel's Deployment Checks wait on, a leak also holds the deploy.
+The repository is public, so a secret that reaches GitHub has to be rotated. GitHub's push protection is on (`gh api repos/xtiannjose/Hoshinfo`, `security_and_analysis`, checked 2026-12-04), but it only knows token formats such as GitHub's and Vercel's, so a random string like the editor's `KEYSTATIC_SECRET` gets past it. Git runs hooks from any folder named in `core.hooksPath`, so no npm package is needed. Gitleaks is a single binary. CI pins 8.30.1, the version Hoshiask's CI pins; the hook runs whichever Gitleaks the computer has (8.30.1 on the owner's). Saves from the live editor commit to `main` on GitHub, where no local hook runs, so the CI scan covers them. Because the scan runs in the job that Vercel's Deployment Checks wait on, a leak also holds the deploy.
 
 ## Options considered
 
