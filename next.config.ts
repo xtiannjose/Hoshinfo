@@ -36,6 +36,14 @@ const nextConfig: NextConfig = {
   // Development only: Keystatic's GitHub sign-in returns to 127.0.0.1, which the dev server
   // otherwise refuses (it trusts only localhost), leaving the editor blank.
   allowedDevOrigins: ["127.0.0.1"],
+  experimental: {
+    // The site's CSS (Tailwind, about 10 kB) arrives inside the HTML, not as two render-blocking files, so the
+    // first paint comes sooner on a slow phone (1,089 to 920 ms in Lighthouse, T-10). It suits a site of
+    // first-time visitors and small atomic CSS
+    // (node_modules/next/dist/docs/app/api-reference/config/next-config-js/inlineCss.md); style-src already
+    // allows inline styles.
+    inlineCss: true,
+  },
   // Pages read content/*.json with fs (src/content/index.ts) and src/proxy.ts checks content/projects on
   // each case study request, so the JSON ships with the server functions.
   outputFileTracingIncludes: {
