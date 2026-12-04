@@ -98,6 +98,33 @@ test.describe("header", () => {
 
   // The twitch is CSS, with no JavaScript (docs/specs/lighter-home-page-js.md), so the check is the animation the
   // star's styles name: boop under a mouse, none at rest or with reduced motion.
+  test("on a phone the header is two short rows: the name with the theme switch, then the links", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "the phone header");
+    await page.goto("/");
+    const header = await page.getByRole("banner").boundingBox();
+    expect(header?.height ?? 999).toBeLessThanOrEqual(190); // 335 px before (docs/research/portfolio-look.md)
+    const name = await page.getByRole("banner").getByRole("link").first().boundingBox();
+    const day = await page.getByRole("radio", { name: "Day" }).boundingBox();
+    // The switch sits on the name's row: their boxes share some height.
+    expect(Math.min((name?.y ?? 0) + (name?.height ?? 0), (day?.y ?? 0) + (day?.height ?? 0))).toBeGreaterThan(Math.max(name?.y ?? 0, day?.y ?? 0));
+    for (const label of ["Work", "Experience", "Toolbox", "GitHub", "LinkedIn", "Contact"]) {
+      await expect(page.getByRole("banner").getByRole("link", { name: label, exact: false }).first()).toBeVisible();
+    }
+  });
+
+  test("from 640 px each header and footer column has a small caption, and the footer repeats Manila's time", async ({ page, isMobile }) => {
+    test.skip(isMobile, "captions start at 640 px");
+    await page.goto("/");
+    for (const label of ["Sections", "Elsewhere", "Local time"]) {
+      await expect(page.getByRole("banner").getByText(label, { exact: true })).toBeVisible();
+    }
+    const footer = page.getByRole("contentinfo");
+    for (const label of ["Sections", "Elsewhere", "Local time", "Contact"]) {
+      await expect(footer.getByText(label, { exact: true })).toBeVisible();
+    }
+    await expect.poll(async () => (await footer.innerText()).replace(/\s+/g, " ")).toMatch(/\d{1,2}:\d{2} (AM|PM)/);
+  });
+
   test("the star twitches when a mouse reaches the brand link, and stays still with reduced motion", async ({ page, isMobile }) => {
     test.skip(isMobile, "a phone has no hover");
     const star = page.getByRole("banner").locator(".boop");
@@ -110,12 +137,13 @@ test.describe("header", () => {
     expect(await animation()).toBe("none");
   });
 
-  test("Day and Night follow the visitor's clock; the header shows Manila's time, the switch the active theme; a pinned choice survives a reload", async ({
+  test("Day and Night follow the visitor's clock; the header shows Manila's time (on a phone, the footer), the switch the active theme; a pinned choice survives a reload", async ({
     page,
+    isMobile,
   }) => {
     const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
     // Spaces normalised: the time may hold a narrow no-break space before AM or PM.
-    const shown = async () => (await page.getByRole("banner").innerText()).replace(/\s+/g, " ");
+    const shown = async () => (await page.getByRole(isMobile ? "contentinfo" : "banner").innerText()).replace(/\s+/g, " ");
     const manila = (date: Date) =>
       new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit" }).format(date).replace(/\s+/g, " ");
     const morning = new Date(2026, 10, 19, 10);

@@ -1,10 +1,12 @@
 import { ArrowRightIcon, ArrowUpRightIcon, StarIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 
-import { Year } from "@/components/clock";
+import { ManilaTime, Year } from "@/components/clock";
 import { getSite } from "@/content";
 
 const small = "py-0.5 text-[13px] font-semibold tracking-[0.08em] uppercase";
+// The small caps captions over the columns, as in the header (F-4).
+const caption = "pb-1 text-[12px] font-semibold tracking-[0.08em] text-muted uppercase";
 
 /**
  * The name set as wide as the page (decoration, hidden from screen readers), then the site's links on the
@@ -32,6 +34,7 @@ export function SiteFooter() {
         {/* pb-24: at the page's end the Back to top button (44 px, 16 to 24 px from the corner) clears the text. */}
         <div className="flex flex-wrap items-start justify-between gap-x-12 gap-y-8 border-t border-line pt-7 pb-24">
           <nav aria-label="Footer" className="flex flex-[1_1_200px] flex-col items-start gap-2">
+            <p className={caption}>Sections</p>
             {[
               ["Work", "/#work"],
               ["Experience", "/#experience"],
@@ -41,7 +44,8 @@ export function SiteFooter() {
                 {label} <ArrowRightIcon className="inline size-3" aria-hidden />
               </Link>
             ))}
-            <a href={site.github} {...out} className={`mt-2 ${small}`}>
+            <p className={`mt-4 ${caption}`}>Elsewhere</p>
+            <a href={site.github} {...out} className={small}>
               GitHub <ArrowUpRightIcon className="inline size-3" aria-hidden />
             </a>
             <a href={site.linkedin} {...out} className={small}>
@@ -49,6 +53,11 @@ export function SiteFooter() {
             </a>
           </nav>
           <div className="flex flex-[1_1_260px] flex-col items-end gap-2 text-right">
+            {/* Manila's time again where the page ends, and the only time a phone shows (the header drops it). */}
+            <p className={caption}>Local time</p>
+            <p className="text-[15px] text-muted">{site.location}</p>
+            <ManilaTime className="mb-4 text-[15px]" />
+            <p className={caption}>Contact</p>
             <a
               href={`mailto:${site.email}`}
               className="mb-2 text-lg font-medium break-all underline decoration-star decoration-2 underline-offset-[5px] transition-colors hover:text-star-ink"
