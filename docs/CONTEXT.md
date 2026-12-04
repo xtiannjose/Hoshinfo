@@ -68,6 +68,7 @@ What this project adds to `docs/workflow/WORKFLOW.md`, by its sections:
 - **The editor's GitHub sign-in** returns to http://127.0.0.1:3000, not localhost; `allowedDevOrigins` in `next.config.ts` lets the dev server accept it.
 - **Content ships with the server functions** through `outputFileTracingIncludes` (`./content/**/*.json`, `next.config.ts`): pages read it with `fs`, so content kept outside `content/`, or not as JSON, is missing on Vercel.
 - **Cache Components:** a prerendered page fails the build if it calls `new Date()`, `Date.now()` or `Math.random()` while it renders (`node_modules/next/dist/docs/app/guides/migrating-to-cache-components.md`, "Adopting incrementally", step 3), so the theme clock runs in the browser.
+- **A replaced screenshot still shows the old one on this computer:** Next caches optimised images in `.next/cache/images` by address, width and quality, not by the file's contents (`node_modules/next/dist/server/image-optimizer.js`, `getCacheKey`). Delete that folder after replacing a file under `public/shots/`; Vercel builds without the cache.
 - **Playwright reuses a server already running** on port 3000 outside CI (`reuseExistingServer`, `playwright.config.ts`): stop `npm run dev` before `npm run test:e2e`, or the checks run against the dev server instead of the build.
 
 ## 11. Map of the docs

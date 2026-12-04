@@ -98,6 +98,33 @@ test.describe("header", () => {
 
   // The twitch is CSS, with no JavaScript (docs/specs/lighter-home-page-js.md), so the check is the animation the
   // star's styles name: boop under a mouse, none at rest or with reduced motion.
+  test("on a phone the header is two short rows: the name with the theme switch, then the links", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "the phone header");
+    await page.goto("/");
+    const header = await page.getByRole("banner").boundingBox();
+    expect(header?.height ?? 999).toBeLessThanOrEqual(190); // 335 px before (docs/research/portfolio-look.md)
+    const name = await page.getByRole("banner").getByRole("link").first().boundingBox();
+    const day = await page.getByRole("radio", { name: "Day" }).boundingBox();
+    // The switch sits on the name's row: their boxes share some height.
+    expect(Math.min((name?.y ?? 0) + (name?.height ?? 0), (day?.y ?? 0) + (day?.height ?? 0))).toBeGreaterThan(Math.max(name?.y ?? 0, day?.y ?? 0));
+    for (const label of ["Work", "Experience", "Toolbox", "GitHub", "LinkedIn", "Contact"]) {
+      await expect(page.getByRole("banner").getByRole("link", { name: label, exact: false }).first()).toBeVisible();
+    }
+  });
+
+  test("from 640 px each header and footer column has a small caption, and the footer repeats Manila's time", async ({ page, isMobile }) => {
+    test.skip(isMobile, "captions start at 640 px");
+    await page.goto("/");
+    for (const label of ["Sections", "Elsewhere", "Local time"]) {
+      await expect(page.getByRole("banner").getByText(label, { exact: true })).toBeVisible();
+    }
+    const footer = page.getByRole("contentinfo");
+    for (const label of ["Sections", "Elsewhere", "Local time", "Contact"]) {
+      await expect(footer.getByText(label, { exact: true })).toBeVisible();
+    }
+    await expect.poll(async () => (await footer.innerText()).replace(/\s+/g, " ")).toMatch(/\d{1,2}:\d{2} (AM|PM)/);
+  });
+
   test("the star twitches when a mouse reaches the brand link, and stays still with reduced motion", async ({ page, isMobile }) => {
     test.skip(isMobile, "a phone has no hover");
     const star = page.getByRole("banner").locator(".boop");
@@ -110,12 +137,13 @@ test.describe("header", () => {
     expect(await animation()).toBe("none");
   });
 
-  test("Day and Night follow the visitor's clock; the header shows Manila's time, the switch the active theme; a pinned choice survives a reload", async ({
+  test("Day and Night follow the visitor's clock; the header shows Manila's time (on a phone, the footer), the switch the active theme; a pinned choice survives a reload", async ({
     page,
+    isMobile,
   }) => {
     const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
     // Spaces normalised: the time may hold a narrow no-break space before AM or PM.
-    const shown = async () => (await page.getByRole("banner").innerText()).replace(/\s+/g, " ");
+    const shown = async () => (await page.getByRole(isMobile ? "contentinfo" : "banner").innerText()).replace(/\s+/g, " ");
     const manila = (date: Date) =>
       new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit" }).format(date).replace(/\s+/g, " ");
     const morning = new Date(2026, 10, 19, 10);
@@ -270,6 +298,20 @@ test.describe("hero", () => {
     expect(await style("#experience", "color")).toBe("rgb(43, 29, 20)"); // Day ink
   });
 
+  test("the band holds at the top while the sections scroll up over it; with reduced motion it scrolls away", async ({ page }) => {
+    await page.goto("/");
+    const band = page.locator("section:has(h1)");
+    const header = (await page.getByRole("banner").boundingBox())?.height ?? 0;
+    const height = (await band.boundingBox())?.height ?? 0;
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), header + height / 2);
+    expect(Math.round((await band.boundingBox())?.y ?? -1)).toBe(0);
+    // Three quarters down the held band, the page's own ground (.paper) is what shows.
+    const over = await page.evaluate((y) => document.elementFromPoint(innerWidth / 2, y)?.closest(".paper") !== null, height * 0.75);
+    expect(over).toBe(true);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect((await band.boundingBox())?.y ?? 0).toBeLessThan(-height / 4);
+  });
+
   test("in Night the band is a deeper navy than the sections below, so it still stands apart", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("hoshinfo-theme", "night"));
     await page.goto("/");
@@ -327,6 +369,30 @@ test("a case study ends with the next one as its cover, with room above the foot
   const end = await next.boundingBox(); // the room is between its cover and the footer
   const footer = await page.locator("footer").boundingBox();
   expect((footer?.y ?? 0) - ((end?.y ?? 0) + (end?.height ?? 0))).toBeGreaterThanOrEqual(48);
+});
+
+test("paragraphs wrap so their last line is never one lone word, where the browser can", async ({ page }) => {
+  await page.goto("/");
+  const wrap = await page.evaluate(() =>
+    CSS.supports("text-wrap", "pretty") ? getComputedStyle(document.querySelector("main p")!).textWrapStyle : "unsupported",
+  );
+  test.skip(wrap === "unsupported", "this browser has no text-wrap: pretty");
+  expect(wrap).toBe("pretty");
+});
+
+test("light text on navy takes a slightly lower grade: all of Night, and the band in Day; dark text on cream none", async ({ page }) => {
+  const settings = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontVariationSettings);
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("hoshinfo-theme", "day"));
+  await page.reload();
+  expect(await settings("#experience p")).toBe("normal");
+  expect(await settings("section:has(h1) p")).toContain('"GRAD" -25');
+  await page.evaluate(() => localStorage.setItem("hoshinfo-theme", "night"));
+  await page.reload();
+  expect(await settings("#experience p")).toContain('"GRAD" -25');
+  const brand = await settings("header .wdth-140"); // a width utility keeps the grade beside its width
+  expect(brand).toContain('"wdth" 140');
+  expect(brand).toContain('"GRAD" -25');
 });
 
 test.describe("covers and labels", () => {

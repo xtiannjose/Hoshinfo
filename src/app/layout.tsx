@@ -4,12 +4,14 @@ import { THEME_SCRIPT } from "@/components/theme";
 
 // ADR-0002: Roboto Flex sets all the text; its weight and width axes give the thin and the heavy, extra-wide
 // styles. next/font downloads it at build time and serves it from the site, so font-src 'self' holds and no
-// request goes to Google. Width and weight only: the optical-size axis made the file 192 KB, and every preloaded byte delays the
-// hero on a slow phone (Lighthouse 0.84 against the 0.85 budget on PR #32).
+// request goes to Google. Width, weight and grade: the optical-size axis made the file 192 KB, and every preloaded byte delays the
+// hero on a slow phone (Lighthouse 0.84 against the 0.85 budget on PR #32). The grade axis (GRAD, for Night's lighter text,
+// globals.css) took the preloaded Latin file from 59.5 to 81.9 KB, and left the home page's largest paint where it was
+// (local Lighthouse, five runs each: 3,527 and 3,541 ms), since the moon is fetched ahead of the font (F-4).
 const robotoFlex = Roboto_Flex({
   variable: "--font-roboto-flex",
   subsets: ["latin"],
-  axes: ["wdth"],
+  axes: ["wdth", "GRAD"],
 });
 
 /**
