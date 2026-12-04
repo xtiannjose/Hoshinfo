@@ -8,7 +8,8 @@
   --bg: #efe6d8;
   --surface: #f6f0e6;
   --ink: #2b1d14;
-  --muted: #69564a;
+  /* 7:1 on the cream page, Apple's aim for small text, so the 13 to 15 px lines stay easy to read (F-3). */
+  --muted: #574538;
   --line: #d8c9b3;
   --star: #e8b74a;
   --star-ink: #8a5a00;
