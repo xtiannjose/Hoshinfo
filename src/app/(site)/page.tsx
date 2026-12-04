@@ -328,12 +328,13 @@ function Labels({ kind, own, stack, live }: { kind: string; own: boolean; stack:
 /**
  * A 16:10 tinted backdrop with the desktop screen inset and, when there is one, the phone screen over its corner.
  * Below 640 px a cover with a phone screen shows that screen alone on a square backdrop, its top half in view,
- * since the desktop one would shrink past reading (F-2).
+ * since the desktop one would shrink past reading (F-2). `cover-shot` dims and edges the screens in Night
+ * (globals.css).
  */
 function Cover({ shot, tint }: { shot?: ShotData; tint: number }) {
   // Five backdrops per theme, --tint-1 to --tint-5 in globals.css, taken in turn.
   const desktopSizes = "(min-width: 1408px) 850px, (min-width: 1024px) 60vw, 80vw";
-  const screen = "absolute shadow-[0_24px_60px_var(--shadow)]";
+  const screen = "cover-shot absolute shadow-[0_24px_60px_var(--shadow)]";
   return (
     <div
       className={`relative overflow-hidden rounded-[6px] ${shot?.phone ? "aspect-square sm:aspect-[16/10]" : "aspect-[16/10]"}`}
@@ -348,7 +349,7 @@ function Cover({ shot, tint }: { shot?: ShotData; tint: number }) {
             phoneSizes="56vw"
             className={`${screen} top-[8%] left-1/2 w-[56%] -translate-x-1/2 rounded-[14px] border-3 border-rim sm:top-[9%] sm:left-[6%] sm:w-[74%] sm:translate-x-0 sm:rounded-[6px] sm:border-0`}
           />
-          <PhoneInset shot={shot.phone} sizes="(min-width: 1408px) 170px, (min-width: 1024px) 12vw, 16vw" className="max-sm:hidden" />
+          <PhoneInset shot={shot.phone} sizes="(min-width: 1408px) 170px, (min-width: 1024px) 12vw, 16vw" className="cover-shot max-sm:hidden" />
         </>
       ) : shot ? (
         <Shot shot={shot} sizes={desktopSizes} className={`${screen} top-[9%] left-[9%] w-[82%] rounded-[6px]`} />

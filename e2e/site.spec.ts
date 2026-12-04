@@ -258,6 +258,21 @@ test.describe("covers and labels", () => {
     await expect.poll(shown).toContain("/shots/hoshikopi/cover/image.png");
     await expect(inset).toBeVisible();
   });
+
+  test("in Night the covers' screens are dimmed a little and edged in light; by day they are left alone", async ({ page }) => {
+    const look = () =>
+      page.locator("#hoshiask .cover-shot").evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { filter: style.filter, outline: style.outlineStyle };
+      });
+    await page.goto("/");
+    await page.evaluate(() => localStorage.setItem("hoshinfo-theme", "day"));
+    await page.reload();
+    expect(await look()).toEqual({ filter: "none", outline: "none" });
+    await page.evaluate(() => localStorage.setItem("hoshinfo-theme", "night"));
+    await page.reload();
+    expect(await look()).toEqual({ filter: "brightness(0.88)", outline: "solid" });
+  });
 });
 
 test("selected work: the iOne projects first, then mine, each with its links", async ({ page }) => {

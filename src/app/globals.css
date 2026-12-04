@@ -77,6 +77,14 @@ header:has(~ main .band) {
   --bg: #0b1020;
 }
 
+/* Night dims the covers' screens a little, so light screenshots do not glare, and draws a faint light edge,
+   so dark ones do not sink into their navy backdrops (F-2; Apple's dark-mode guidance). */
+[data-theme="night"] .cover-shot {
+  filter: brightness(0.88);
+  outline: 1px solid rgb(238 240 247 / 0.14);
+  outline-offset: -1px;
+}
+
 /* Page width: one value, used as max-w-page everywhere. */
 @theme {
   --container-page: 88rem;
