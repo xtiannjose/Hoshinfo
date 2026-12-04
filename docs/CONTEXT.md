@@ -72,4 +72,4 @@ What this project adds to `docs/workflow/WORKFLOW.md`, by its sections:
 
 ## 11. Map of the docs
 
-- `docs/ROADMAP.md` (where things stand), `docs/BACKLOG.md` (deferred work), `docs/adr/` (decisions), `docs/specs/` (specs and briefs), `docs/GLOSSARY.md` (one name for each thing), `docs/PROMPTS.md` (this project's docs-check questions and review search), `docs/facts/` (the sources of the site's numbers), `docs/archive/` (finished work).
+- `docs/ROADMAP.md` (where things stand), `docs/BACKLOG.md` (deferred work), `docs/adr/` (decisions), `docs/specs/` (specs and briefs), `docs/research/` (research notes, each with its sources), `docs/GLOSSARY.md` (one name for each thing), `docs/PROMPTS.md` (this project's docs-check questions and review search), `docs/facts/` (the sources of the site's numbers), `docs/archive/` (finished work).
