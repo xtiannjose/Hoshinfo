@@ -4,10 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Architecture } from "@/components/architecture";
+import { Cover } from "@/components/cover";
 import { EditLink } from "@/components/edit-link";
 import { LinkButton, StackList } from "@/components/link-button";
 import { PhoneInset, Shot } from "@/components/shot";
-import { getProject, readProjects } from "@/content";
+import { getProject, getProjects, readProjects } from "@/content";
 
 // Every known case study is prerendered whole, so it still opens instantly; only an unknown address
 // (rendered on request) waits for its params. This tells Next's dev-time instant-navigation check so.
@@ -37,7 +38,8 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
   const desktops = project.gallery.filter((shot) => shot.kind === "desktop");
   const phones = [project.phone, ...project.gallery.filter((shot) => shot.kind === "phone")];
-  const all = readProjects();
+  // With their screenshots: the next one ends the page as its cover.
+  const all = getProjects();
   const next = all[(all.findIndex((p) => p.slug === project.slug) + 1) % all.length];
 
   return (
@@ -141,16 +143,21 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
         </div>
       </section>
 
-      <Link
-        href={`/projects/${next.slug}`}
-        className="group mt-24 flex items-center justify-between gap-6 rounded-xl border border-line bg-surface p-6 transition hover:border-muted"
-      >
-        <span>
-          <span className="block text-sm text-muted">Next project</span>
-          <span className="mt-1 block text-2xl font-semibold tracking-tight">{next.name}</span>
-        </span>
-        <ArrowRightIcon className="size-6 transition group-hover:translate-x-1" aria-hidden />
-      </Link>
+      {/* The next case study as its cover, as the home page shows it, with room above the footer (F-3). */}
+      <section aria-labelledby="next-title" className="mt-24 mb-[clamp(64px,7vw,104px)] border-t border-line pt-10">
+        <h2 id="next-title" className="text-[15px] font-semibold tracking-[0.06em] uppercase">
+          Next project
+        </h2>
+        <Link href={`/projects/${next.slug}`} aria-label={`Next project: ${next.name}`} className="group mt-4 block">
+          <div className="flex items-center gap-3 text-[clamp(26px,2.4vw,36px)] leading-[1.05] font-extrabold tracking-[-0.01em] wdth-125">
+            {next.name}
+            <ArrowRightIcon className="size-6 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden />
+          </div>
+          <div className="mt-6">
+            <Cover shot={next.cover} tint={next.tint} />
+          </div>
+        </Link>
+      </section>
     </article>
   );
 }

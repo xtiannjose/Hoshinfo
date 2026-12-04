@@ -269,6 +269,16 @@ test("the footer's name runs nearly edge to edge: one line from 640 px, two on a
   expect(name.share).toBeLessThanOrEqual(1);
 });
 
+test("a case study ends with the next one as its cover, with room above the footer", async ({ page }) => {
+  await page.goto("/projects/hoshikopi");
+  const next = page.getByRole("link", { name: /^Next project: / });
+  await expect(next).toHaveAttribute("href", /^\/projects\/(?!hoshikopi$)/);
+  await expect(next.locator('[style*="--tint-"] img').first()).toBeAttached(); // its cover, screen on its backdrop
+  const end = await page.locator("section[aria-labelledby=next-title]").boundingBox();
+  const footer = await page.locator("footer").boundingBox();
+  expect((footer?.y ?? 0) - ((end?.y ?? 0) + (end?.height ?? 0))).toBeGreaterThanOrEqual(48);
+});
+
 test.describe("covers and labels", () => {
   test("from 1280 px a section's label stays in view while its content scrolls past", async ({ page, isMobile }) => {
     test.skip(isMobile, "on a phone the label sits above its content");
