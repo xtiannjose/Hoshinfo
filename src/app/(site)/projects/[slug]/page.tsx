@@ -61,32 +61,32 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
   return (
     <article className="mx-auto max-w-page px-4 pt-8 sm:px-6 lg:px-8">
-      <Link href="/#work" className="inline-flex items-center gap-2 text-base text-muted hover:text-ink">
+      <Link href="/#work" className="inline-flex items-center gap-2 text-body text-muted hover:text-ink">
         <ArrowLeftIcon className="size-5" aria-hidden /> All projects
       </Link>
 
       <header className="rise mt-8 flex flex-col gap-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
           <div className="flex items-center gap-3">
-            <h1 className="text-[clamp(40px,5vw,72px)] leading-[1.02] font-extrabold tracking-[-0.01em] wdth-125">{project.name}</h1>
+            <h1 className="text-display font-extrabold wdth-125">{project.name}</h1>
             <EditLink {...edit} />
           </div>
           <Labels kind="Personal" own stack={project.stack} live={Boolean(project.live)} />
         </div>
-        <p className="max-w-[38em] text-xl leading-snug text-balance">{project.tagline}</p>
+        <p className="max-w-[38em] text-lead leading-snug text-balance">{project.tagline}</p>
       </header>
 
       {/* The page's largest paint: fetched at once and first. */}
       <figure className="rise mt-10">
         <Cover shot={project.cover} tint={project.tint} priority sizes="(min-width: 1408px) 1000px, 75vw" />
-        <figcaption className="mt-3 text-sm text-muted">{project.cover.caption}</figcaption>
+        <figcaption className="mt-3 text-small text-muted">{project.cover.caption}</figcaption>
       </figure>
 
-      <div className="mt-[clamp(40px,5vw,72px)]">
+      <div className="mt-group">
         <Section id="overview" label="Overview">
           <div className="flex max-w-[62ch] flex-col gap-6">
-            <p className="text-lg leading-relaxed">{project.summary}</p>
-            <p className="flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+            <p className="text-lead">{project.summary}</p>
+            <p className="flex flex-wrap gap-x-6 gap-y-2 text-body">
               {project.live && (
                 <a href={project.live} {...out} className={textLink}>
                   Live site <ArrowUpRightIcon className="inline size-3.5" aria-hidden />
@@ -109,7 +109,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
         {story.map(({ id, label, text }) => (
           <Section key={id} id={id} label={label}>
             {/* The editor's line breaks are the owner's paragraphs. */}
-            <p className="max-w-[62ch] text-lg leading-relaxed whitespace-pre-line">{text}</p>
+            <p className="max-w-[62ch] text-lead whitespace-pre-line">{text}</p>
           </Section>
         ))}
 
@@ -117,7 +117,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           <Section id="features" label="What it does">
             <ul className="grid gap-x-10 gap-y-4 md:grid-cols-2">
               {project.features.map((feature) => (
-                <li key={feature} className="leading-relaxed text-muted">
+                <li key={feature} className="text-body text-muted">
                   {feature}
                 </li>
               ))}
@@ -127,11 +127,11 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
         {project.build.length > 0 && (
           <Section id="build" label="How it is built">
-            <dl className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
+            <dl className="grid gap-x-8 gap-y-row sm:grid-cols-2">
               {project.build.map((item) => (
                 <div key={item.title}>
                   <dt className="font-medium">{item.title}</dt>
-                  <dd className="mt-2 text-sm leading-relaxed text-muted">{item.body}</dd>
+                  <dd className="mt-2 text-small text-muted">{item.body}</dd>
                 </div>
               ))}
             </dl>
@@ -146,7 +146,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
         {desktops.length > 0 && (
           <Section id="closer" label="A closer look">
-            <div className="grid gap-x-8 gap-y-12 md:grid-cols-2">
+            <div className="grid gap-x-8 gap-y-group md:grid-cols-2">
               {desktops.map((shot, i) => {
                 const wide = i === 0 && desktops.length % 2 === 1;
                 return (
@@ -160,7 +160,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                       />
                       {shot.phone && <PhoneInset shot={shot.phone} sizes="(min-width: 768px) 160px, 16vw" className="cover-shot" />}
                     </div>
-                    <figcaption className="mt-3 text-sm text-muted">{shot.caption}</figcaption>
+                    <figcaption className="mt-3 text-small text-muted">{shot.caption}</figcaption>
                   </figure>
                 );
               })}
@@ -170,7 +170,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
         {/* Each phone beside its caption, two across from 640 px, so the row is full (F-4). */}
         <Section id="phones" label="On a phone">
-          <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2">
+          <div className="grid gap-x-8 gap-y-group sm:grid-cols-2">
             {phones.map((shot) => (
               <figure key={shot.src} className="flex items-start gap-5">
                 <div className="w-[46%] max-w-[240px] shrink-0">
@@ -180,7 +180,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                     className="cover-shot w-full rounded-[14px] border-3 border-rim shadow-[0_18px_40px_var(--shadow)]"
                   />
                 </div>
-                <figcaption className="pt-2 text-[15px] leading-relaxed text-muted">{shot.caption}</figcaption>
+                <figcaption className="pt-2 text-body text-muted">{shot.caption}</figcaption>
               </figure>
             ))}
           </div>
@@ -189,7 +189,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
         {/* The next case study as its cover, as the home page shows it (F-3). */}
         <Section id="next" label="Next project">
           <Link href={`/projects/${next.slug}`} aria-label={`Next project: ${next.name}`} className="group block">
-            <div className="flex items-center gap-3 text-[clamp(26px,2.4vw,36px)] leading-[1.05] font-extrabold tracking-[-0.01em] wdth-125">
+            <div className="flex items-center gap-3 text-title font-extrabold wdth-125">
               {next.name}
               <ArrowRightIcon className="size-6 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden />
             </div>

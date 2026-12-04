@@ -24,16 +24,16 @@ export function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="flex flex-wrap gap-x-12 gap-y-6 border-t border-line py-[clamp(56px,6vw,96px)]"
+      className="flex flex-wrap gap-x-12 gap-y-row border-t border-line py-section"
     >
       <div className="flex flex-[1_1_260px] flex-col gap-1.5 xl:sticky xl:top-8 xl:self-start">
         <div className="flex items-center gap-3">
-          <h2 id={`${id}-title`} className="text-[15px] font-semibold tracking-[0.06em] uppercase">
+          <h2 id={`${id}-title`} className="text-small font-semibold tracking-caps uppercase">
             {label}
           </h2>
           {edit && <EditLink {...edit} />}
         </div>
-        {line && <p className="max-w-[24em] text-[15px] leading-relaxed text-muted">{line}</p>}
+        {line && <p className="max-w-[24em] text-body text-muted">{line}</p>}
       </div>
       <div className="min-w-0 flex-[999_1_600px]">{children}</div>
     </section>

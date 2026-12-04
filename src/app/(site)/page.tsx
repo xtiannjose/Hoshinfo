@@ -39,7 +39,7 @@ export default function Home() {
           {/* The old Projects section's anchor, so links to /#projects still land on Selected work. */}
           <div id="projects" />
           <Section id="work" label="Selected work" line={site.projectsIntro} edit={{ path: "collection/projects", label: "Edit or add personal projects" }}>
-            <div className="flex flex-col gap-[clamp(64px,7vw,104px)]">
+            <div className="flex flex-col gap-section">
               {companies.map(({ company, items }) => (
                 <Group key={company} name={`At ${company}`}>
                   {items.map((item) => (
@@ -121,13 +121,13 @@ function Hero({ site }: { site: ReturnType<typeof getSite> }) {
         className={`relative mx-auto flex w-full max-w-page flex-col gap-7 px-4 pt-[clamp(72px,9vw,140px)] pb-[clamp(80px,9vw,140px)] sm:px-6 lg:px-8 ${overMoon}`}
       >
         <div className="rise flex items-center gap-3" style={rise(0)}>
-          <p className="text-sm tracking-[0.08em] text-muted uppercase">
+          <p className="text-small tracking-caps text-muted uppercase">
             {site.role}, {site.location}
           </p>
           <EditLink path="singleton/site" label="Edit site details: name, role, links and intro lines" />
         </div>
         <h1
-          className="rise max-w-[9.8em] text-[clamp(42px,5.8vw,88px)] leading-[1.02] font-[250] tracking-[-0.01em] text-balance"
+          className="rise max-w-[9.8em] text-display font-[250] text-balance"
           style={rise(1)}
         >
           {site.headline} <span className="font-black tracking-[-0.005em] wdth-151">{site.headlineEmphasis}</span>
@@ -161,9 +161,9 @@ function Experience({ roles }: { roles: Role[] }) {
           );
           return (
             <li key={`${role.org} ${role.period}`} className="flex flex-wrap gap-x-8 gap-y-1.5 border-b border-line py-6 first:pt-0.5">
-              <p className="flex-[0_0_150px] pt-1 text-sm tracking-[0.02em] text-muted tabular-nums">{role.period}</p>
+              <p className="flex-[0_0_150px] pt-1 text-small tracking-[0.02em] text-muted tabular-nums">{role.period}</p>
               <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-2">
-                <h3 className="text-[19px] font-semibold">
+                <h3 className="text-lead font-semibold">
                   {role.href ? (
                     // A section of this page (such as one of the iOne projects) or an outside link.
                     <a href={role.href} {...(external ? { target: "_blank", rel: "noreferrer" } : {})} className="transition-colors hover:text-star-ink">
@@ -173,9 +173,9 @@ function Experience({ roles }: { roles: Role[] }) {
                     title
                   )}
                 </h3>
-                <p className="max-w-[38em] text-base leading-relaxed text-muted">{role.summary}</p>
+                <p className="max-w-[38em] text-body text-muted">{role.summary}</p>
                 {role.highlights.length > 0 && (
-                  <ul className="mt-1 max-w-[42em] list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-muted">
+                  <ul className="mt-1 max-w-[42em] list-disc space-y-1.5 pl-4 text-small text-muted">
                     {role.highlights.map((item) => (
                       <li key={item}>{item}</li>
                     ))}
@@ -192,8 +192,8 @@ function Experience({ roles }: { roles: Role[] }) {
 
 function Group({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-[clamp(56px,6vw,88px)]">
-      <h3 className="-mb-6 border-b border-line pb-3.5 text-lg font-medium text-muted">{name}</h3>
+    <div className="flex flex-col gap-section">
+      <h3 className="-mb-6 border-b border-line pb-3.5 text-lead font-medium text-muted">{name}</h3>
       {children}
     </div>
   );
@@ -237,7 +237,7 @@ function Entry({
     <article id={slug} aria-labelledby={`${slug}-title`} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
         <div className="flex items-center gap-3">
-          <h4 id={`${slug}-title`} className="text-[clamp(26px,2.4vw,36px)] leading-[1.05] font-extrabold tracking-[-0.01em] wdth-125">
+          <h4 id={`${slug}-title`} className="text-title font-extrabold wdth-125">
             {name}
           </h4>
           <EditLink path={edit} label={`Edit ${name}`} />
@@ -252,8 +252,8 @@ function Entry({
         cover
       )}
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <p className="max-w-[38em] text-base leading-[1.55] text-muted">{line}</p>
-        <p className="flex gap-5 text-[15px] whitespace-nowrap">
+        <p className="max-w-[38em] text-body text-muted">{line}</p>
+        <p className="flex gap-5 text-body whitespace-nowrap">
           {href && (
             <Link href={href} className="font-semibold underline decoration-star decoration-2 underline-offset-[5px]">
               Case study <ArrowRightIcon className="inline size-3.5" aria-hidden />
@@ -274,17 +274,17 @@ function Entry({
 function Toolbox({ groups, items }: { groups: { group: string; tools: string[] }[]; items: { name: string; stack: string[] }[] }) {
   return (
     <Section id="toolbox" label="Toolbox" line="What I build with, and where each tool is used." edit={{ path: "singleton/toolbox", label: "Edit the toolbox" }}>
-      <div className="flex flex-wrap gap-x-12 gap-y-8">
+      <div className="flex flex-wrap gap-x-12 gap-y-row">
         {groups.map(({ group, tools }) => (
           <div key={group} className="flex-[1_1_180px]">
-            <h3 className="text-[13px] font-medium tracking-[0.06em] text-muted uppercase">{group}</h3>
+            <h3 className="text-label font-medium tracking-caps text-muted uppercase">{group}</h3>
             <ul className="mt-3.5 space-y-3">
               {tools.map((tool) => {
                 const where = usedIn(tool, items);
                 return (
                   <li key={tool}>
-                    <p className="text-lg">{tool}</p>
-                    {where.length > 0 && <p className="mt-0.5 text-[13px] leading-snug text-muted">{where.join(", ")}</p>}
+                    <p className="text-lead">{tool}</p>
+                    {where.length > 0 && <p className="mt-0.5 text-small leading-snug text-muted">{where.join(", ")}</p>}
                   </li>
                 );
               })}
