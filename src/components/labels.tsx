@@ -1,7 +1,7 @@
 import { BuildingsIcon, StarIcon } from "@phosphor-icons/react/ssr";
 
 // One height (24px), 3px corners; filled for the kind, outlined in the line colour for tools, in gold for Live.
-const chip = "inline-flex h-6 items-center gap-1 rounded-[3px] px-2 text-[12.5px] leading-none font-medium";
+export const chip = "inline-flex h-6 items-center gap-1 rounded-[3px] px-2 text-[12.5px] leading-none font-medium";
 
 /** The labels beside a title: whose it is, up to three of its tools, and Live when it has a live site. */
 export function Labels({ kind, own, stack, live }: { kind: string; own: boolean; stack: string[]; live: boolean }) {

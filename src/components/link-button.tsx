@@ -40,18 +40,3 @@ export function LinkButton({
     </Anchor>
   );
 }
-
-/** The tools behind a project or role: one quiet line of meta, not a row of tags. */
-export function StackList({ items }: { items: string[] }) {
-  return (
-    <ul className="flex flex-wrap gap-x-2 gap-y-1 text-xs leading-5 text-muted" aria-label="Built with">
-      {/* Each dot belongs to the item before it, so a wrapped line never starts with one. */}
-      {items.map((item, i) => (
-        <li key={item}>
-          {item}
-          {i < items.length - 1 && <span aria-hidden>&nbsp;·</span>}
-        </li>
-      ))}
-    </ul>
-  );
-}

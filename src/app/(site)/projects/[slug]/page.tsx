@@ -6,7 +6,8 @@ import { notFound } from "next/navigation";
 import { Architecture } from "@/components/architecture";
 import { Cover } from "@/components/cover";
 import { EditLink } from "@/components/edit-link";
-import { LinkButton, StackList } from "@/components/link-button";
+import { chip, Labels } from "@/components/labels";
+import { Section } from "@/components/section";
 import { PhoneInset, Shot } from "@/components/shot";
 import { getProject, getProjects, readProjects } from "@/content";
 
@@ -32,6 +33,14 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   };
 }
 
+// A text link, as on the home page: underlined in gold, with an arrow for where it leads.
+const textLink = "font-semibold underline decoration-star decoration-2 underline-offset-[5px]";
+
+/**
+ * A case study in the home page's language (docs/specs/case-study-redesign.md): the name with the home page's
+ * labels and the first image on the project's tinted cover, then label-left sections, the owner's role, problem
+ * and outcome among them once written, and the next project as its cover.
+ */
 export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
   const project = getProject((await params).slug);
   if (!project) notFound();
@@ -41,6 +50,14 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   // With their screenshots: the next one ends the page as its cover.
   const all = getProjects();
   const next = all[(all.findIndex((p) => p.slug === project.slug) + 1) % all.length];
+  const edit = { path: `collection/projects/item/${project.slug}`, label: `Edit ${project.name}` };
+  const out = { target: "_blank", rel: "noreferrer" };
+  // The owner's own words: each its own section once written in the editor, absent until then (F-4).
+  const story = [
+    { id: "role", label: "My role", text: project.role },
+    { id: "problem", label: "The problem", text: project.problem },
+    { id: "outcome", label: "Outcome and what I learned", text: project.outcome },
+  ].filter((part) => part.text);
 
   return (
     <article className="mx-auto max-w-page px-4 pt-8 sm:px-6 lg:px-8">
@@ -48,116 +65,140 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
         <ArrowLeftIcon className="size-5" aria-hidden /> All projects
       </Link>
 
-      <header className="rise mt-8 max-w-3xl">
-        <div className="flex items-center gap-3">
-          <h1 className="text-4xl font-extrabold tracking-[-0.01em] wdth-125 md:text-5xl">{project.name}</h1>
-          <EditLink path={`collection/projects/item/${project.slug}`} label={`Edit ${project.name}`} />
+      <header className="rise mt-8 flex flex-col gap-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
+          <div className="flex items-center gap-3">
+            <h1 className="text-[clamp(40px,5vw,72px)] leading-[1.02] font-extrabold tracking-[-0.01em] wdth-125">{project.name}</h1>
+            <EditLink {...edit} />
+          </div>
+          <Labels kind="Personal" own stack={project.stack} live={Boolean(project.live)} />
         </div>
-        <p className="mt-4 text-xl leading-snug text-balance">{project.tagline}</p>
-        <p className="mt-4 max-w-[62ch] leading-relaxed text-muted">{project.summary}</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          {project.live && (
-            <LinkButton href={project.live}>
-              Live site <ArrowUpRightIcon className="size-4" aria-hidden />
-            </LinkButton>
-          )}
-          <LinkButton href={project.code} variant={project.live ? "secondary" : "primary"}>
-            Code <ArrowUpRightIcon className="size-4" aria-hidden />
-          </LinkButton>
-        </div>
-        <div className="mt-6">
-          <StackList items={project.stack} />
-        </div>
+        <p className="max-w-[38em] text-xl leading-snug text-balance">{project.tagline}</p>
       </header>
 
-      <figure className="rise mt-12">
-        <Shot shot={project.cover} sizes="(min-width: 1408px) 1344px, 100vw" preload />
+      {/* The page's largest paint: fetched at once and first. */}
+      <figure className="rise mt-10">
+        <Cover shot={project.cover} tint={project.tint} priority sizes="(min-width: 1408px) 1000px, 75vw" />
         <figcaption className="mt-3 text-sm text-muted">{project.cover.caption}</figcaption>
       </figure>
 
-      {(project.features.length > 0 || project.build.length > 0) && (
-        <div className="mt-20 grid gap-14 lg:grid-cols-[2fr_3fr] lg:gap-16">
-          {project.features.length > 0 && (
-            <section>
-              <h2 className="text-2xl font-semibold tracking-tight">What it does</h2>
-              <ul className="mt-6 space-y-4">
-                {project.features.map((feature) => (
-                  <li key={feature} className="leading-relaxed text-muted">
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {project.build.length > 0 && (
-            <section>
-              <h2 className="text-2xl font-semibold tracking-tight">How it is built</h2>
-              <dl className="mt-6 grid gap-x-8 gap-y-7 sm:grid-cols-2">
-                {project.build.map((item) => (
-                  <div key={item.title}>
-                    <dt className="font-medium">{item.title}</dt>
-                    <dd className="mt-2 text-sm leading-relaxed text-muted">{item.body}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          )}
-        </div>
-      )}
+      <div className="mt-[clamp(40px,5vw,72px)]">
+        <Section id="overview" label="Overview">
+          <div className="flex max-w-[62ch] flex-col gap-6">
+            <p className="text-lg leading-relaxed">{project.summary}</p>
+            <p className="flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+              {project.live && (
+                <a href={project.live} {...out} className={textLink}>
+                  Live site <ArrowUpRightIcon className="inline size-3.5" aria-hidden />
+                </a>
+              )}
+              <a href={project.code} {...out} className={textLink}>
+                Code <ArrowUpRightIcon className="inline size-3.5" aria-hidden />
+              </a>
+            </p>
+            <ul aria-label="Built with" className="flex flex-wrap gap-1.5">
+              {project.stack.map((tool) => (
+                <li key={tool} className={`${chip} border border-line text-ink`}>
+                  {tool}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Section>
 
-      {project.architecture.length > 0 && (
-        <section className="mt-24" aria-labelledby="architecture-title">
-          <h2 id="architecture-title" className="text-2xl font-semibold tracking-tight">
-            How it fits together
-          </h2>
-          <Architecture tiers={project.architecture} />
-        </section>
-      )}
+        {story.map(({ id, label, text }) => (
+          <Section key={id} id={id} label={label}>
+            {/* The editor's line breaks are the owner's paragraphs. */}
+            <p className="max-w-[62ch] text-lg leading-relaxed whitespace-pre-line">{text}</p>
+          </Section>
+        ))}
 
-      {desktops.length > 0 && (
-        <section className="mt-24">
-          <h2 className="text-2xl font-semibold tracking-tight">A closer look</h2>
-          <div className="mt-8 grid gap-x-8 gap-y-12 md:grid-cols-2">
-            {desktops.map((shot, i) => (
-              <figure key={shot.src} className={i === 0 && desktops.length % 2 === 1 ? "md:col-span-2" : undefined}>
-                <div className="relative">
-                  <Shot shot={shot} sizes={i === 0 && desktops.length % 2 === 1 ? "(min-width: 1408px) 1344px, 100vw" : "(min-width: 768px) 660px, 100vw"} />
-                  {shot.phone && <PhoneInset shot={shot.phone} sizes="(min-width: 768px) 220px, 16vw" />}
+        {project.features.length > 0 && (
+          <Section id="features" label="What it does">
+            <ul className="grid gap-x-10 gap-y-4 md:grid-cols-2">
+              {project.features.map((feature) => (
+                <li key={feature} className="leading-relaxed text-muted">
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+
+        {project.build.length > 0 && (
+          <Section id="build" label="How it is built">
+            <dl className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
+              {project.build.map((item) => (
+                <div key={item.title}>
+                  <dt className="font-medium">{item.title}</dt>
+                  <dd className="mt-2 text-sm leading-relaxed text-muted">{item.body}</dd>
                 </div>
-                <figcaption className="mt-3 text-sm text-muted">{shot.caption}</figcaption>
+              ))}
+            </dl>
+          </Section>
+        )}
+
+        {project.architecture.length > 0 && (
+          <Section id="architecture" label="How it fits together">
+            <Architecture tiers={project.architecture} />
+          </Section>
+        )}
+
+        {desktops.length > 0 && (
+          <Section id="closer" label="A closer look">
+            <div className="grid gap-x-8 gap-y-12 md:grid-cols-2">
+              {desktops.map((shot, i) => {
+                const wide = i === 0 && desktops.length % 2 === 1;
+                return (
+                  <figure key={shot.src} className={wide ? "md:col-span-2" : undefined}>
+                    {/* On the project's tint, as on the home page; the phone stays in the corner at every width. */}
+                    <div className="relative overflow-hidden rounded-[6px] px-[6%] pt-[6%] pb-[9%]" style={{ background: `var(--tint-${project.tint})` }}>
+                      <Shot
+                        shot={shot}
+                        sizes={wide ? "(min-width: 1408px) 900px, 80vw" : "(min-width: 768px) 420px, 80vw"}
+                        className="cover-shot w-full rounded-[6px] shadow-[0_24px_60px_var(--shadow)]"
+                      />
+                      {shot.phone && <PhoneInset shot={shot.phone} sizes="(min-width: 768px) 160px, 16vw" className="cover-shot" />}
+                    </div>
+                    <figcaption className="mt-3 text-sm text-muted">{shot.caption}</figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+          </Section>
+        )}
+
+        {/* Each phone beside its caption, two across from 640 px, so the row is full (F-4). */}
+        <Section id="phones" label="On a phone">
+          <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2">
+            {phones.map((shot) => (
+              <figure key={shot.src} className="flex items-start gap-5">
+                <div className="w-[46%] max-w-[240px] shrink-0">
+                  <Shot
+                    shot={shot}
+                    sizes="(min-width: 640px) 240px, 45vw"
+                    className="cover-shot w-full rounded-[14px] border-3 border-rim shadow-[0_18px_40px_var(--shadow)]"
+                  />
+                </div>
+                <figcaption className="pt-2 text-[15px] leading-relaxed text-muted">{shot.caption}</figcaption>
               </figure>
             ))}
           </div>
-        </section>
-      )}
+        </Section>
 
-      <section className="mt-24">
-        <h2 className="text-2xl font-semibold tracking-tight">On a phone</h2>
-        <div className="mt-8 grid grid-cols-2 gap-6 sm:max-w-xl">
-          {phones.map((shot) => (
-            <figure key={shot.src}>
-              <Shot shot={shot} sizes="(min-width: 640px) 280px, 45vw" />
-              <figcaption className="mt-3 text-sm text-muted">{shot.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      {/* The next case study as its cover, as the home page shows it, with room above the footer (F-3). */}
-      <section aria-labelledby="next-title" className="mt-24 mb-[clamp(64px,7vw,104px)] border-t border-line pt-10">
-        <h2 id="next-title" className="text-[15px] font-semibold tracking-[0.06em] uppercase">
-          Next project
-        </h2>
-        <Link href={`/projects/${next.slug}`} aria-label={`Next project: ${next.name}`} className="group mt-4 block">
-          <div className="flex items-center gap-3 text-[clamp(26px,2.4vw,36px)] leading-[1.05] font-extrabold tracking-[-0.01em] wdth-125">
-            {next.name}
-            <ArrowRightIcon className="size-6 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden />
-          </div>
-          <div className="mt-6">
-            <Cover shot={next.cover} tint={next.tint} />
-          </div>
-        </Link>
-      </section>
+        {/* The next case study as its cover, as the home page shows it (F-3). */}
+        <Section id="next" label="Next project">
+          <Link href={`/projects/${next.slug}`} aria-label={`Next project: ${next.name}`} className="group block">
+            <div className="flex items-center gap-3 text-[clamp(26px,2.4vw,36px)] leading-[1.05] font-extrabold tracking-[-0.01em] wdth-125">
+              {next.name}
+              <ArrowRightIcon className="size-6 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden />
+            </div>
+            <div className="mt-6">
+              <Cover shot={next.cover} tint={next.tint} />
+            </div>
+          </Link>
+        </Section>
+      </div>
     </article>
   );
 }
