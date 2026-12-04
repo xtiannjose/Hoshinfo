@@ -221,6 +221,19 @@ test.describe("hero", () => {
   });
 });
 
+test.describe("covers and labels", () => {
+  test("from 1280 px a section's label stays in view while its content scrolls past", async ({ page, isMobile }) => {
+    test.skip(isMobile, "on a phone the label sits above its content");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    const work = await page.locator("#work").boundingBox();
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), (work?.y ?? 0) + (work?.height ?? 0) / 2);
+    const label = await page.locator("#work-title").boundingBox();
+    expect(label?.y ?? -1).toBeGreaterThanOrEqual(0);
+    expect(label?.y ?? 1000).toBeLessThan(100);
+  });
+});
+
 test("selected work: the iOne projects first, then mine, each with its links", async ({ page }) => {
   await page.goto("/");
   const work = page.locator("#work");

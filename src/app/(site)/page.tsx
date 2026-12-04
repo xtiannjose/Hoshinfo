@@ -185,7 +185,10 @@ function Experience({ roles }: { roles: Role[] }) {
   );
 }
 
-/** A section of the home page: its label on the left and its content on the right, one column on a phone. */
+/**
+ * A section of the home page: its label on the left and its content on the right, one column on a phone. From
+ * 1280 px the label stays in view while its content scrolls past, so the left column is never empty (F-2).
+ */
 function Section({
   id,
   label,
@@ -205,7 +208,7 @@ function Section({
       aria-labelledby={`${id}-title`}
       className="flex flex-wrap gap-x-12 gap-y-6 border-t border-line py-[clamp(56px,6vw,96px)]"
     >
-      <div className="flex flex-[1_1_260px] flex-col gap-1.5">
+      <div className="flex flex-[1_1_260px] flex-col gap-1.5 xl:sticky xl:top-8 xl:self-start">
         <div className="flex items-center gap-3">
           <h2 id={`${id}-title`} className="text-[15px] font-semibold tracking-[0.06em] uppercase">
             {label}
