@@ -44,7 +44,7 @@ CI (`.github/workflows/ci.yml`): lint, the docs checks, the unit tests, the buil
 ## 7. Coding conventions
 
 - Components are Server Components; `"use client"` only on the smallest part that needs state, effects or a browser API.
-- Colours, the type scale, the spacing tokens and motion live in `src/app/globals.css`: six text sizes (`text-display` to `text-label`, a lint rule refuses any other), three large gaps (`section`, `group`, `row`), one motion curve, and every animation respects `prefers-reduced-motion` (`docs/specs/type-scale.md`).
+- Colours, the type scale, the spacing tokens and motion live in `src/app/globals.css`: six text sizes (`text-display` to `text-label`, a lint rule refuses any other in a class name), three large gaps (`section`, `group`, `row`), one motion curve, and every animation respects `prefers-reduced-motion` (`docs/specs/type-scale.md`).
 - The Content Security Policy is in `next.config.ts`; its comments say why each rule is there.
 
 ## 8. Content rules

@@ -161,7 +161,7 @@ function Experience({ roles }: { roles: Role[] }) {
           );
           return (
             <li key={`${role.org} ${role.period}`} className="flex flex-wrap gap-x-8 gap-y-1.5 border-b border-line py-6 first:pt-0.5">
-              <p className="flex-[0_0_150px] pt-1 text-small tracking-[0.02em] text-muted tabular-nums">{role.period}</p>
+              <p className="flex-[0_0_150px] pt-1 text-small text-muted tabular-nums">{role.period}</p>
               <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-2">
                 <h3 className="text-lead font-semibold">
                   {role.href ? (

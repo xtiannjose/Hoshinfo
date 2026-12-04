@@ -2,23 +2,25 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
-// A font size of its own, such as text-[15px], text-[clamp(...)] or Tailwind's text-sm: the type scale's six steps
-// in src/app/globals.css are the only sizes (F-4, docs/specs/type-scale.md).
-const ownSize = String.raw`/(^|[\s:])text-(\[(\d|clamp)|(xs|sm|base|lg|[2-9]?xl)(?![\w-]))/`;
-const sizeMessage = "Use a step of the type scale (text-display, -title, -lead, -body, -small, -label) in src/app/globals.css.";
+// A text value of its own (any bracketed or parenthesised text- value, which Tailwind may read as a size) or one of
+// Tailwind's own size names: the type scale's six steps and the colour tokens in src/app/globals.css are the only
+// values (F-4, docs/specs/type-scale.md). Written without a sample class, since Tailwind builds CSS from any it finds.
+const ownValue = String.raw`/(^|[\s:])text-([[(]|(xs|sm|base|lg|[2-9]?xl)(?![\w-]))/`;
+const message = "Use a step of the type scale (text-display to text-label) or a colour token from src/app/globals.css.";
+export const typeScaleRule = [
+  "error",
+  { selector: `Literal[value=${ownValue}]`, message },
+  { selector: `TemplateElement[value.raw=${ownValue}]`, message },
+];
 
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
     files: ["src/**/*.{ts,tsx}"],
-    rules: {
-      "no-restricted-syntax": [
-        "error",
-        { selector: `Literal[value=${ownSize}]`, message: sizeMessage },
-        { selector: `TemplateElement[value.raw=${ownSize}]`, message: sizeMessage },
-      ],
-    },
+    // The rule's own test holds refused samples on purpose.
+    ignores: ["src/**/*.test.ts"],
+    rules: { "no-restricted-syntax": typeScaleRule },
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([

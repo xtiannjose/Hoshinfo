@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* Unit tests hold sample class names, such as the lint rule's refused ones (app/type-scale.test.ts), that must not
+   become CSS on every page. */
+@source not "../**/*.test.ts";
 
 
 /* Day and Night, as on Hoshikopi: cream paper and kopi brown by day, night ink and moonlight by
@@ -8,7 +11,7 @@
   --bg: #efe6d8;
   --surface: #f6f0e6;
   --ink: #2b1d14;
-  /* 7:1 on the cream page, Apple's aim for small text, so the 12 and 14 px lines stay easy to read (F-3). */
+  /* 7:1 on the cream page, Apple's aim for small text, so the 12 to 18 px muted lines stay easy to read (F-3). */
   --muted: #574538;
   --line: #d8c9b3;
   --star: #e8b74a;

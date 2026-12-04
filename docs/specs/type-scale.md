@@ -50,7 +50,7 @@ Gaps inside one block (a heading to its text, a title to its cover, the 404 page
 ## 3. Done when
 
 - `src/app/globals.css` defines the six `--text-*` steps, each with its line height, the three `--spacing-*` tokens and `--tracking-caps`, and clears Tailwind's own sizes with `--text-*: initial`. Check: the build.
-- No class in `src/` sets a font size of its own: no `text-[<n>px]`, `text-[clamp(` or Tailwind size such as `text-sm`, except the two wordmarks (non-goals). Check: a `no-restricted-syntax` rule in `eslint.config.mjs`, run by `npm run lint`.
+- No class in `src/` sets a text value of its own (a size or colour in brackets or parentheses) or uses one of Tailwind's own size names, except the two wordmarks (non-goals). Check: a `no-restricted-syntax` rule in `eslint.config.mjs`, run by `npm run lint`, with its own unit test (`src/app/type-scale.test.ts`). Inline styles are not checked; only the social card has them.
 - No section, group or block gap is a clamp of its own; each uses `section`, `group` or `row`. Check: a search for `-[clamp(` in `src/` finds only the hero band and its moon.
 - The hero headline still fits in three lines at 1280 px, and every other browser check passes. Check: `npm run test:e2e`.
 - axe passes in Day and Night, and the Lighthouse budgets hold. Check: the axe checks; CI.
@@ -70,4 +70,4 @@ Gaps inside one block (a heading to its text, a title to its cover, the 404 page
 | --- | --- | --- |
 | 2026-12-04 | Drafted with three approaches, A recommended | The last of F-4: the owner chose to build every idea of `docs/research/portfolio-look.md` |
 | 2026-12-04 | Approved as A; the middle spacing token is `group`, not `block` | The owner's choice; `block` clashes with `inline-block` |
-| 2026-12-04 | Built on `feature/f4-type-scale`. `label` carries no tracking: caps take `tracking-caps` wherever they are, so the mixed-case chips stay unspaced. The footer's links are `small`, not `label`, so they stay larger than the captions over them. The lint rule is in `eslint.config.mjs` | Butterick: letterspace caps only; the captions and links kept apart by size |
+| 2026-12-04 | Built on `feature/f4-type-scale`. `label` carries no tracking: caps take `tracking-caps` wherever they are, so the mixed-case chips stay unspaced. The footer's links are `small`, not `label`, so they stay larger than the captions over them. The lint rule is in `eslint.config.mjs`, refuses every bracketed or parenthesised text value (the review pass found sizes in `rem`, `min()` and `length:` that a narrower rule let through), and has a unit test; the docs give no sample class, since Tailwind builds CSS from any it finds | Butterick: letterspace caps only; the captions and links kept apart by size |
