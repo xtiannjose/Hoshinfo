@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 
 import { EditLink } from "@/components/edit-link";
-import { PhoneInset, Shot } from "@/components/shot";
+import { PhoneFirst, PhoneInset, Shot } from "@/components/shot";
 import {
   getExperience,
   getProjects,
@@ -185,7 +185,10 @@ function Experience({ roles }: { roles: Role[] }) {
   );
 }
 
-/** A section of the home page: its label on the left and its content on the right, one column on a phone. */
+/**
+ * A section of the home page: its label on the left and its content on the right, one column on a phone. From
+ * 1280 px the label stays in view while its content scrolls past, so the left column is never empty (F-2).
+ */
 function Section({
   id,
   label,
@@ -205,7 +208,7 @@ function Section({
       aria-labelledby={`${id}-title`}
       className="flex flex-wrap gap-x-12 gap-y-6 border-t border-line py-[clamp(56px,6vw,96px)]"
     >
-      <div className="flex flex-[1_1_260px] flex-col gap-1.5">
+      <div className="flex flex-[1_1_260px] flex-col gap-1.5 xl:sticky xl:top-8 xl:self-start">
         <div className="flex items-center gap-3">
           <h2 id={`${id}-title`} className="text-[15px] font-semibold tracking-[0.06em] uppercase">
             {label}
@@ -322,20 +325,34 @@ function Labels({ kind, own, stack, live }: { kind: string; own: boolean; stack:
   );
 }
 
-/** A 16:10 tinted backdrop with the desktop screen inset and, when there is one, the phone screen over its corner. */
+/**
+ * A 16:10 tinted backdrop with the desktop screen inset and, when there is one, the phone screen over its corner.
+ * Below 640 px a cover with a phone screen shows that screen alone on a square backdrop, its top half in view,
+ * since the desktop one would shrink past reading (F-2). `cover-shot` dims and edges the screens in Night
+ * (globals.css).
+ */
 function Cover({ shot, tint }: { shot?: ShotData; tint: number }) {
   // Five backdrops per theme, --tint-1 to --tint-5 in globals.css, taken in turn.
+  const desktopSizes = "(min-width: 1408px) 850px, (min-width: 1024px) 60vw, 80vw";
+  const screen = "cover-shot absolute shadow-[0_24px_60px_var(--shadow)]";
   return (
-    <div className="relative aspect-[16/10] overflow-hidden rounded-[6px]" style={{ background: `var(--tint-${(tint % 5) + 1})` }}>
-      {shot ? (
+    <div
+      className={`relative overflow-hidden rounded-[6px] ${shot?.phone ? "aspect-square sm:aspect-[16/10]" : "aspect-[16/10]"}`}
+      style={{ background: `var(--tint-${(tint % 5) + 1})` }}
+    >
+      {shot?.phone ? (
         <>
-          <Shot
+          <PhoneFirst
             shot={shot}
-            sizes="(min-width: 1408px) 850px, (min-width: 1024px) 60vw, 80vw"
-            className={`absolute top-[9%] rounded-[6px] shadow-[0_24px_60px_var(--shadow)] ${shot.phone ? "left-[6%] w-[74%]" : "left-[9%] w-[82%]"}`}
+            phone={shot.phone}
+            sizes={desktopSizes}
+            phoneSizes="56vw"
+            className={`${screen} top-[8%] left-1/2 w-[56%] -translate-x-1/2 rounded-[14px] border-3 border-rim sm:top-[9%] sm:left-[6%] sm:w-[74%] sm:translate-x-0 sm:rounded-[6px] sm:border-0`}
           />
-          {shot.phone && <PhoneInset shot={shot.phone} sizes="(min-width: 1408px) 170px, (min-width: 1024px) 12vw, 16vw" />}
+          <PhoneInset shot={shot.phone} sizes="(min-width: 1408px) 170px, (min-width: 1024px) 12vw, 16vw" className="cover-shot max-sm:hidden" />
         </>
+      ) : shot ? (
+        <Shot shot={shot} sizes={desktopSizes} className={`${screen} top-[9%] left-[9%] w-[82%] rounded-[6px]`} />
       ) : (
         <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
           <LockSimpleIcon className="size-6" aria-hidden />

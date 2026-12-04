@@ -212,12 +212,66 @@ test.describe("hero", () => {
     await page.goto("/");
     const style = (selector: string, property: "backgroundColor" | "color") =>
       page.locator(selector).first().evaluate((el, p) => getComputedStyle(el)[p], property);
-    const navy = "rgb(20, 27, 46)";
+    const navy = "rgb(11, 16, 32)"; // the band's own deeper navy (globals.css), in both themes
     expect(await style("header", "backgroundColor")).toBe(navy);
     expect(await style("section:has(h1)", "backgroundColor")).toBe(navy);
     expect(await style("section:has(h1)", "color")).toBe("rgb(238, 240, 247)"); // Night ink
     expect(await style("body", "backgroundColor")).toBe("rgb(239, 230, 216)"); // Day cream
     expect(await style("#experience", "color")).toBe("rgb(43, 29, 20)"); // Day ink
+  });
+
+  test("in Night the band is a deeper navy than the sections below, so it still stands apart", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("hoshinfo-theme", "night"));
+    await page.goto("/");
+    const background = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(await background("section:has(h1)")).toBe("rgb(11, 16, 32)");
+    expect(await background("body")).toBe("rgb(20, 27, 46)"); // Night's page
+  });
+});
+
+test.describe("covers and labels", () => {
+  test("from 1280 px a section's label stays in view while its content scrolls past", async ({ page, isMobile }) => {
+    test.skip(isMobile, "on a phone the label sits above its content");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    const work = await page.locator("#work").boundingBox();
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), (work?.y ?? 0) + (work?.height ?? 0) / 2);
+    const label = await page.locator("#work-title").boundingBox();
+    expect(label?.y ?? -1).toBeGreaterThanOrEqual(0);
+    expect(label?.y ?? 1000).toBeLessThan(100);
+  });
+
+  test("below 640 px a cover with a phone screen shows that screen alone; wider, the desktop one with the phone over its corner", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "the test sets its own widths");
+    const main = page.locator("#hoshikopi picture img");
+    const inset = page.locator("#hoshikopi picture + img");
+    const shown = () => main.evaluate((img: HTMLImageElement) => decodeURIComponent(img.currentSrc));
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto("/");
+    await main.scrollIntoViewIfNeeded();
+    await expect.poll(shown).toContain("/shots/hoshikopi/cover/phone.png");
+    await expect(inset).toBeHidden();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect.poll(shown).toContain("/shots/hoshikopi/cover/image.png");
+    await expect(inset).toBeVisible();
+  });
+
+  test("in Night the covers' screens are dimmed a little and edged in light; by day they are left alone", async ({ page }) => {
+    const look = () =>
+      page.locator("#hoshiask .cover-shot").evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { filter: style.filter, outline: style.outlineStyle };
+      });
+    await page.goto("/");
+    await page.evaluate(() => localStorage.setItem("hoshinfo-theme", "day"));
+    await page.reload();
+    expect(await look()).toEqual({ filter: "none", outline: "none" });
+    await page.evaluate(() => localStorage.setItem("hoshinfo-theme", "night"));
+    await page.reload();
+    expect(await look()).toEqual({ filter: "brightness(0.88)", outline: "solid" });
   });
 });
 
@@ -307,6 +361,9 @@ test("back to top: a round button once the header is out of view, which brings t
     await expect(button).toBeVisible();
     const box = await button.boundingBox();
     expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
+    // Focus scrolls clear of the button (WCAG 2.4.11): the page's bottom scroll padding covers its whole height.
+    const padding = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom));
+    expect(padding).toBeGreaterThanOrEqual((page.viewportSize()?.height ?? 0) - (box?.y ?? 0));
     // At the very end of the page it covers none of the footer's text.
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const credit = await page.getByText("Moon: NASA's Scientific Visualization Studio").boundingBox();
