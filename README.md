@@ -13,7 +13,8 @@ npm install
 npm run dev        # http://localhost:3000
 npm run build      # production build (also type-checks)
 npm run test:e2e   # Playwright checks against that build; first time: npx playwright install chromium webkit
-npm run qa         # before every commit: lint, the docs checks, the build, the audit
+npm run test:unit  # unit tests in src/ (*.test.ts), on Node's own runner
+npm run qa         # before every commit: lint, the docs checks, the unit tests, the build, the audit
 git config core.hooksPath .githooks   # once per clone: Gitleaks scans for secrets before every push (ADR-0003)
 ```
 
