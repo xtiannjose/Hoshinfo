@@ -24,7 +24,7 @@ How to run it: `docs/workflow/PROMPTS.md`, "Checking the docs". The twelve quest
 Step 4 of "Reviewing a group" (`docs/workflow/PROMPTS.md`): every line a test file lost.
 
 ```bash
-git diff $base -- 'e2e/*.ts' 'src/**/*.test.ts' | grep -E '^-\s*(expect|it\(|test\(|describe\()'
+git diff $base -- 'e2e/*.ts' 'src/**/*.test.ts' | grep -E '^-\s*(assert|expect|it\(|test\(|describe\()'
 ```
 
 Then the changed lines, searched for the usual AI mistakes. Each hit gets a look; many are fine:

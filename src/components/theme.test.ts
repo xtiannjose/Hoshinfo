@@ -4,11 +4,14 @@ import vm from "node:vm";
 
 import { THEME_KEY, THEME_SCRIPT } from "./theme.ts";
 
+type Page = { visibilityState?: string; startViewTransition?: (change: () => void) => void };
+
 /**
- * Runs the head script in a fresh context at a given hour, with what localStorage holds (or throws).
+ * Runs the head script in a fresh context at a given hour, with what localStorage holds (or throws),
+ * and optionally the document's visibility and View Transitions support.
  * Returns the theme it set, and `at` to move the clock and fire the minute check.
  */
-function run(hour: number, stored: string | null | Error = null) {
+function run(hour: number, stored: string | null | Error = null, page: Page = {}) {
   let now = hour;
   class FakeDate extends Date {
     getHours() {
@@ -19,7 +22,7 @@ function run(hour: number, stored: string | null | Error = null) {
   let tick = () => {};
   vm.runInNewContext(THEME_SCRIPT, {
     Date: FakeDate,
-    document: { documentElement: { dataset }, visibilityState: "visible" },
+    document: { documentElement: { dataset }, visibilityState: "visible", ...page },
     localStorage: {
       getItem: (key: string) => {
         if (stored instanceof Error) throw stored;
@@ -64,4 +67,29 @@ test("the minute check turns an open page at 18:00 and at 6:00", () => {
   assert.equal(page.theme(), "night");
   page.at(6);
   assert.equal(page.theme(), "day");
+});
+
+test("the turn crossfades in a visible tab that supports it, and switches at once in a hidden one", () => {
+  let crossfades = 0;
+  const startViewTransition = (change: () => void) => {
+    crossfades++;
+    change();
+  };
+  const visible = run(17, null, { startViewTransition });
+  visible.at(18);
+  assert.equal(visible.theme(), "night");
+  assert.equal(crossfades, 1);
+
+  const hidden = run(17, null, { startViewTransition, visibilityState: "hidden" });
+  hidden.at(18);
+  assert.equal(hidden.theme(), "night");
+  assert.equal(crossfades, 1);
+});
+
+test("the minute check leaves the page alone while the theme still holds", () => {
+  let crossfades = 0;
+  const page = run(12, null, { startViewTransition: () => crossfades++ });
+  page.at(13);
+  assert.equal(page.theme(), "day");
+  assert.equal(crossfades, 0);
 });
