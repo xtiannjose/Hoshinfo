@@ -4,8 +4,8 @@ The one status file: where the project stands, what is open in what order, and w
 
 ## Now (2026-12-04)
 
-- **Done:** the way of working comes from Hoshiflow, the owner's workflow kit (`docs/workflow/`), with this project's part in `docs/CONTEXT.md`; the first docs check ran and its defects are fixed or filed. The editorial redesign is live (PR #32, `docs/specs/editorial-redesign.md`, ADR-0002), `simple-icons` is gone (PR #33), pull requests merge as merge commits only (T-3), Deployment Checks are confirmed on, Claude's settings are hardened (T-6), the owner's standing yes to Claude is in `CLAUDE.md` (T-7), and the first monthly check ran, with Next.js 16.5.0. The owner's three decisions of 2026-12-04 are in: Gitleaks before every push and in CI (T-1, ADR-0003), the experience numbers' source (T-8, `docs/facts/experience.md`), and the unused editor fields gone (T-9).
-- **Next:** the unit-test runner (T-2), the Hoshiflow fixes (T-4) and the home page's Lighthouse headroom (T-10). The other open items are in `docs/BACKLOG.md`.
+- **Done:** the way of working comes from Hoshiflow, the owner's workflow kit (`docs/workflow/`), with this project's part in `docs/CONTEXT.md`; the first docs check ran and its defects are fixed or filed. The editorial redesign is live (PR #32, `docs/specs/editorial-redesign.md`, ADR-0002), `simple-icons` is gone (PR #33), pull requests merge as merge commits only (T-3), Deployment Checks are confirmed on, Claude's settings are hardened (T-6), the owner's standing yes to Claude is in `CLAUDE.md` (T-7), and the first monthly check ran, with Next.js 16.5.0. The owner's three decisions of 2026-12-04 are in: Gitleaks before every push and in CI (T-1, ADR-0003), the experience numbers' source (T-8, `docs/facts/experience.md`), and the unused editor fields gone (T-9). Unit tests run on Node's own runner (T-2, ADR-0004), and the CSS is inlined for a faster first paint (T-10).
+- **Next:** the Hoshiflow sync, once Hoshiflow's pull request #2 merges (T-4). The other open items are in `docs/BACKLOG.md`.
 
 ## Always on
 
