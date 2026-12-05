@@ -40,6 +40,11 @@ test.describe("every page", () => {
       expect(errors).toEqual([]);
       await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
       await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+      // cjose.dev answers with a 308 to www.cjose.dev, so the canonical address and og:url name www,
+      // the address that serves the pages (T-18).
+      const www = /^https:\/\/www\.cjose\.dev(\/|$)/;
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", www);
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", www);
     });
   }
 

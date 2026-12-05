@@ -5,7 +5,7 @@ The one status file: where the project stands, what is open in what order, and w
 ## Now (2026-12-05)
 
 - **Done:** most recently, Hoshiflow's rule for a changed decision, synced at 3bfde7f (T-13); the type scale of six steps and three spacing tokens (F-4, `docs/specs/type-scale.md`); and Node 26 with TypeScript 6 (T-11). Every finished backlog row is in `docs/archive/BACKLOG-DONE.md`, and this block's Done list up to 2026-12-05 in `docs/archive/ROADMAP-DONE.md`.
-- **Next:** the owner picks which ideas of the developer-portfolio research to build (F-9, `docs/research/developer-portfolios.md`) and which address is primary (T-18); the monthly check in early January 2027; meanwhile the owner writes each case study's role, problem and outcome in the editor (F-8). The open backlog rows wait on their own events: T-17 on `typescript-eslint` supporting TypeScript 7, F-5 on Next scrolling before React captures a new page (`docs/BACKLOG.md`).
+- **Next:** the owner picks which ideas of the developer-portfolio research to build (F-9, `docs/research/developer-portfolios.md`); the monthly check in early January 2027; meanwhile the owner writes each case study's role, problem and outcome in the editor (F-8). The open backlog rows wait on their own events: T-17 on `typescript-eslint` supporting TypeScript 7, F-5 on Next scrolling before React captures a new page (`docs/BACKLOG.md`).
 
 ## Always on
 
