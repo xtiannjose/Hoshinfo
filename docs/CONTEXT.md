@@ -17,7 +17,7 @@ Next.js 16.5 with Cache Components (`next.config.ts`), React 19, TypeScript, Tai
 
 | | This computer | Live |
 | --- | --- | --- |
-| Address | http://localhost:3000 (`npm run dev`); the editor at http://127.0.0.1:3000/keystatic | https://cjose.dev, the editor at `/keystatic` |
+| Address | http://localhost:3000 (`npm run dev`); the editor at http://127.0.0.1:3000/keystatic | https://www.cjose.dev (Vercel redirects `cjose.dev` there, so `url` in `content/site.json` names www, T-18), the editor at `/keystatic` |
 | Built from | the working tree | `main`, by Vercel |
 | Editor saves | files in `content/` and `public/shots/`, committed like any change | a commit to `main` per save |
 
