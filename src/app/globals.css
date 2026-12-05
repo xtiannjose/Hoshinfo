@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* Unit tests hold sample class names, such as the lint rule's refused ones (app/type-scale.test.ts), that must not
+   become CSS on every page. */
+@source not "../**/*.test.ts";
 
 
 /* Day and Night, as on Hoshikopi: cream paper and kopi brown by day, night ink and moonlight by
@@ -8,7 +11,7 @@
   --bg: #efe6d8;
   --surface: #f6f0e6;
   --ink: #2b1d14;
-  /* 7:1 on the cream page, Apple's aim for small text, so the 13 to 15 px lines stay easy to read (F-3). */
+  /* 7:1 on the cream page, Apple's aim for small text, so the 12 to 18 px muted lines stay easy to read (F-3). */
   --muted: #574538;
   --line: #d8c9b3;
   --star: #e8b74a;
@@ -101,6 +104,32 @@ html {
 /* Page width: one value, used as max-w-page everywhere. */
 @theme {
   --container-page: 88rem;
+
+  /* The type scale: six steps by role, each with its line height, and Tailwind's own sizes cleared, so a size is
+     chosen here once (F-4, docs/specs/type-scale.md). The lint rule in eslint.config.mjs refuses any other size. */
+  --text-*: initial;
+  --text-display: clamp(2.5rem, 5.6vw, 5rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.01em;
+  --text-title: clamp(1.625rem, 2.4vw, 2.25rem);
+  --text-title--line-height: 1.05;
+  --text-title--letter-spacing: -0.01em;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.6;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.6;
+  --text-label: 0.75rem;
+  --text-label--line-height: calc(1 / 0.75);
+  /* Caps are letterspaced; lowercase never is (Butterick, letterspacing). */
+  --tracking-caps: 0.08em;
+
+  /* The large gaps: between sections, between groups of blocks, between rows of a grid. Smaller gaps, inside one
+     block, keep Tailwind's 4px steps. No token is called block: inline-block would gain a second meaning. */
+  --spacing-section: clamp(3.5rem, 6vw, 6rem);
+  --spacing-group: clamp(2.5rem, 5vw, 4.5rem);
+  --spacing-row: clamp(1.5rem, 3vw, 2.75rem);
 }
 
 @theme inline {

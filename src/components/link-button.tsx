@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 // Shape rule for the whole site: things you press are pills, pictures and panels are 12px.
-const base = "nudge inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium";
+const base = "nudge inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-small font-medium";
 const look = {
   // A pushable pill: the face sits 2px above a gold edge, lifts on hover and drops on press.
   primary:

@@ -35,7 +35,7 @@ CI (`.github/workflows/ci.yml`) runs the same Gitleaks scan, then lint, the docs
 | Editor fields | `keystatic.config.ts` |
 | How pages read the content | `src/content/index.ts` |
 | Where the numbers come from (test counts, versions, decisions) | `docs/facts/` |
-| Colours, the Night band of the header and hero, and motion | `src/app/globals.css` |
+| Colours, the type scale and spacing, the Night band of the header and hero, and motion | `src/app/globals.css` |
 | A cover's backdrop colour | its project's `tint` ("Cover colour" in the editor), one of the five `--tint-<name>` in `src/app/globals.css` |
 | The moon in the hero (NASA's Scientific Visualization Studio, public domain) | `public/moon.webp` |
 

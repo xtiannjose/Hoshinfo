@@ -321,7 +321,7 @@ test.describe("hero", () => {
   });
 });
 
-// Apple's aim for small text is 7:1, above WCAG AA's 4.5:1; the 13 to 15 px muted lines meet it by day (F-3).
+// Apple's aim for small text is 7:1, above WCAG AA's 4.5:1; the 12 to 18 px muted lines meet it by day (F-3).
 test("Day's muted text reaches 7:1 on the cream page", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("hoshinfo-theme", "day"));
   await page.goto("/");

@@ -4,9 +4,9 @@ import Link from "next/link";
 import { ManilaTime, Year } from "@/components/clock";
 import { getSite } from "@/content";
 
-const small = "py-0.5 text-[13px] font-semibold tracking-[0.08em] uppercase";
+const small = "py-0.5 text-small font-semibold tracking-caps uppercase";
 // The small caps captions over the columns, as in the header (F-4).
-const caption = "pb-1 text-[12px] font-semibold tracking-[0.08em] text-muted uppercase";
+const caption = "pb-1 text-label font-semibold tracking-caps text-muted uppercase";
 
 /**
  * The name set as wide as the page (decoration, hidden from screen readers), then the site's links on the
@@ -25,14 +25,16 @@ export function SiteFooter() {
         <div className="@container">
           <p
             aria-hidden
-            className="pt-[clamp(40px,5vw,72px)] pb-[clamp(28px,3vw,44px)] text-center text-[13.3cqi] leading-[0.95] font-[1000] tracking-[0.01em] uppercase wdth-151 sm:text-[9.2cqi]"
+            // A wordmark sized to its container, outside the type scale (docs/specs/type-scale.md, non-goals).
+            // eslint-disable-next-line no-restricted-syntax
+            className="pt-group pb-row text-center text-[13.3cqi] leading-[0.95] font-[1000] tracking-[0.01em] uppercase wdth-151 sm:text-[9.2cqi]"
           >
             <StarIcon weight="fill" className="mr-[0.3em] inline size-[0.78em] align-[-0.04em] text-star" />
             {site.name}
           </p>
         </div>
         {/* pb-24: at the page's end the Back to top button (44 px, 16 to 24 px from the corner) clears the text. */}
-        <div className="flex flex-wrap items-start justify-between gap-x-12 gap-y-8 border-t border-line pt-7 pb-24">
+        <div className="flex flex-wrap items-start justify-between gap-x-12 gap-y-row border-t border-line pt-7 pb-24">
           <nav aria-label="Footer" className="flex flex-[1_1_200px] flex-col items-start gap-2">
             <p className={caption}>Sections</p>
             {[
@@ -55,20 +57,20 @@ export function SiteFooter() {
           <div className="flex flex-[1_1_260px] flex-col items-end gap-2 text-right">
             {/* Manila's time again where the page ends, and the only time a phone shows (the header drops it). */}
             <p className={caption}>Local time</p>
-            <p className="text-[15px] text-muted">{site.location}</p>
-            <ManilaTime className="mb-4 text-[15px]" />
+            <p className="text-body text-muted">{site.location}</p>
+            <ManilaTime className="mb-4 text-body" />
             <p className={caption}>Contact</p>
             <a
               href={`mailto:${site.email}`}
-              className="mb-2 text-lg font-medium break-all underline decoration-star decoration-2 underline-offset-[5px] transition-colors hover:text-star-ink"
+              className="mb-2 text-lead font-medium break-all underline decoration-star decoration-2 underline-offset-[5px] transition-colors hover:text-star-ink"
             >
               {site.email}
             </a>
-            <p className="text-[15px]">
+            <p className="text-body">
               © <Year /> {site.name}
             </p>
-            <p className="text-[15px] text-muted">All rights reserved</p>
-            <p className="mt-2 text-[13px] text-muted">Moon: NASA&apos;s Scientific Visualization Studio</p>
+            <p className="text-body text-muted">All rights reserved</p>
+            <p className="mt-2 text-small text-muted">Moon: NASA&apos;s Scientific Visualization Studio</p>
           </div>
         </div>
       </div>

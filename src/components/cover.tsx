@@ -47,7 +47,7 @@ export function Cover({
       ) : (
         <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
           <LockSimpleIcon className="size-6" aria-hidden />
-          <p className="max-w-[36ch] text-sm">Screens from this one stay with the company</p>
+          <p className="max-w-[36ch] text-small">Screens from this one stay with the company</p>
         </div>
       )}
     </div>

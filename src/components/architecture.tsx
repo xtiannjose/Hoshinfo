@@ -18,10 +18,10 @@ export function Architecture({ tiers }: { tiers: Tier[] }) {
             aria-label={tier.label}
             className={`rounded-2xl border p-4 sm:p-5 ${tier.highlight ? "border-star bg-star-soft" : "border-line"}`}
           >
-            <h3 className="flex items-center gap-2 text-sm font-medium">
+            <h3 className="flex items-center gap-2 text-small font-medium">
               <span
                 aria-hidden
-                className="grid size-6 place-items-center rounded-full border border-line bg-surface text-xs tabular-nums text-muted"
+                className="grid size-6 place-items-center rounded-full border border-line bg-surface text-label tabular-nums text-muted"
               >
                 {i + 1}
               </span>
@@ -31,9 +31,9 @@ export function Architecture({ tiers }: { tiers: Tier[] }) {
               {tier.nodes.map((node) => (
                 <li key={node.name} className="rounded-xl border border-line bg-surface p-4">
                   <p className="font-medium">{node.name}</p>
-                  {node.detail && <p className="mt-1 text-sm leading-relaxed text-muted">{node.detail}</p>}
+                  {node.detail && <p className="mt-1 text-small text-muted">{node.detail}</p>}
                   {node.tech && (
-                    <p className="mt-3 inline-block rounded-full border border-line px-2.5 py-0.5 text-xs tabular-nums text-muted">
+                    <p className="mt-3 inline-block rounded-full border border-line px-2.5 py-0.5 text-label tabular-nums text-muted">
                       <span className="sr-only">Built with </span>
                       {node.tech}
                     </p>

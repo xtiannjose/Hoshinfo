@@ -13,10 +13,10 @@ const sections = [
 ];
 
 // On a phone (below 640 px) the columns become rows: the links side by side, wrapping (F-4).
-const column = "flex flex-col items-start gap-2 text-[15px] max-sm:flex-row max-sm:flex-wrap max-sm:gap-x-5 max-sm:gap-y-1";
+const column = "flex flex-col items-start gap-2 text-body max-sm:flex-row max-sm:flex-wrap max-sm:gap-x-5 max-sm:gap-y-1";
 const link = "py-0.5 text-muted transition-colors hover:text-ink";
 // A small caps caption over each column from 640 px, as editorial sites title theirs (F-4).
-const caption = "pb-1 text-[12px] font-semibold tracking-[0.08em] text-muted uppercase max-sm:hidden";
+const caption = "pb-1 text-label font-semibold tracking-caps text-muted uppercase max-sm:hidden";
 
 /**
  * Four columns, each under a small caption, so nothing hides behind a menu: the name, the sections, the
@@ -38,6 +38,8 @@ export function SiteHeader() {
               <span className="boop inline-flex">
                 <StarIcon weight="fill" className="size-6 text-star max-sm:size-5" aria-hidden />
               </span>
+              {/* A wordmark, outside the type scale (docs/specs/type-scale.md, non-goals). */}
+              {/* eslint-disable-next-line no-restricted-syntax */}
               <span className="text-[22px] font-extrabold tracking-[0.01em] uppercase wdth-140 max-sm:text-[19px]">{site.brand}</span>
             </Link>
           </div>
