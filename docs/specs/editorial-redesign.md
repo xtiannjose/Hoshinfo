@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Status | Built |
-| Updated | 2026-12-03 |
+| Updated | 2026-12-04 |
 | Related | ADR-0002 (`docs/adr/0002-roboto-flex-alone.md`, replacing ADR-0001), T-9, T-10, T-12, F-2 and F-3 (done, `docs/archive/BACKLOG-DONE.md`), `docs/research/portfolio-look.md`, `src/app/(site)/page.tsx`, `src/components/site-header.tsx`, `src/components/clock.tsx`, `src/components/theme-switch.tsx`, `src/components/site-footer.tsx`, `src/components/back-to-top.tsx`, `src/components/shot.tsx`, `src/app/globals.css`, `e2e/site.spec.ts` |
 
 ## 1. Problem
