@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, mock, test } from "node:test";
 
-import { getExperience, readProjects, tintOf, usedIn, written } from "./index.ts";
+import { getExperience, getSite, getWork, readProjects, tintOf, usedIn, written } from "./index.ts";
 
 // The reader's files, faked: paths are relative to content/ (testing rule 6, docs/workflow/WORKFLOW.md section 2).
 function fakeContent(files: Record<string, unknown>) {
@@ -68,4 +68,13 @@ test("getExperience: a role added by hand without a link or highlights gets thei
   const [role] = getExperience();
   assert.equal(role.href, undefined);
   assert.deepEqual(role.highlights, []);
+});
+
+test("a broken content file names itself in the error, whether its JSON or an entry fails", () => {
+  // The build fails either way; the name saves looking through every file (T-21, audit DEV-5).
+  mock.method(fs, "readFileSync", (() => "{ name: unquoted }") as unknown as typeof fs.readFileSync);
+  assert.throws(() => getSite(), /^Error: content\/site\.json: /);
+  mock.restoreAll();
+  fakeContent({ "work/no-shots.json": { order: 1, name: "No shots", company: "Example Org", summary: "x", stack: [] } });
+  assert.throws(() => getWork(), /^Error: content\/work\/no-shots\.json: /);
 });

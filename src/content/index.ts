@@ -103,7 +103,17 @@ type RawProject = Omit<Project, "slug" | "tint" | "role" | "problem" | "outcome"
 type RawWork = Omit<WorkItem, "slug" | "tint" | "live" | "shots"> & { slug: string; order: number; tint?: string | null; live?: string | null; shots: RawScreen[] };
 
 const root = path.join(process.cwd(), "content");
-const read = <T>(file: string): T => JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
+
+/** Runs make(), and names the content file in any error it throws, so a broken file is found at once (T-21). */
+function named<T>(file: string, make: () => T): T {
+  try {
+    return make();
+  } catch (e) {
+    throw new Error(`content/${file}: ${(e as Error).message}`, { cause: e });
+  }
+}
+
+const read = <T>(file: string): T => named(file, () => JSON.parse(fs.readFileSync(path.join(root, file), "utf8")));
 
 /** Every entry of a collection folder, slug from the file name, in `order` then name order. */
 function entries<T extends { order: number; name: string }>(dir: string): (T & { slug: string })[] {
@@ -198,24 +208,28 @@ function project(raw: RawProject & { slug: string }): Project {
   };
 }
 
-export const getProjects = (): Project[] => readProjects().map(project);
+const namedProject = (raw: RawProject & { slug: string }) => named(`projects/${raw.slug}.json`, () => project(raw));
+
+export const getProjects = (): Project[] => readProjects().map(namedProject);
 
 export function getProject(slug: string): Project | undefined {
   const raw = readProjects().find((p) => p.slug === slug);
-  return raw && project(raw);
+  return raw && namedProject(raw);
 }
 
 export const getWork = (): WorkItem[] =>
-  entries<RawWork>("work").map((w) => ({
-    slug: w.slug,
-    name: w.name,
-    company: w.company,
-    tint: tintOf(w.tint),
-    summary: w.summary,
-    live: w.live || undefined,
-    stack: w.stack,
-    shots: w.shots.map((s) => shot(s, "desktop")),
-  }));
+  entries<RawWork>("work").map((w) =>
+    named(`work/${w.slug}.json`, () => ({
+      slug: w.slug,
+      name: w.name,
+      company: w.company,
+      tint: tintOf(w.tint),
+      summary: w.summary,
+      live: w.live || undefined,
+      stack: w.stack,
+      shots: w.shots.map((s) => shot(s, "desktop")),
+    })),
+  );
 
 /** The toolbox's groups and tool names. */
 export const getToolbox = (): { group: string; tools: string[] }[] =>
