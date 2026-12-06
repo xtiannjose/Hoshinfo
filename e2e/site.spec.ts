@@ -290,6 +290,27 @@ test.describe("hero", () => {
     expect((moon?.y ?? 0) + (moon?.height ?? 0)).toBeLessThanOrEqual((band?.y ?? 0) + (band?.height ?? 0));
   });
 
+  test("the headline and a case study's top settle in by moving, never hidden, so they count as painted at once", async ({ page }) => {
+    // Chrome counts an element towards the largest paint only once it is visible: a fade from transparent
+    // delayed the home page's by about 0.85 s on a slow phone (T-20, audit F-02).
+    const tops = { "/": ["h1"], "/projects/hoshikopi": ["main header", "main figure"] };
+    for (const [path, selectors] of Object.entries(tops)) {
+      await page.goto(path);
+      for (const selector of selectors) {
+        const first = await page.locator(selector).first().evaluate((el) => {
+          const animations = el.getAnimations();
+          for (const a of animations) {
+            a.pause();
+            a.currentTime = 0;
+          }
+          return { animations: animations.length, opacity: getComputedStyle(el).opacity };
+        });
+        expect(first.animations, `${path} ${selector} still settles in`).toBeGreaterThan(0);
+        expect(first.opacity, `${path} ${selector} at its first frame`).toBe("1");
+      }
+    }
+  });
+
   test("the header and hero keep the Night palette with Day picked; the sections below follow Day", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("hoshinfo-theme", "day"));
     await page.goto("/");

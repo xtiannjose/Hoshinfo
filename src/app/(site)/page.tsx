@@ -108,9 +108,9 @@ function Hero({ site }: { site: ReturnType<typeof getSite> }) {
         alt=""
         width={1200}
         height={1200}
-        // The moon is the page's largest paint on phones: eager, and fetched ahead of the fonts. A plain
-        // preload left it queued behind ~290 KB of fonts (LCP 4.4 s, Lighthouse 0.84 on PR #32); Next 16
-        // advises fetchPriority over preload (node_modules/next/dist/docs/app/api-reference/components/image.md, line 290).
+        // Eager, and fetched ahead of the fonts: the headline is the page's largest paint (T-20), but the moon
+        // was until then, and a plain preload left it queued behind ~290 KB of fonts (LCP 4.4 s, Lighthouse
+        // 0.84 on PR #32). Next 16 advises fetchPriority over preload (node_modules/next/dist/docs/app/api-reference/components/image.md, line 290).
         loading="eager"
         fetchPriority="high"
         // As the CSS width below: 48vw, never under 200px or over 720px.
