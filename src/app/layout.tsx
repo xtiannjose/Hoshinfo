@@ -22,7 +22,14 @@ const robotoFlex = Roboto_Flex({
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // The theme script sets data-theme before React hydrates, hence suppressHydrationWarning.
-    <html lang="en" suppressHydrationWarning className={`${robotoFlex.variable} h-full antialiased`}>
+    // data-scroll-behavior: Next turns the CSS smooth scroll off while it changes pages, so a click lands at
+    // the top at once (node_modules/next/dist/docs/messages/missing-data-scroll-behavior.md); in-page links stay smooth.
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      className={`${robotoFlex.variable} h-full antialiased`}
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

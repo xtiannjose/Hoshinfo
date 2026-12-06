@@ -562,6 +562,34 @@ test("back to top: a round button once the header is out of view, which brings t
   }
 });
 
+test("a click to another page lands at its top with the header in view, not part way down after a smooth scroll", async ({ page }) => {
+  /** Waits for the new case study, then until the page has not scrolled for 600 ms; returns where it stopped. */
+  const landed = async (name: string) => {
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    return page.evaluate(async () => {
+      let still = 0;
+      let last = scrollY;
+      while (still < 3) {
+        await new Promise((r) => setTimeout(r, 200));
+        still = scrollY === last ? still + 1 : 0;
+        last = scrollY;
+      }
+      return scrollY;
+    });
+  };
+  await page.goto("/");
+  const first = page.getByRole("link", { name: "Case study" }).first();
+  const firstName = (await first.getAttribute("href"))?.split("/").pop() ?? "";
+  await first.click();
+  expect(await landed(JSON.parse(fs.readFileSync(`content/projects/${firstName}.json`, "utf8")).name)).toBe(0);
+  await expect(page.getByRole("banner")).toBeInViewport();
+  const next = page.getByRole("link", { name: /^Next project: / });
+  const nextName = (await next.getAttribute("aria-label"))?.replace("Next project: ", "") ?? "";
+  await next.click();
+  expect(await landed(nextName)).toBe(0);
+  await expect(page.getByRole("banner")).toBeInViewport();
+});
+
 test("edit pencils: hidden from visitors, shown to the signed-in owner", async ({ page, context }) => {
   const pencils = page.locator('a[href^="/keystatic/"]');
   await page.goto("/");
