@@ -21,18 +21,27 @@ test("every entry passes the editor's own rules: https links, addresses, no blan
   const check = (read: Promise<unknown>, where?: string) =>
     read.catch((e: Error) => errors.push(where ? `${where}: ${e.message}` : e.message));
   for (const collection of ["projects", "work"] as const) {
-    for (const slug of await reader.collections[collection].list()) await check(reader.collections[collection].readOrThrow(slug));
+    for (const slug of await reader.collections[collection].list()) {
+      // Named here too: Keystatic parses the JSON before it knows the entry, so a syntax error names nothing.
+      await check(reader.collections[collection].readOrThrow(slug), `content/${collection}/${slug}.json`);
+    }
   }
-  for (const singleton of ["site", "experience", "toolbox"] as const) await check(reader.singletons[singleton].readOrThrow(), singleton);
+  for (const singleton of ["site", "experience", "toolbox"] as const) await check(reader.singletons[singleton].readOrThrow(), `content/${singleton}.json`);
   assert.deepEqual(errors, []);
 });
 
-// ponytail: the iOne Helpdesk shot is 1120 × 700; it stays until the owner recaptures it (T-25), then this goes.
+// ponytail: the iOne Helpdesk shot is 1120 × 700 until the owner recaptures it (T-25); the check fails once it fits, so this goes then.
 const knownOff = new Set(["/shots/ione-helpdesk/shots/0/image.png"]);
 
 test("every screenshot exists and has the size docs/CONTEXT.md section 8 asks for", () => {
   type Screen = { kind?: string; image: string; phone?: string | null };
-  const read = (file: string) => JSON.parse(fs.readFileSync(path.join("content", file), "utf8"));
+  const read = (file: string) => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join("content", file), "utf8"));
+    } catch (e) {
+      throw new Error(`content/${file}: ${(e as Error).message}`, { cause: e });
+    }
+  };
   const files = (dir: string) => fs.readdirSync(path.join("content", dir)).filter((f) => f.endsWith(".json")).map((f) => `${dir}/${f}`);
   const shots: { file: string; src: string; kind: string }[] = [];
   const add = (file: string, screen: Screen | undefined, kind = screen?.kind ?? "desktop") => {
@@ -51,9 +60,15 @@ test("every screenshot exists and has the size docs/CONTEXT.md section 8 asks fo
   const wrong = shots.flatMap(({ file, src, kind }) => {
     const on = path.join("public", src);
     if (!fs.existsSync(on)) return [`${file}: ${src} is missing`];
-    if (knownOff.has(src)) return [];
-    const { width, height } = imageSize(fs.readFileSync(on));
+    let size;
+    try {
+      size = imageSize(fs.readFileSync(on));
+    } catch (e) {
+      return [`${file}: ${src} cannot be read as an image (${(e as Error).message})`];
+    }
+    const { width, height } = size;
     const fits = kind === "phone" ? width === 780 || width === 824 : width === 2880 && height === 1800;
+    if (knownOff.has(src)) return fits ? [`${file}: ${src} has the right size now; remove it from knownOff (T-25)`] : [];
     return fits ? [] : [`${file}: ${kind} ${src} is ${width} × ${height}, not ${kind === "phone" ? "780 or 824 wide" : "2880 × 1800"}`];
   });
   assert.ok(shots.length > 0, "no screenshots found");
