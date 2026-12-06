@@ -8,6 +8,8 @@ Next.js 16 (Cache Components), TypeScript, Tailwind CSS 4, Roboto Flex (ADR-0002
 
 ## Run it
 
+Needs Node 26 (`engines` in `package.json`): an older Node only prints an `EBADENGINE` warning, so check `node -v` first.
+
 ```bash
 npm install
 npm run dev        # http://localhost:3000
