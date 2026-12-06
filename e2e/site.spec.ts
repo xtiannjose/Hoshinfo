@@ -646,6 +646,13 @@ test("security headers: strict policy on the site, framing blocked on the editor
   expect(editor["x-frame-options"]).toBe("DENY");
 });
 
+test("the browser recognises every feature the Permissions-Policy names, so it logs no warning", async ({ page }) => {
+  const warnings: string[] = [];
+  page.on("console", (m) => /Permissions-Policy/i.test(m.text()) && warnings.push(`${m.type()}: ${m.text()}`));
+  await page.goto("/");
+  expect(warnings).toEqual([]);
+});
+
 test("robots.txt and the sitemap list the case studies, not the editor", async ({ request }) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Disallow: /keystatic");
