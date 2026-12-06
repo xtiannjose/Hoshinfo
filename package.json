@@ -12,7 +12,8 @@
     "lint": "eslint",
     "check:docs": "node --test \"docs/workflow/checks/*.test.mjs\"",
     "test:unit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"src/**/*.test.ts\"",
-    "qa": "npm run lint && npm run check:docs && npm run test:unit && npm run build && npm audit --omit=dev --audit-level=high",
+    "check:content": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/content/files.check.ts",
+    "qa": "npm run lint && npm run check:docs && npm run check:content && npm run test:unit && npm run build && npm audit --omit=dev --audit-level=high",
     "qa:full": "npm run qa && npm run test:e2e",
     "test:e2e": "playwright test"
   },

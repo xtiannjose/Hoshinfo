@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, mock, test } from "node:test";
 
-import { getExperience, readProjects, tintOf, usedIn, written } from "./index.ts";
+import { careerSpan, getExperience, getProjects, getSite, getToolbox, getWork, readProjects, tintOf, usedIn, written } from "./index.ts";
 
 // The reader's files, faked: paths are relative to content/ (testing rule 6, docs/workflow/WORKFLOW.md section 2).
 function fakeContent(files: Record<string, unknown>) {
@@ -18,6 +18,18 @@ function fakeContent(files: Record<string, unknown>) {
     Object.keys(files)
       .filter((k) => path.posix.dirname(k) === key(dir))
       .map((k) => path.posix.basename(k))) as unknown as typeof fs.readdirSync);
+}
+
+/** Every screenshot reads as the header of a 2880 x 1800 PNG, without touching the disk. */
+function fakeImages() {
+  const png = Buffer.alloc(24);
+  png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
+  png.writeUInt32BE(2880, 16);
+  png.writeUInt32BE(1800, 20);
+  mock.method(fs, "statSync", (() => ({ mtimeMs: 0 })) as unknown as typeof fs.statSync);
+  mock.method(fs, "openSync", (() => 3) as unknown as typeof fs.openSync);
+  mock.method(fs, "readSync", ((_fd: number, buffer: Uint8Array) => (buffer.set(png), png.length)) as unknown as typeof fs.readSync);
+  mock.method(fs, "closeSync", (() => {}) as unknown as typeof fs.closeSync);
 }
 
 afterEach(() => mock.restoreAll());
@@ -68,4 +80,43 @@ test("getExperience: a role added by hand without a link or highlights gets thei
   const [role] = getExperience();
   assert.equal(role.href, undefined);
   assert.deepEqual(role.highlights, []);
+});
+
+test("a broken content file names itself in the error, whether its JSON or an entry fails", () => {
+  // The build fails either way; the name saves looking through every file (T-21, audit DEV-5).
+  mock.method(fs, "readFileSync", (() => "{ name: unquoted }") as unknown as typeof fs.readFileSync);
+  assert.throws(() => getSite(), /^Error: content\/site\.json: /);
+  mock.restoreAll();
+  fakeContent({ "work/lost-shot.json": { order: 1, name: "Lost shot", company: "Example Org", summary: "x", shots: [{ image: "/shots/none/missing.png", alt: "a", caption: "c" }] } });
+  assert.throws(() => getWork(), /^Error: content\/work\/lost-shot\.json: /);
+});
+
+test("careerSpan: the earliest year to the latest, or to Now, whatever order the roles are in", () => {
+  // A new role left at the bottom of the editor's list gave "2027 - Now" (T-21, audit SYNC-5).
+  assert.equal(careerSpan(["Nov 2025 - Now", "Feb - May 2025", "May - Aug 2022"]), "2022 - Now");
+  assert.equal(careerSpan(["May - Aug 2022", "Feb - May 2025", "Jan 2027 - Now"]), "2022 - Now");
+  assert.equal(careerSpan(["Feb - May 2025", "May - Aug 2022"]), "2022 - 2025");
+  assert.equal(careerSpan(["2019 \u2013 2021"]), "2019 - 2021");
+  // A note with a hyphen is not an end: "Jun - Aug 2021 (co-op)" once gave "2021 - op)".
+  assert.equal(careerSpan(["2024 - 2025", "Jun - Aug 2021 (co-op)"]), "2021 - 2025");
+  assert.equal(careerSpan(["Feb - May 2025 (part-time)", "Nov 2025 - Present"]), "2025 - Present");
+  assert.equal(careerSpan([]), undefined);
+});
+
+test("an entry written by hand without its lists reads them as empty, as the editor does", () => {
+  // Keystatic reads a missing list as [], so check:content passes such a file; the site must not crash on it (T-21).
+  fakeImages();
+  const screen = { image: "/shots/bare/image.png", alt: "a", caption: "c" };
+  fakeContent({
+    "projects/bare.json": { order: 1, name: "Bare", tagline: "t", summary: "s", code: "https://example.org", cover: screen, phone: screen, architecture: [{ label: "Tier", highlight: false }] },
+    "work/bare.json": { order: 1, name: "Bare", company: "Example Org", summary: "s" },
+    "experience.json": {},
+    "toolbox.json": { groups: [{ name: "Group" }] },
+  });
+  const [project] = getProjects();
+  assert.deepEqual([project.stack, project.gallery, project.features, project.build, project.architecture[0].nodes], [[], [], [], [], []]);
+  const [work] = getWork();
+  assert.deepEqual([work.stack, work.shots], [[], []]);
+  assert.deepEqual(getExperience(), []);
+  assert.deepEqual(getToolbox(), [{ group: "Group", tools: [] }]);
 });

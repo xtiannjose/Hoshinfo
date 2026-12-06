@@ -31,7 +31,7 @@ export type Tint = (typeof TINTS)[number];
 /** The JSON's tint, or slate when it is missing or unknown (an entry added by hand). */
 export const tintOf = (value: unknown): Tint => (TINTS.includes(value as Tint) ? (value as Tint) : "slate");
 
-/** An optional text field's words, or undefined when it is missing, null or only spaces (the editor writes ""). */
+/** An optional text field's words, or undefined when it is missing, null or only spaces (the editor leaves an empty field out; a hand edit may write ""). */
 export const written = (value: string | null | undefined) => value?.trim() || undefined;
 
 export type Project = {
@@ -57,7 +57,8 @@ export type Project = {
 };
 
 /** One row of a project's diagram: who uses it, the app, what it talks to. */
-export type Tier = { label: string; highlight: boolean; nodes: { name: string; detail: string; tech?: string }[] };
+// "What it does" is optional in the editor, which then leaves it out of the JSON (T-21).
+export type Tier = { label: string; highlight: boolean; nodes: { name: string; detail?: string; tech?: string }[] };
 
 /** Work done at iOne Resources: the code is the company's, so at most the live site is linked. */
 export type WorkItem = {
@@ -85,25 +86,48 @@ export type Role = {
   highlights: string[];
 };
 
-// The JSON as Keystatic writes it. Optional fields can be missing, null or "".
+// The JSON as Keystatic writes it. Optional fields can be missing, null or "", and a list can be missing.
 type RawScreen = { kind?: "desktop" | "phone"; image: string; alt: string; caption: string; phone?: string | null };
-type RawProject = Omit<Project, "slug" | "tint" | "role" | "problem" | "outcome" | "live" | "cover" | "phone" | "gallery" | "architecture"> & {
+type RawProject = Omit<
+  Project,
+  "slug" | "tint" | "role" | "problem" | "outcome" | "live" | "cover" | "phone" | "gallery" | "architecture" | "stack" | "features" | "build"
+> & {
   role?: string | null;
   problem?: string | null;
   outcome?: string | null;
   tint?: string | null;
-  architecture?: Tier[];
+  architecture?: (Omit<Tier, "nodes"> & { nodes?: Tier["nodes"] })[];
   slug: string;
   order: number;
   live?: string | null;
   cover: RawScreen;
   phone: RawScreen;
-  gallery: RawScreen[];
+  gallery?: RawScreen[];
+  stack?: string[];
+  features?: string[];
+  build?: Project["build"];
 };
-type RawWork = Omit<WorkItem, "slug" | "tint" | "live" | "shots"> & { slug: string; order: number; tint?: string | null; live?: string | null; shots: RawScreen[] };
+type RawWork = Omit<WorkItem, "slug" | "tint" | "live" | "shots" | "stack"> & {
+  slug: string;
+  order: number;
+  tint?: string | null;
+  live?: string | null;
+  shots?: RawScreen[];
+  stack?: string[];
+};
 
 const root = path.join(process.cwd(), "content");
-const read = <T>(file: string): T => JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
+
+/** Runs make(), and names the content file in any error it throws, so a broken file is found at once (T-21). */
+function named<T>(file: string, make: () => T): T {
+  try {
+    return make();
+  } catch (e) {
+    throw new Error(`content/${file}: ${(e as Error).message}`, { cause: e });
+  }
+}
+
+const read = <T>(file: string): T => named(file, () => JSON.parse(fs.readFileSync(path.join(root, file), "utf8")));
 
 /** Every entry of a collection folder, slug from the file name, in `order` then name order. */
 function entries<T extends { order: number; name: string }>(dir: string): (T & { slug: string })[] {
@@ -169,9 +193,13 @@ export const getSite = () =>
     url: string;
   }>("site.json");
 
+// A list can be missing from an entry written by hand; Keystatic reads it as [], so the site does too (T-21).
+
 export const getExperience = (): Role[] =>
   // Optional fields can be missing in the JSON (an entry added by hand), so they get their empty values here.
-  read<{ roles: Role[] }>("experience.json").roles.map((role) => ({ ...role, href: role.href || undefined, highlights: role.highlights ?? [] }));
+  named("experience.json", () =>
+    (read<{ roles?: Role[] }>("experience.json").roles ?? []).map((role) => ({ ...role, href: role.href || undefined, highlights: role.highlights ?? [] })),
+  );
 
 /** Projects without their screenshots: names and links, cheap to read. */
 export const readProjects = () => entries<RawProject>("projects");
@@ -186,44 +214,61 @@ function project(raw: RawProject & { slug: string }): Project {
     role: written(raw.role),
     problem: written(raw.problem),
     outcome: written(raw.outcome),
-    stack: raw.stack,
+    stack: raw.stack ?? [],
     live: raw.live || undefined,
     code: raw.code,
     cover: shot(raw.cover, "desktop"),
     phone: shot(raw.phone, "phone"),
-    gallery: raw.gallery.map((s) => shot(s)),
-    features: raw.features,
-    build: raw.build,
-    architecture: raw.architecture ?? [],
+    gallery: (raw.gallery ?? []).map((s) => shot(s)),
+    features: raw.features ?? [],
+    build: raw.build ?? [],
+    architecture: (raw.architecture ?? []).map((tier) => ({ ...tier, nodes: tier.nodes ?? [] })),
   };
 }
 
-export const getProjects = (): Project[] => readProjects().map(project);
+const namedProject = (raw: RawProject & { slug: string }) => named(`projects/${raw.slug}.json`, () => project(raw));
+
+export const getProjects = (): Project[] => readProjects().map(namedProject);
 
 export function getProject(slug: string): Project | undefined {
   const raw = readProjects().find((p) => p.slug === slug);
-  return raw && project(raw);
+  return raw && namedProject(raw);
 }
 
 export const getWork = (): WorkItem[] =>
-  entries<RawWork>("work").map((w) => ({
-    slug: w.slug,
-    name: w.name,
-    company: w.company,
-    tint: tintOf(w.tint),
-    summary: w.summary,
-    live: w.live || undefined,
-    stack: w.stack,
-    shots: w.shots.map((s) => shot(s, "desktop")),
-  }));
+  entries<RawWork>("work").map((w) =>
+    named(`work/${w.slug}.json`, () => ({
+      slug: w.slug,
+      name: w.name,
+      company: w.company,
+      tint: tintOf(w.tint),
+      summary: w.summary,
+      live: w.live || undefined,
+      stack: w.stack ?? [],
+      shots: (w.shots ?? []).map((s) => shot(s, "desktop")),
+    })),
+  );
 
 /** The toolbox's groups and tool names. */
 export const getToolbox = (): { group: string; tools: string[] }[] =>
-  read<{ groups: { name: string; tools: { name: string }[] }[] }>("toolbox.json").groups.map((g) => ({
-    group: g.name,
-    tools: g.tools.map((t) => t.name),
-  }));
+  named("toolbox.json", () =>
+    (read<{ groups?: { name: string; tools?: { name: string }[] }[] }>("toolbox.json").groups ?? []).map((g) => ({
+      group: g.name,
+      tools: (g.tools ?? []).map((t) => t.name),
+    })),
+  );
 
 /** Names of the projects and work whose stack lists this tool, at any version ("Next.js 16" counts, "PHPUnit" is not "PHP"). */
 export const usedIn = (tool: string, items: { name: string; stack: string[] }[]) =>
   items.filter((item) => item.stack.some((entry) => entry === tool || entry.startsWith(`${tool} `))).map((item) => item.name);
+
+/**
+ * Experience's line, e.g. "2022 - Now": the earliest year in any period to the latest, or to "Now" (or "Present")
+ * when a role ends so, whatever order the roles are in; the editor does not keep them in order (T-21). A period's
+ * two ends may be joined by a hyphen or an en dash, with any spacing; a hyphen inside a note such as "(co-op)" is not an end.
+ */
+export function careerSpan(periods: string[]): string | undefined {
+  const years = periods.flatMap((period) => period.match(/\d{4}/g) ?? []).map(Number);
+  const ongoing = periods.map((period) => period.split(/\s*[-\u2013]\s*/).at(-1)?.trim()).find((end) => end && /^(now|present)$/i.test(end));
+  return years.length ? `${Math.min(...years)} - ${ongoing ?? Math.max(...years)}` : undefined;
+}

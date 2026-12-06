@@ -1,5 +1,5 @@
 # Every pull request and every push to main (editor saves included): the secret scan, lint, the docs checks, the
-# unit tests, a production build (which type-checks), then the Playwright checks in e2e/ against that build. Vercel's Deployment
+# content check, the unit tests, a production build (which type-checks), then the Playwright checks in e2e/ against that build. Vercel's Deployment
 # Checks wait for this job before a production deploy goes live, so keep its name in step with them.
 # Actions are pinned to exact commits (tag in the comment); Dependabot proposes updates monthly.
 name: CI
@@ -55,6 +55,8 @@ jobs:
       - run: npm run lint
       # The workflow kit's docs checks (docs/workflow/checks/).
       - run: npm run check:docs
+      # The real files in content/ against the editor's rules and the screenshot sizes (T-21).
+      - run: npm run check:content
       # The unit tests next to the code in src/ (*.test.ts), on Node's own runner (ADR-0004).
       - run: npm run test:unit
       - run: npm run build

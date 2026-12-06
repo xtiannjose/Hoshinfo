@@ -11,18 +11,31 @@ const github = process.env.NODE_ENV === "production" || process.env.NEXT_PUBLIC_
 // Screenshots are stored in public/shots/<entry>/ and referenced as /shots/<entry>/<file>.
 const shotFiles = { directory: "public/shots", publicPath: "/shots/" };
 const required = { validation: { isRequired: true } } as const;
+// Text the site shows needs words: Keystatic's required check alone lets a single space through (T-21).
+const words = { regex: /\S/, message: "Must not be blank" };
+const requiredText = { validation: { isRequired: true, pattern: words } };
+// The 404 proxy (src/proxy.ts) knows only these addresses; Keystatic's own check allows capitals and spaces.
+const address = { regex: /^[a-z0-9-]+$/, message: "Lowercase letters, digits and hyphens only" };
 
-const text = (label: string, description?: string) => fields.text({ label, description, ...required });
-const paragraph = (label: string, description?: string) => fields.text({ label, description, multiline: true, ...required });
-const stack = fields.array(fields.text({ label: "Tool", ...required }), {
+const text = (label: string, description?: string) => fields.text({ label, description, ...requiredText });
+const paragraph = (label: string, description?: string) => fields.text({ label, description, multiline: true, ...requiredText });
+/**
+ * A link that must start with https://. Keystatic's url field only checks that a link is safe and takes no pattern
+ * (validateUrl in @keystatic/core), so "example.org" became a link to the site's own 404 page (T-21).
+ */
+// An https:// address with a host: "https:///x" would also break `new URL()` in the site's metadata.
+const httpsUrl = /https:\/\/[^\s/?#]+\S*/;
+const link = (label: string, description?: string, isRequired = true) =>
+  fields.text({ label, description, validation: { isRequired, pattern: { regex: new RegExp(`^(${httpsUrl.source})?$`), message: "Starts with https://" } } });
+const stack = fields.array(fields.text({ label: "Tool", ...requiredText }), {
   label: "Stack",
-  description: "Tools as they should read, e.g. \"Next.js 16\". The Toolbox lists a project under a tool when a stack entry is the tool's name, with or without a version.",
+  description: "Tools as they should read, e.g. \"Next.js 16\". The first three show as labels beside the name, so put the main ones first. The Toolbox lists a project under a tool when a stack entry is the tool's name, with or without a version.",
   itemLabel: (props) => props.value,
 });
 
 const phoneImage = fields.image({
   label: "Same page on a phone",
-  description: "Optional. Shown in the corner of the screenshot.",
+  description: "Optional. Shown in the corner of the screenshot; on a cover below 640 px wide it replaces the desktop screen. Not shown for a Phone screenshot in More screenshots.",
   ...shotFiles,
 });
 const screenFields = {
@@ -48,22 +61,27 @@ export default config({
       columns: ["order"],
       schema: {
         name: fields.slug({
-          name: { label: "Name", ...required },
-          slug: { label: "Address", description: "The case study's link: /projects/<address>." },
+          name: { label: "Name", ...requiredText },
+          slug: { label: "Address", description: "The case study's link: /projects/<address>.", validation: { pattern: address } },
         }),
         order: fields.integer({ label: "Order", description: "Lower numbers show first on the home page and in lists.", defaultValue: 100, ...required }),
-        tagline: text("Tagline", "One line: under the project's cover on the home page, and under its name on the case study."),
+        // At most 160 characters: a longer line pushed the footer off the link-preview card (T-21).
+        tagline: fields.text({
+          label: "Tagline",
+          description: "One line: under the project's cover on the home page, under its name on the case study, on its card on the 404 page, and as the case study's search description and link-preview line.",
+          validation: { isRequired: true, pattern: words, length: { max: 160 } },
+        }),
         summary: paragraph("Summary", "The general idea, shown on the case study."),
         // Optional: each shows as its own section on the case study only once it has text (F-4).
         role: fields.text({ label: "My role", description: "Optional. What you did on it, and with whom.", multiline: true }),
         problem: fields.text({ label: "The problem", description: "Optional. What it set out to fix, and for whom.", multiline: true }),
         outcome: fields.text({ label: "Outcome and what I learned", description: "Optional. What it changed, and what you learned.", multiline: true }),
-        live: fields.url({ label: "Live site", description: "Optional." }),
-        code: fields.url({ label: "Code", description: "The GitHub repository.", ...required }),
+        live: link("Live site", "Optional.", false),
+        code: link("Code", "The GitHub repository."),
         stack,
         tint: fields.select({
           label: "Cover colour",
-          description: "The backdrop behind its screenshots on the home page: the one nearest the product's own colours.",
+          description: "The backdrop behind its screenshots: on the home page, and on the case study's cover, A closer look and the Next project card. Pick the one nearest the product's own colours.",
           options: [
             { label: "Slate", value: "slate" },
             { label: "Mint (teal by night)", value: "mint" },
@@ -75,7 +93,7 @@ export default config({
         }),
         cover: screen("Cover screenshot"),
         phone: fields.object(
-          { image: fields.image({ label: "Screenshot", description: "Phone screens at 780 × 1688.", ...shotFiles, ...required }), alt: screenFields.alt, caption: screenFields.caption },
+          { image: fields.image({ label: "Screenshot", description: "Phone screens 780 or 824 px wide (390 or 412 at 2x).", ...shotFiles, ...required }), alt: screenFields.alt, caption: screenFields.caption },
           { label: "Main phone screenshot" },
         ),
         gallery: fields.array(
@@ -93,7 +111,7 @@ export default config({
           }),
           { label: "More screenshots", description: "On the case study: desktop ones under \"A closer look\", phone ones under \"On a phone\".", itemLabel: (props) => props.fields.caption.value },
         ),
-        features: fields.array(fields.text({ label: "Feature", multiline: true, ...required }), {
+        features: fields.array(fields.text({ label: "Feature", multiline: true, ...requiredText }), {
           label: "What it does",
           description: "Shown on the case study.",
           itemLabel: (props) => props.value,
@@ -136,13 +154,13 @@ export default config({
       columns: ["order"],
       schema: {
         name: fields.slug({
-          name: { label: "Name", ...required },
-          slug: { label: "Address", description: "Its anchor on the home page: /#<address>. Experience entries can link to it." },
+          name: { label: "Name", ...requiredText },
+          slug: { label: "Address", description: "Its anchor on the home page: /#<address>. Experience entries can link to it.", validation: { pattern: address } },
         }),
         order: fields.integer({ label: "Order", description: "Lower numbers show first.", defaultValue: 100, ...required }),
         company: text("Company", "Who it was built for. Its label on the home page, and the group's name: \"At <company>\"."),
         summary: paragraph("Summary"),
-        live: fields.url({ label: "Live site", description: "Optional. The code stays private; only the site is linked." }),
+        live: link("Live site", "Optional. The code stays private; only the site is linked.", false),
         stack,
         tint: fields.select({
           label: "Cover colour",
@@ -156,11 +174,17 @@ export default config({
           ],
           defaultValue: "slate",
         }),
-        shots: fields.array(screen("Screenshot"), {
-          label: "Screenshots",
-          description: "Leave empty when the screens cannot be shown.",
-          itemLabel: (props) => props.fields.caption.value,
-        }),
+        shots: fields.array(
+          fields.object(
+            { ...screenFields, caption: text("Caption", "Not shown on the site: it names the screenshot in this list."), phone: phoneImage },
+            { label: "Screenshot" },
+          ),
+          {
+            label: "Screenshots",
+            description: "Only the first is shown, as the cover on the home page. Leave empty when the screens cannot be shown.",
+            itemLabel: (props) => props.fields.caption.value,
+          },
+        ),
       },
     }),
   },
@@ -170,9 +194,9 @@ export default config({
       path: "content/site",
       format: { data: "json" },
       schema: {
-        brand: text("Brand", "The name in the header, e.g. Christian Jose."),
+        brand: text("Brand", "The name in the header, and the end of every page's title (\"Hoshikopi | Christian Jose\"), e.g. Christian Jose."),
         name: text("Your name"),
-        role: text("Role", "Sentence case, e.g. Software developer. Opens the hero, before your location."),
+        role: text("Role", "Sentence case, e.g. Software developer. Opens the hero, before your location; also, in lower case, the home page's title, and the line on the link-preview cards."),
         location: text("Location", "Where you work, e.g. Manila, Philippines. Shown in the header above Manila's time, and after your role in the hero."),
         headline: text("Headline", "The home page's opening line, set thin, e.g. From first sketch."),
         headlineEmphasis: text("Headline ending", "Set heavy and wide after the headline, e.g. to production."),
@@ -183,9 +207,9 @@ export default config({
           description: "The footer's email link, the only one on the site.",
           validation: { isRequired: true, pattern: { regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "An email address" } },
         }),
-        github: fields.url({ label: "GitHub profile", ...required }),
-        linkedin: fields.url({ label: "LinkedIn profile", ...required }),
-        url: fields.url({ label: "Site address", description: "The live site's own address.", ...required }),
+        github: link("GitHub profile"),
+        linkedin: link("LinkedIn profile"),
+        url: link("Site address", "The live site's own address."),
       },
     }),
     experience: singleton({
@@ -198,9 +222,15 @@ export default config({
             period: text("Period", "Shown in the date column, e.g. \"Nov 2025 - Now\"."),
             title: text("Job title"),
             org: text("Company"),
-            href: fields.text({ label: "Link", description: "Optional. A home page section such as #ione-website, or an outside link." }),
+            href: fields.text({
+              label: "Link",
+              description: "Optional. A home page section such as #ione-website, or an outside link starting with https://.",
+              validation: {
+                pattern: { regex: new RegExp(`^(#[a-z0-9-]+|${httpsUrl.source})?$`), message: "A section such as #ione-website, or a link starting with https://" },
+              },
+            }),
             summary: paragraph("Summary"),
-            highlights: fields.array(fields.text({ label: "Highlight", multiline: true, ...required }), { label: "Highlights", itemLabel: (props) => props.value }),
+            highlights: fields.array(fields.text({ label: "Highlight", multiline: true, ...requiredText }), { label: "Highlights", itemLabel: (props) => props.value }),
           }),
           { label: "Roles", description: "Newest first. Drag to reorder. Keep phone, address, email and references off the site.", itemLabel: (props) => `${props.fields.title.value}, ${props.fields.org.value}` },
         ),
