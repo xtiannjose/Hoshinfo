@@ -3,6 +3,8 @@ import fs from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
+import { tintOf } from "../src/content/index.ts";
+
 // Every case study in content/projects/, as src/content/index.ts names them, so one added in the live
 // editor (a commit straight to main) is checked too.
 const caseStudies = fs.readdirSync("content/projects").filter((f) => f.endsWith(".json"));
@@ -50,8 +52,8 @@ test.describe("every page", () => {
       page.on("console", (m) => m.type() === "error" && record(m.text()));
       for (const width of [1440, 768, 390, 360]) {
         await page.setViewportSize({ width, height: 800 });
-        // Firefox revalidates a page it has just loaded and reports 304 Not Modified.
-        expect([200, 304]).toContain((await page.goto(path))?.status());
+        // A browser may revalidate a page it has just loaded and get 304 Not Modified, so any answer below 400 is a page.
+        expect((await page.goto(path))?.status(), path).toBeLessThan(400);
         await scrollThrough(page);
         const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
         expect(scrollWidth, `page wider than ${width}px`).toBeLessThanOrEqual(width);
@@ -78,6 +80,8 @@ test.describe("every page", () => {
   for (const path of ["/foo", "/projects/does-not-exist"]) {
     test(`${path} is a 404 with a way back`, async ({ page }) => {
       expect((await page.goto(path))?.status()).toBe(404);
+      await expect(page).toHaveTitle(`Page not found | ${site.brand}`);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page could not be found");
       await expect(page.getByRole("link", { name: "Home page" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Skip to content" })).toBeAttached(); // the site's chrome
@@ -255,8 +259,22 @@ test.describe("case study in the home page's language", () => {
     const project = projectWith((p) => Boolean(p.live));
     test.skip(!project, "no case study has a live site");
     await page.goto(`/projects/${project!.slug}`);
-    await expect(page.locator("main header").getByRole("list", { name: "Labels" })).toBeVisible();
+    // The home page's labels, from the file: the kind, up to three tools, then Live (T-22, audit EGM-CD-8).
+    await expect(page.locator("main header").getByRole("list", { name: "Labels" }).getByRole("listitem")).toHaveText([
+      "Personal",
+      ...(project!.stack ?? []).slice(0, 3),
+      ...(project!.live ? ["Live"] : []),
+    ]);
     await expect(page.locator('main figure [style*="--tint-"]').first()).toBeVisible();
+    // The cover is still fetched first, as the page's largest paint: preloaded, or eager with a high fetch priority.
+    const fetchedFirst = await page.evaluate((src) => {
+      const preloaded = [...document.querySelectorAll('link[rel="preload"][as="image"]')].some((link) =>
+        (link.getAttribute("imagesrcset") ?? link.getAttribute("href") ?? "").includes(encodeURIComponent(src)),
+      );
+      const img = document.querySelector("main figure img");
+      return preloaded || (img?.getAttribute("fetchpriority") === "high" && img.getAttribute("loading") !== "lazy");
+    }, project!.cover.image);
+    expect(fetchedFirst, "the cover is preloaded or fetched with high priority").toBe(true);
     const overview = page.locator("#overview");
     for (const name of [/^Live site/, /^Code/]) {
       const link = overview.getByRole("link", { name });
@@ -299,9 +317,14 @@ test.describe("case study in the home page's language", () => {
     const first = await figures.nth(0).boundingBox();
     const second = await figures.nth(1).boundingBox();
     expect(Math.round(second!.y)).toBe(Math.round(first!.y)); // side by side
+    // The row is full: the second phone ends where the section's content ends (T-22, audit EGM-CD-4).
+    const content = await page.locator("#phones > div").last().boundingBox();
+    expect(Math.abs(second!.x + second!.width - (content!.x + content!.width))).toBeLessThanOrEqual(2);
     const image = await figures.nth(0).locator("img").boundingBox();
     const caption = await figures.nth(0).locator("figcaption").boundingBox();
     expect(caption!.x).toBeGreaterThan(image!.x + image!.width); // the caption beside its phone
+    await page.setViewportSize({ width: 640, height: 800 }); // still two across from 640 px
+    expect(Math.round((await figures.nth(1).boundingBox())!.y)).toBe(Math.round((await figures.nth(0).boundingBox())!.y));
   });
 });
 
@@ -488,6 +511,15 @@ test.describe("covers and labels", () => {
     const label = await page.locator("#work-title").boundingBox();
     expect(label?.y ?? -1).toBeGreaterThanOrEqual(0);
     expect(label?.y ?? 1000).toBeLessThan(100);
+    // The case study's labels stay in view the same way (T-22, audit EGM-CD-8).
+    const project = projectWith((p) => shotsOf(p, "desktop").length > 0);
+    if (!project) return;
+    await page.goto(`/projects/${project.slug}`);
+    const closer = await page.locator("#closer").boundingBox();
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), (closer?.y ?? 0) + (closer?.height ?? 0) / 2);
+    const closerLabel = await page.locator("#closer-title").boundingBox();
+    expect(closerLabel?.y ?? -1).toBeGreaterThanOrEqual(0);
+    expect(closerLabel?.y ?? 1000).toBeLessThan(100);
   });
 
   test("below 640 px a cover with a phone screen shows that screen alone; wider, the desktop one with the phone over its corner", async ({
@@ -500,11 +532,15 @@ test.describe("covers and labels", () => {
     const main = page.locator(`#${project!.slug} picture img`);
     const inset = page.locator(`#${project!.slug} picture + img`);
     const shown = () => main.evaluate((img: HTMLImageElement) => decodeURIComponent(img.currentSrc));
+    const fetched: string[] = [];
+    page.on("request", (request) => fetched.push(decodeURIComponent(request.url())));
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto("/");
     await main.scrollIntoViewIfNeeded();
     await expect.poll(shown).toContain(project!.cover.phone!);
     await expect(inset).toBeHidden();
+    // Only that file is fetched, not the desktop screen as well (T-22, audit EGM-CD-7).
+    expect(fetched.filter((url) => url.includes(project!.cover.image))).toEqual([]);
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect.poll(shown).toContain(project!.cover.image);
     await expect(inset).toBeVisible();
@@ -514,7 +550,8 @@ test.describe("covers and labels", () => {
     await page.goto("/");
     for (const dir of ["content/projects", "content/work"]) {
       for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {
-        const { tint = "slate" } = JSON.parse(fs.readFileSync(`${dir}/${file}`, "utf8"));
+        // The colour the reader picks: an unknown or missing one falls back to slate on purpose (T-22, audit QA-9).
+        const tint = tintOf(json(`${dir}/${file}`).tint);
         const slug = file.slice(0, -".json".length);
         const [shown, expected] = await page.locator(`#${slug} [style*="--tint-"]`).evaluate(
           (el, name) => [getComputedStyle(el).backgroundColor, el.style.background.includes(`--tint-${name})`)],
@@ -741,8 +778,9 @@ test("no console warning about the Permissions-Policy, which Chromium logs for a
 });
 
 test("robots.txt and the sitemap list the case studies, not the editor", async ({ request }) => {
+  // On the site's own address, as content/site.json names it (T-22, audit QA-9).
   const robots = await (await request.get("/robots.txt")).text();
-  expect(robots).toContain("Disallow: /keystatic");
+  for (const line of ["Disallow: /keystatic", "Disallow: /api/", `Sitemap: ${new URL("/sitemap.xml", site.url)}`]) expect(robots).toContain(line);
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  for (const path of pages.slice(1)) expect(sitemap).toContain(path);
+  for (const path of pages) expect(sitemap, path).toContain(`<loc>${new URL(path, site.url)}</loc>`);
 });
