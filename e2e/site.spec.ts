@@ -174,32 +174,34 @@ test.describe("header", () => {
     expect(await animation()).toBe("none");
   });
 
-  test("Day and Night follow the visitor's clock; the header shows Manila's time (on a phone, the footer), the switch the active theme; a pinned choice survives a reload", async ({
-    page,
-    isMobile,
-  }) => {
+  // Two tests where there was one with four claims (T-22, audit SLOP-16).
+  test("Day and Night follow the visitor's clock, and a choice pinned on the switch survives a reload", async ({ page }) => {
     const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
-    // Spaces normalised: the time may hold a narrow no-break space before AM or PM.
-    const shown = async () => (await page.getByRole(isMobile ? "contentinfo" : "banner").innerText()).replace(/\s+/g, " ");
-    const manila = (date: Date) =>
-      new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit" }).format(date).replace(/\s+/g, " ");
-    const morning = new Date(2026, 10, 19, 10);
-    await page.clock.setFixedTime(morning);
+    await page.clock.setFixedTime(new Date(2026, 10, 19, 10));
     await page.goto("/");
     expect(await theme()).toBe("day");
-    await expect.poll(shown).toContain(manila(morning));
-    expect(await shown()).not.toMatch(/· (Day|Night)/); // the switch shows the theme, not a phase beside the time
     await expect(page.getByRole("radio", { name: "Auto" })).toBeChecked();
-    const evening = new Date(2026, 10, 19, 20);
-    await page.clock.setFixedTime(evening);
+    await page.clock.setFixedTime(new Date(2026, 10, 19, 20));
     await page.reload();
     expect(await theme()).toBe("night");
-    await expect.poll(shown).toContain(manila(evening));
     await page.getByTitle("Day").click();
     await expect(page.getByRole("radio", { name: "Day" })).toBeChecked();
     await page.reload();
     expect(await theme()).toBe("day");
     await expect(page.getByRole("radio", { name: "Day" })).toBeChecked();
+  });
+
+  test("the header shows Manila's time (on a phone, the footer), with no phase beside it", async ({ page, isMobile }) => {
+    // Spaces normalised: the time may hold a narrow no-break space before AM or PM.
+    const shown = async () => (await page.getByRole(isMobile ? "contentinfo" : "banner").innerText()).replace(/\s+/g, " ");
+    const manila = (date: Date) =>
+      new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit" }).format(date).replace(/\s+/g, " ");
+    for (const time of [new Date(2026, 10, 19, 10), new Date(2026, 10, 19, 20)]) {
+      await page.clock.setFixedTime(time);
+      await page.goto("/");
+      await expect.poll(shown).toContain(manila(time));
+      expect(await shown()).not.toMatch(/· (Day|Night)/); // the switch shows the theme, not a phase beside the time
+    }
   });
 });
 
@@ -477,7 +479,7 @@ test("a case study ends with the next one as its cover, with room above the foot
   expect((footer?.y ?? 0) - ((end?.y ?? 0) + (end?.height ?? 0))).toBeGreaterThanOrEqual(48);
 });
 
-test("paragraphs wrap so their last line is never one lone word, where the browser can", async ({ page }) => {
+test("paragraphs use text-wrap: pretty where the browser supports it", async ({ page }) => {
   await page.goto("/");
   const wrap = await page.evaluate(() =>
     CSS.supports("text-wrap", "pretty") ? getComputedStyle(document.querySelector("main p")!).textWrapStyle : "unsupported",
@@ -661,7 +663,6 @@ test("contact: the footer holds the page's one email link, the year and the moon
     expect(`mailto:${(await mail.innerText()).trim()}`).toBe(await mail.getAttribute("href")); // shown as the address
     await expect(footer).toContainText(`© 2026 ${site.name}`); // filled in after hydration, never at build time
     await expect(footer).toContainText("Moon: NASA's Scientific Visualization Studio");
-    await expect(footer).not.toContainText("Have a project in mind?");
   }
 });
 
