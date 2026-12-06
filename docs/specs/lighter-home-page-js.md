@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Status | Built |
-| Updated | 2026-12-04 |
-| Related | T-12 (`docs/BACKLOG.md`), T-10 and T-14 (`docs/archive/BACKLOG-DONE.md`), `src/components/boop.tsx`, `src/components/site-header.tsx`, `src/app/globals.css`, `lighthouserc.json` |
+| Updated | 2026-12-06 |
+| Related | T-10, T-12 and T-14 (`docs/archive/BACKLOG-DONE.md`), `src/components/boop.tsx` (removed by T-12), `src/components/site-header.tsx`, `src/app/globals.css`, `lighthouserc.json` |
 
 ## 1. Problem
 
@@ -22,7 +22,7 @@ Measured on this computer with `@lhci/cli` 0.16.1, five runs of the home page ea
 | Approach | For | Against |
 | --- | --- | --- |
 | A: The star's twitch in CSS, Motion removed | No JavaScript for the twitch, on every page: 25 kB less, and the largest paint about 230 ms sooner. A `@keyframes` rule in `globals.css`, beside the hero's `rise`, on the site's one curve, inside the reduced-motion guard (`docs/CONTEXT.md` section 7). `boop.tsx` goes, and the `motion` package with it, since nothing else imports it | A stack change (`docs/workflow/WORKFLOW.md` section 6): Motion leaves `docs/CONTEXT.md` section 2. A later animation that needs Motion (springs, gestures, layout animation) brings it back with its own decision. The twitch plays once per hover, for a mouse only; today a tap also twitches it, but a tap on that link leaves the page anyway |
-| B: Keep Motion, use its WAAPI-only build | `useAnimate` from `motion/react-mini` (`node_modules/framer-motion/dist/mini.d.ts`, lines 4 and 6), with the reduced-motion check done by `matchMedia`, since the mini build has no `useReducedMotion`. Keeps Motion in the stack for later work | `Boop` stays a client component with its own small chunk; the saving is smaller than A's and not measured yet |
+| B: Keep Motion, use its WAAPI-only build | `useAnimate` from `motion/react-mini` (`node_modules/framer-motion/dist/mini.d.ts`, lines 4 and 6, gone with the package since T-12), with the reduced-motion check done by `matchMedia`, since the mini build has no `useReducedMotion`. Keeps Motion in the stack for later work | `Boop` stays a client component with its own small chunk; the saving is smaller than A's and not measured yet |
 | C: Change nothing | No work. The budget held on PRs #40 to #43; it failed on PR #39 only because of a busy runner, and five runs per page now absorb one slow run (T-14) | The home page's headroom stays thin, and the next change that adds a client component may break the budget |
 
 **Pick:** A, because it removes the cost instead of shrinking it, with less code than today, and the twitch looks the same to a mouse user. **The owner's choice:** A (2026-12-04).
@@ -45,3 +45,4 @@ Measured on this computer with `@lhci/cli` 0.16.1, five runs of the home page ea
 | --- | --- | --- |
 | 2026-12-04 | Drafted, with A prototyped and measured | The owner asked to do T-12 |
 | 2026-12-04 | Approved as A and built on `feature/t12-lighter-js`; the star's check is in `e2e/site.spec.ts` (the header tests) | The owner's choice |
+| 2026-12-06 | Related points at T-12 in `docs/archive/BACKLOG-DONE.md`, and `boop.tsx` and Motion's `mini.d.ts` are marked as removed | T-12 is archived, and both files went with it |
