@@ -9,7 +9,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint --max-warnings=0",
     "check:docs": "node --test \"docs/workflow/checks/*.test.mjs\"",
     "test:unit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"src/**/*.test.ts\"",
     "check:content": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/content/files.check.ts",
