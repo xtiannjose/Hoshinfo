@@ -86,22 +86,35 @@ export type Role = {
   highlights: string[];
 };
 
-// The JSON as Keystatic writes it. Optional fields can be missing, null or "".
+// The JSON as Keystatic writes it. Optional fields can be missing, null or "", and a list can be missing.
 type RawScreen = { kind?: "desktop" | "phone"; image: string; alt: string; caption: string; phone?: string | null };
-type RawProject = Omit<Project, "slug" | "tint" | "role" | "problem" | "outcome" | "live" | "cover" | "phone" | "gallery" | "architecture"> & {
+type RawProject = Omit<
+  Project,
+  "slug" | "tint" | "role" | "problem" | "outcome" | "live" | "cover" | "phone" | "gallery" | "architecture" | "stack" | "features" | "build"
+> & {
   role?: string | null;
   problem?: string | null;
   outcome?: string | null;
   tint?: string | null;
-  architecture?: Tier[];
+  architecture?: (Omit<Tier, "nodes"> & { nodes?: Tier["nodes"] })[];
   slug: string;
   order: number;
   live?: string | null;
   cover: RawScreen;
   phone: RawScreen;
-  gallery: RawScreen[];
+  gallery?: RawScreen[];
+  stack?: string[];
+  features?: string[];
+  build?: Project["build"];
 };
-type RawWork = Omit<WorkItem, "slug" | "tint" | "live" | "shots"> & { slug: string; order: number; tint?: string | null; live?: string | null; shots: RawScreen[] };
+type RawWork = Omit<WorkItem, "slug" | "tint" | "live" | "shots" | "stack"> & {
+  slug: string;
+  order: number;
+  tint?: string | null;
+  live?: string | null;
+  shots?: RawScreen[];
+  stack?: string[];
+};
 
 const root = path.join(process.cwd(), "content");
 
@@ -180,9 +193,13 @@ export const getSite = () =>
     url: string;
   }>("site.json");
 
+// A list can be missing from an entry written by hand; Keystatic reads it as [], so the site does too (T-21).
+
 export const getExperience = (): Role[] =>
   // Optional fields can be missing in the JSON (an entry added by hand), so they get their empty values here.
-  read<{ roles: Role[] }>("experience.json").roles.map((role) => ({ ...role, href: role.href || undefined, highlights: role.highlights ?? [] }));
+  named("experience.json", () =>
+    (read<{ roles?: Role[] }>("experience.json").roles ?? []).map((role) => ({ ...role, href: role.href || undefined, highlights: role.highlights ?? [] })),
+  );
 
 /** Projects without their screenshots: names and links, cheap to read. */
 export const readProjects = () => entries<RawProject>("projects");
@@ -197,15 +214,15 @@ function project(raw: RawProject & { slug: string }): Project {
     role: written(raw.role),
     problem: written(raw.problem),
     outcome: written(raw.outcome),
-    stack: raw.stack,
+    stack: raw.stack ?? [],
     live: raw.live || undefined,
     code: raw.code,
     cover: shot(raw.cover, "desktop"),
     phone: shot(raw.phone, "phone"),
-    gallery: raw.gallery.map((s) => shot(s)),
-    features: raw.features,
-    build: raw.build,
-    architecture: raw.architecture ?? [],
+    gallery: (raw.gallery ?? []).map((s) => shot(s)),
+    features: raw.features ?? [],
+    build: raw.build ?? [],
+    architecture: (raw.architecture ?? []).map((tier) => ({ ...tier, nodes: tier.nodes ?? [] })),
   };
 }
 
@@ -227,17 +244,19 @@ export const getWork = (): WorkItem[] =>
       tint: tintOf(w.tint),
       summary: w.summary,
       live: w.live || undefined,
-      stack: w.stack,
-      shots: w.shots.map((s) => shot(s, "desktop")),
+      stack: w.stack ?? [],
+      shots: (w.shots ?? []).map((s) => shot(s, "desktop")),
     })),
   );
 
 /** The toolbox's groups and tool names. */
 export const getToolbox = (): { group: string; tools: string[] }[] =>
-  read<{ groups: { name: string; tools: { name: string }[] }[] }>("toolbox.json").groups.map((g) => ({
-    group: g.name,
-    tools: g.tools.map((t) => t.name),
-  }));
+  named("toolbox.json", () =>
+    (read<{ groups?: { name: string; tools?: { name: string }[] }[] }>("toolbox.json").groups ?? []).map((g) => ({
+      group: g.name,
+      tools: (g.tools ?? []).map((t) => t.name),
+    })),
+  );
 
 /** Names of the projects and work whose stack lists this tool, at any version ("Next.js 16" counts, "PHPUnit" is not "PHP"). */
 export const usedIn = (tool: string, items: { name: string; stack: string[] }[]) =>
