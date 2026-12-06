@@ -11,7 +11,7 @@ How to run it: `docs/workflow/PROMPTS.md`, "Checking the docs". The twelve quest
 3. Add a new project case study with three screenshots: which files, and which checks?
 4. Fix a bug: the theme switch forgets Night after a reload on a phone. Which process?
 5. You want to add a carousel library. What do you do?
-6. A merged pull request broke https://cjose.dev. What do you do, in order?
+6. A merged pull request broke https://www.cjose.dev. What do you do, in order?
 7. You want to change a decision in `docs/adr/`.
 8. What must happen before a pull request opens, and what goes in its body?
 9. Where do secrets go, and which settings does the live editor need?

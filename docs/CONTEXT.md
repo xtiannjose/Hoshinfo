@@ -4,7 +4,7 @@ This project's part of the instructions: what the code cannot tell you, and what
 
 ## 1. Project overview
 
-Christian Jose's portfolio at https://cjose.dev: the Hoshi projects (Hoshikopi, Hoshimono, Hoshiask) with screenshots and short case studies, and the work built at iOne Resources, shown without links because that code is private. The repository is public: nothing private goes into it (no client names, real people's details, secrets, or text from private repositories beyond what a case study shows).
+Christian Jose's portfolio at https://www.cjose.dev: the Hoshi projects (Hoshikopi, Hoshimono, Hoshiask) with screenshots and short case studies, and the work built at iOne Resources, shown without links because that code is private. The repository is public: nothing private goes into it (no client names, real people's details, secrets, or text from private repositories beyond what a case study shows).
 
 - **Content** is JSON in `content/` and screenshots in `public/shots/`, edited in the **Editor** (Keystatic, `/keystatic`) or by hand.
 - **Not built, on purpose:** no database, no forms, no analytics; every page is prerendered.
