@@ -22,8 +22,9 @@ const robotoFlex = Roboto_Flex({
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // The theme script sets data-theme before React hydrates, hence suppressHydrationWarning.
-    // data-scroll-behavior: Next turns the CSS smooth scroll off while it changes pages, so a click lands at
-    // the top at once (node_modules/next/dist/docs/messages/missing-data-scroll-behavior.md); in-page links stay smooth.
+    // data-scroll-behavior: Next turns the CSS smooth scroll off while it changes pages, so a click to another page
+    // jumps to it instead of gliding past the header (T-20; node_modules/next/dist/docs/messages/missing-data-scroll-behavior.md).
+    // In-page links stay smooth.
     <html
       lang="en"
       data-scroll-behavior="smooth"
