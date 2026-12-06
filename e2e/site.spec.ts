@@ -86,8 +86,9 @@ test.describe("every page", () => {
 });
 
 test.describe("accessibility (WCAG 2.2 AA)", () => {
+  // Every page and the 404 page: a blank alt or a low-contrast line on any case study fails here (T-22, audit DEV-10).
   for (const [theme, hour] of [["Day", 10], ["Night", 21]] as const) {
-    for (const path of ["/", pages[1]]) {
+    for (const path of [...pages, "/projects/does-not-exist"]) {
       test(`${path} in ${theme}`, async ({ page }) => {
         test.slow(); // axe on the full home page takes longer in Firefox
         await page.clock.setFixedTime(new Date(2026, 10, 19, hour));
