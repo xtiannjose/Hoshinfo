@@ -55,6 +55,8 @@ jobs:
       - run: npm run lint
       # The workflow kit's docs checks (docs/workflow/checks/).
       - run: npm run check:docs
+      # The real files in content/ against the editor's rules and the screenshot sizes (T-21).
+      - run: npm run check:content
       # The unit tests next to the code in src/ (*.test.ts), on Node's own runner (ADR-0004).
       - run: npm run test:unit
       - run: npm run build

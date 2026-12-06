@@ -1,0 +1,61 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { test } from "node:test";
+
+import { createReader } from "@keystatic/core/reader";
+import { imageSize } from "image-size";
+
+import config from "../../keystatic.config.ts";
+
+/**
+ * `npm run check:content`, part of the check command: the real files in content/, read on purpose, so a hand
+ * edit or a local editor save that the site cannot use fails in seconds instead of in CI (T-21,
+ * docs/CONTEXT.md section 9). Not a unit test, so testing rule 6 (fake the file system) does not apply.
+ */
+
+test("every entry passes the editor's own rules: https links, addresses, no blank text, the tagline's length", async () => {
+  // Keystatic's reader validates each field as the editor does (keystatic.config.ts), and names the entry and field.
+  const reader = createReader(process.cwd(), config);
+  const errors: string[] = [];
+  const check = (read: Promise<unknown>, where?: string) =>
+    read.catch((e: Error) => errors.push(where ? `${where}: ${e.message}` : e.message));
+  for (const collection of ["projects", "work"] as const) {
+    for (const slug of await reader.collections[collection].list()) await check(reader.collections[collection].readOrThrow(slug));
+  }
+  for (const singleton of ["site", "experience", "toolbox"] as const) await check(reader.singletons[singleton].readOrThrow(), singleton);
+  assert.deepEqual(errors, []);
+});
+
+// ponytail: the iOne Helpdesk shot is 1120 × 700; it stays until the owner recaptures it (T-25), then this goes.
+const knownOff = new Set(["/shots/ione-helpdesk/shots/0/image.png"]);
+
+test("every screenshot exists and has the size docs/CONTEXT.md section 8 asks for", () => {
+  type Screen = { kind?: string; image: string; phone?: string | null };
+  const read = (file: string) => JSON.parse(fs.readFileSync(path.join("content", file), "utf8"));
+  const files = (dir: string) => fs.readdirSync(path.join("content", dir)).filter((f) => f.endsWith(".json")).map((f) => `${dir}/${f}`);
+  const shots: { file: string; src: string; kind: string }[] = [];
+  const add = (file: string, screen: Screen | undefined, kind = screen?.kind ?? "desktop") => {
+    if (!screen) return;
+    shots.push({ file, src: screen.image, kind });
+    if (screen.phone) shots.push({ file, src: screen.phone, kind: "phone" });
+  };
+  for (const file of files("projects")) {
+    const p = read(file);
+    add(file, p.cover, "desktop");
+    add(file, p.phone, "phone");
+    for (const g of p.gallery ?? []) add(file, g);
+  }
+  for (const file of files("work")) for (const s of read(file).shots ?? []) add(file, s, "desktop");
+
+  const wrong = shots.flatMap(({ file, src, kind }) => {
+    const on = path.join("public", src);
+    if (!fs.existsSync(on)) return [`${file}: ${src} is missing`];
+    if (knownOff.has(src)) return [];
+    const { width, height } = imageSize(fs.readFileSync(on));
+    const fits = kind === "phone" ? width === 780 || width === 824 : width === 2880 && height === 1800;
+    return fits ? [] : [`${file}: ${kind} ${src} is ${width} × ${height}, not ${kind === "phone" ? "780 or 824 wide" : "2880 × 1800"}`];
+  });
+  assert.ok(shots.length > 0, "no screenshots found");
+  assert.deepEqual(wrong, []);
+});
