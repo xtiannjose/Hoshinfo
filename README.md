@@ -62,9 +62,9 @@ Keystatic names screenshot files after their place in the form (`gallery/2/image
 6. Delete `.env`: once the four variables are in Vercel, nothing on this computer needs them, and no `.env` with values stays here (`docs/CONTEXT.md` section 9).
 
 If the Deployed App URL was left blank or set to `https://cjose.dev`, the app lacks the www callback, which Keystatic asks GitHub for when you sign in at www. To add it (an owner step):
-1. On GitHub, open Settings, Developer settings, GitHub Apps, then the app, and find its Callback URL.
-2. Add `https://www.cjose.dev/api/keystatic/github/oauth/callback`, keep the URLs already there, and save.
-3. Open https://www.cjose.dev/keystatic and click **Log in with GitHub**. It worked when GitHub's consent page or the editor appears.
+1. On GitHub, open Settings, Developer settings, GitHub Apps, and click **Edit** beside the app.
+2. Under "Identifying and authorizing users", look at the **Redirect URI** list. If `https://www.cjose.dev/api/keystatic/github/oauth/callback` is missing, click **Add redirect URI**, paste it, keep the URIs already there, leave **Allow wildcard matching** off, and save at the bottom of the page.
+3. Open https://www.cjose.dev/keystatic and click **Log in with GitHub**. It worked when GitHub's consent page or the editor appears; GitHub skips the consent page once you have authorized the app.
 
 Until the variables are on Vercel, the live editor's API answers 404 and the rest of the site is unaffected.
 
