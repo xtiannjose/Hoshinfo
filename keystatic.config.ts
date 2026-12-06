@@ -23,8 +23,10 @@ const paragraph = (label: string, description?: string) => fields.text({ label, 
  * A link that must start with https://. Keystatic's url field only checks that a link is safe and takes no pattern
  * (validateUrl in @keystatic/core), so "example.org" became a link to the site's own 404 page (T-21).
  */
+// An https:// address with a host: "https:///x" would also break `new URL()` in the site's metadata.
+const httpsUrl = /https:\/\/[^\s/?#]+\S*/;
 const link = (label: string, description?: string, isRequired = true) =>
-  fields.text({ label, description, validation: { isRequired, pattern: { regex: /^(https:\/\/\S+)?$/, message: "Starts with https://" } } });
+  fields.text({ label, description, validation: { isRequired, pattern: { regex: new RegExp(`^(${httpsUrl.source})?$`), message: "Starts with https://" } } });
 const stack = fields.array(fields.text({ label: "Tool", ...requiredText }), {
   label: "Stack",
   description: "Tools as they should read, e.g. \"Next.js 16\". The first three show as labels beside the name, so put the main ones first. The Toolbox lists a project under a tool when a stack entry is the tool's name, with or without a version.",
@@ -220,7 +222,13 @@ export default config({
             period: text("Period", "Shown in the date column, e.g. \"Nov 2025 - Now\"."),
             title: text("Job title"),
             org: text("Company"),
-            href: fields.text({ label: "Link", description: "Optional. A home page section such as #ione-website, or an outside link." }),
+            href: fields.text({
+              label: "Link",
+              description: "Optional. A home page section such as #ione-website, or an outside link starting with https://.",
+              validation: {
+                pattern: { regex: new RegExp(`^(#[a-z0-9-]+|${httpsUrl.source})?$`), message: "A section such as #ione-website, or a link starting with https://" },
+              },
+            }),
             summary: paragraph("Summary"),
             highlights: fields.array(fields.text({ label: "Highlight", multiline: true, ...requiredText }), { label: "Highlights", itemLabel: (props) => props.value }),
           }),
