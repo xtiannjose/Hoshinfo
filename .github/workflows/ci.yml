@@ -71,9 +71,11 @@ jobs:
           retention-days: 7
 
   # Lighthouse (mobile) on the home page and a case study, on a clean runner instead of a busy laptop.
-  # Five runs each (numberOfRuns in lighthouserc.json), so one run slowed by a busy runner cannot sink
-  # the median (T-14). Budgets are in lighthouserc.json; a PR fails below them. Separate from the job
-  # Vercel's Deployment Checks wait on, so a slow runner cannot hold a deploy.
+  # Five runs each (numberOfRuns in lighthouserc.json), so one slow run cannot sink the median (T-14), after
+  # one unmeasured run that fills the image cache: the first run against a cold server encoded every image on
+  # the runner, and was the slow one T-14 put down to a busy runner (T-22). Budgets are in lighthouserc.json;
+  # a PR fails below them. Separate from the job Vercel's Deployment Checks wait on, so a slow runner cannot
+  # hold a deploy.
   lighthouse:
     name: Lighthouse budgets
     runs-on: ubuntu-latest
@@ -86,6 +88,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # The warm-up: its images stay encoded in .next/cache/images for the measured runs; its report is removed.
+      - run: npx -y @lhci/cli@0.16.1 collect --numberOfRuns=1 && rm -rf .lighthouseci
       - run: npx -y @lhci/cli@0.16.1 autorun
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
