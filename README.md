@@ -44,7 +44,7 @@ CI (`.github/workflows/ci.yml`) runs the same Gitleaks scan, then lint, the docs
 Open `/keystatic` to add or change projects, company work, experience, the toolbox and site details, screenshots included.
 
 - **On your computer:** `npm run dev`, then http://127.0.0.1:3000/keystatic. Saving writes the files in `content/` and `public/shots/`; commit and push them like any change.
-- **On the live site:** https://cjose.dev/keystatic, after the one-time GitHub setup below. You sign in with GitHub, and only accounts with write access to this repository can save. Each save is a commit to `main`, which Vercel deploys once CI passes (Deployment Checks, under Deploy below).
+- **On the live site:** https://www.cjose.dev/keystatic, after the one-time GitHub setup below. You sign in with GitHub, and only accounts with write access to this repository can save. Each save is a commit to `main`, which Vercel deploys once CI passes (Deployment Checks, under Deploy below).
 
 Once you are signed in to the editor, pencil buttons appear on the site itself (beside the hero, each section label, each project and the case studies) and open that content's form; visitors never see them, and in `npm run dev` they always show.
 
@@ -53,13 +53,13 @@ Keystatic names screenshot files after their place in the form (`gallery/2/image
 ### One-time GitHub setup for the live editor
 
 1. Create `.env.local` with `NEXT_PUBLIC_KEYSTATIC_STORAGE=github`, run `npm run dev` and open http://127.0.0.1:3000/keystatic, then **Log in with GitHub**, which leads to Keystatic's setup page.
-2. Under **Deployed App URL** enter `https://cjose.dev` (this registers the live site's sign-in callback), leave the organization blank, and click **Create GitHub App**. On GitHub, confirm the app name and create it. Keystatic writes `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` and `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` to `.env`, which git ignores. Keep the two secrets out of the repository and out of chats.
-3. Install the new GitHub App on the Hoshinfo repository only (GitHub offers this right after creating it).
+2. Under **Deployed App URL** enter `https://www.cjose.dev` (this registers the live site's sign-in callback; www, because `cjose.dev` redirects there and Keystatic builds the callback from the address you sign in at), leave the organization blank, and click **Create GitHub App**. On GitHub, confirm the app name and create it. Keystatic writes `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` and `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` to `.env`, which git ignores. Keep the two secrets out of the repository and out of chats.
+3. Back on this computer, Keystatic shows "You've installed Keystatic!": click **Install GitHub App** and install it on the Hoshinfo repository only.
 4. Add the four variables to the Vercel project (Settings, Environment Variables, Production) and redeploy.
 5. Remove `NEXT_PUBLIC_KEYSTATIC_STORAGE` from `.env.local` to edit local files again.
 6. Delete `.env`: once the four variables are in Vercel, nothing on this computer needs them, and no `.env` with values stays here (`docs/CONTEXT.md` section 9).
 
-If the Deployed App URL was left blank, add `https://cjose.dev/api/keystatic/github/oauth/callback` as a callback URL in the app's settings on GitHub.
+If the Deployed App URL was left blank or set to `https://cjose.dev`, add `https://www.cjose.dev/api/keystatic/github/oauth/callback` as a callback URL in the app's settings on GitHub (Settings, Developer settings, GitHub Apps, the app, Callback URL), keeping the ones already there.
 
 Until the variables are on Vercel, the live editor's API answers 404 and the rest of the site is unaffected.
 
