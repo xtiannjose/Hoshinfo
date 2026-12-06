@@ -8,6 +8,25 @@ import { expect, test, type Page } from "@playwright/test";
 const caseStudies = fs.readdirSync("content/projects").filter((f) => f.endsWith(".json"));
 const pages = ["/", ...caseStudies.map((f) => `/projects/${f.slice(0, -".json".length)}`)];
 
+// Expected values come from the content files too, so an ordinary save in the editor keeps CI green (T-22, audit F-05).
+const json = (file: string) => JSON.parse(fs.readFileSync(file, "utf8"));
+const site = json("content/site.json");
+type Screen = { kind?: string; image: string; phone?: string | null };
+type ProjectFile = {
+  slug: string;
+  name: string;
+  live?: string | null;
+  code: string;
+  stack?: string[];
+  cover: Screen;
+  gallery?: Screen[];
+  architecture?: { label: string; nodes?: { name: string; tech?: string }[] }[];
+};
+const projects: ProjectFile[] = caseStudies.map((f) => ({ ...json(`content/projects/${f}`), slug: f.slice(0, -".json".length) }));
+/** The first case study that has what a test needs; with none, the test is skipped rather than failed. */
+const projectWith = (has: (project: ProjectFile) => boolean) => projects.find(has);
+const shotsOf = (project: ProjectFile, kind: "desktop" | "phone") => (project.gallery ?? []).filter((s) => (s.kind ?? "desktop") === kind);
+
 /** Scrolls the page through once, so lazy images have loaded before checks. */
 async function scrollThrough(page: Page) {
   await page.evaluate(async () => {
@@ -60,7 +79,7 @@ test.describe("every page", () => {
 
 test.describe("accessibility (WCAG 2.2 AA)", () => {
   for (const [theme, hour] of [["Day", 10], ["Night", 21]] as const) {
-    for (const path of ["/", "/projects/hoshikopi"]) {
+    for (const path of ["/", pages[1]]) {
       test(`${path} in ${theme}`, async ({ page }) => {
         test.slow(); // axe on the full home page takes longer in Firefox
         await page.clock.setFixedTime(new Date(2026, 10, 19, hour));
@@ -90,14 +109,14 @@ test.describe("accessibility (WCAG 2.2 AA)", () => {
 
 test.describe("header", () => {
   test("columns: the sections, the profiles and Contact, which leads to the footer", async ({ page }) => {
-    await page.goto("/projects/hoshikopi");
+    await page.goto(pages[1]);
     const header = page.getByRole("banner");
     const nav = header.getByRole("navigation", { name: "Main" });
     for (const [name, href] of [["Work", "/#work"], ["Experience", "/#experience"], ["Toolbox", "/#toolbox"]]) {
       await expect(nav.getByRole("link", { name })).toHaveAttribute("href", href);
     }
-    await expect(header.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", /^https:\/\/github\.com\//);
-    await expect(header.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", /^https:\/\/www\.linkedin\.com\//);
+    await expect(header.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", site.github);
+    await expect(header.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", site.linkedin);
     await expect(header.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "#contact");
   });
 
@@ -190,7 +209,7 @@ test("fonts: Roboto Flex alone, served from the site itself (ADR-0002)", async (
 });
 
 test("case studies: the way back leads to Selected work, and the text is in Roboto Flex", async ({ page }) => {
-  await page.goto("/projects/hoshikopi");
+  await page.goto(pages[1]);
   await expect(page.getByRole("link", { name: "All projects" })).toHaveAttribute("href", "/#work");
   const family = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontFamily);
   expect(await family("h1")).toContain("Roboto Flex");
@@ -198,11 +217,10 @@ test("case studies: the way back leads to Selected work, and the text is in Robo
 });
 
 test("case studies: each screenshot in A closer look shows its phone version in the corner", async ({ page }) => {
-  type Screen = { kind?: string; phone?: string | null };
-  const gallery: Screen[] = JSON.parse(fs.readFileSync("content/projects/hoshikopi.json", "utf8")).gallery;
-  const phones = gallery.filter((shot) => (shot.kind ?? "desktop") === "desktop" && shot.phone).length;
-  expect(phones).toBeGreaterThan(0);
-  await page.goto("/projects/hoshikopi");
+  const project = projectWith((p) => shotsOf(p, "desktop").some((s) => s.phone));
+  test.skip(!project, "no case study has a desktop screenshot with its phone version");
+  const phones = shotsOf(project!, "desktop").filter((s) => s.phone).length;
+  await page.goto(`/projects/${project!.slug}`);
   await scrollThrough(page);
   const closer = page.locator("section", { has: page.getByRole("heading", { name: "A closer look" }) });
   const insets = closer.getByRole("img", { name: /, on a phone$/ });
@@ -213,9 +231,11 @@ test("case studies: each screenshot in A closer look shows its phone version in 
 test.describe("case study in the home page's language", () => {
   test("from 1280 px each section's label sits left of its content, as on the home page", async ({ page, isMobile }) => {
     test.skip(isMobile, "on a phone the label sits above its content");
+    const project = projectWith((p) => shotsOf(p, "desktop").length > 0);
+    test.skip(!project, "no case study has A closer look");
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/projects/hoshikopi");
-    for (const id of ["overview", "closer", "phones", "next"]) {
+    await page.goto(`/projects/${project!.slug}`);
+    for (const id of ["overview", "closer", "phones", ...(projects.length > 1 ? ["next"] : [])]) {
       const label = await page.locator(`#${id}-title`).boundingBox();
       const content = await page.locator(`#${id} > div`).last().boundingBox();
       expect(label!.x + label!.width, `${id}: the label ends before its content starts`).toBeLessThan(content!.x);
@@ -223,7 +243,9 @@ test.describe("case study in the home page's language", () => {
   });
 
   test("the top has the home page's labels and the cover on its tint; Live site and Code are text links", async ({ page }) => {
-    await page.goto("/projects/hoshikopi");
+    const project = projectWith((p) => Boolean(p.live));
+    test.skip(!project, "no case study has a live site");
+    await page.goto(`/projects/${project!.slug}`);
     await expect(page.locator("main header").getByRole("list", { name: "Labels" })).toBeVisible();
     await expect(page.locator('main figure [style*="--tint-"]').first()).toBeVisible();
     const overview = page.locator("#overview");
@@ -248,8 +270,11 @@ test.describe("case study in the home page's language", () => {
 
   test("On a phone: each phone beside its caption, two across from 640 px", async ({ page, isMobile }) => {
     test.skip(isMobile, "the test sets its own width");
+    // The row holds the main phone screenshot, then the gallery's phone ones.
+    const project = projectWith((p) => shotsOf(p, "phone").length >= 1);
+    test.skip(!project, "no case study has a second phone screenshot");
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/projects/hoshikopi");
+    await page.goto(`/projects/${project!.slug}`);
     const figures = page.locator("#phones figure");
     const first = await figures.nth(0).boundingBox();
     const second = await figures.nth(1).boundingBox();
@@ -260,18 +285,23 @@ test.describe("case study in the home page's language", () => {
   });
 });
 
-test("case studies show How it fits together: numbered tiers, plain words, technical names", async ({ page }) => {
-  await page.goto("/projects/hoshiask");
+test("case studies show How it fits together: the file's tiers in order, and a part with its technical name", async ({ page }) => {
+  const project = projectWith((p) => (p.architecture ?? []).length > 0);
+  test.skip(!project, "no case study has a diagram");
+  await page.goto(`/projects/${project!.slug}`);
   const diagram = page.locator("section[aria-labelledby=architecture-title]");
   await expect(diagram.getByRole("heading", { level: 2 })).toHaveText("How it fits together");
   // The tier numbers are hidden from screen readers, so the headings' names are the words alone.
   const tiers = diagram.getByRole("heading", { level: 3 });
-  await expect(tiers).toHaveCount(3);
-  for (const [i, name] of ["People who use it", "The help desk", "What the website relies on"].entries()) {
-    await expect(tiers.nth(i)).toHaveAccessibleName(name);
+  const expected = project!.architecture!.map((tier) => tier.label);
+  await expect(tiers).toHaveCount(expected.length);
+  for (const [i, name] of expected.entries()) await expect(tiers.nth(i)).toHaveAccessibleName(name);
+  const part = project!.architecture!.flatMap((tier) => tier.nodes ?? []).find((node) => node.tech);
+  if (part) {
+    await expect(diagram.getByText(part.name, { exact: true }).first()).toBeVisible();
+    // The technical name, small, after a "Built with" that only screen readers hear.
+    await expect(diagram.getByText(part.tech!).first()).toBeVisible();
   }
-  await expect(diagram.getByText("Database", { exact: true })).toBeVisible();
-  await expect(diagram.getByText("PostgreSQL 16")).toBeVisible(); // the technical name, small
 });
 
 test.describe("hero", () => {
@@ -279,7 +309,7 @@ test.describe("hero", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
     const h1 = page.getByRole("heading", { level: 1 });
-    await expect(h1).toHaveText("From first sketch to production.");
+    await expect(h1).toHaveText(`${site.headline} ${site.headlineEmphasis}`);
     const lines = await h1.evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
     expect(lines).toBeLessThanOrEqual(3.05);
     await expect(page.locator("h1 + *")).toHaveCount(0);
@@ -295,7 +325,7 @@ test.describe("hero", () => {
     // delayed the home page's by about 0.85 s on a slow phone (T-20, audit F-02). Every animation is held at
     // its first frame; then each element that settles in, and the page's largest parts, must be visible with
     // their ancestors (checkVisibility counts an ancestor at opacity 0).
-    const tops = { "/": ["h1"], "/projects/hoshikopi": ["h1", "main figure"] };
+    const tops = { "/": ["h1"], [pages[1]]: ["h1", "main figure"] };
     for (const [path, largest] of Object.entries(tops)) {
       await page.goto(path);
       const first = await page.evaluate((largest) => {
@@ -394,9 +424,10 @@ test("the footer's name runs nearly edge to edge: one line from 640 px, two on a
 });
 
 test("a case study ends with the next one as its cover, with room above the footer", async ({ page }) => {
-  await page.goto("/projects/hoshikopi");
+  test.skip(projects.length < 2, "one case study has no next one");
+  await page.goto(pages[1]);
   const next = page.getByRole("link", { name: /^Next project: / });
-  await expect(next).toHaveAttribute("href", /^\/projects\/(?!hoshikopi$)/);
+  await expect(next).toHaveAttribute("href", new RegExp(`^/projects/(?!${projects[0].slug}$)`));
   await expect(next.locator('[style*="--tint-"] img').first()).toBeAttached(); // its cover, screen on its backdrop
   const end = await next.boundingBox(); // the room is between its cover and the footer
   const footer = await page.locator("footer").boundingBox();
@@ -444,16 +475,18 @@ test.describe("covers and labels", () => {
     isMobile,
   }) => {
     test.skip(isMobile, "the test sets its own widths");
-    const main = page.locator("#hoshikopi picture img");
-    const inset = page.locator("#hoshikopi picture + img");
+    const project = projectWith((p) => Boolean(p.cover.phone));
+    test.skip(!project, "no cover has a phone screen");
+    const main = page.locator(`#${project!.slug} picture img`);
+    const inset = page.locator(`#${project!.slug} picture + img`);
     const shown = () => main.evaluate((img: HTMLImageElement) => decodeURIComponent(img.currentSrc));
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto("/");
     await main.scrollIntoViewIfNeeded();
-    await expect.poll(shown).toContain("/shots/hoshikopi/cover/phone.png");
+    await expect.poll(shown).toContain(project!.cover.phone!);
     await expect(inset).toBeHidden();
     await page.setViewportSize({ width: 1280, height: 800 });
-    await expect.poll(shown).toContain("/shots/hoshikopi/cover/image.png");
+    await expect.poll(shown).toContain(project!.cover.image);
     await expect(inset).toBeVisible();
   });
 
@@ -475,7 +508,7 @@ test.describe("covers and labels", () => {
 
   test("in Night the covers' screens are dimmed a little and edged in light; by day they are left alone", async ({ page }) => {
     const look = () =>
-      page.locator("#hoshiask .cover-shot").evaluate((el) => {
+      page.locator("#work .cover-shot").first().evaluate((el) => {
         const style = getComputedStyle(el);
         return { filter: style.filter, outline: style.outlineStyle };
       });
@@ -508,21 +541,30 @@ test("selected work: the iOne projects first, then mine, each with its links", a
     ...companies.flatMap((c) => companyWork.filter((item) => item.company === c).map((item) => item.name)),
     ...read("content/projects").map((item) => item.name),
   ]);
-  for (const slug of ["hoshikopi", "hoshimono", "hoshiask"]) {
+  for (const { slug } of projects) {
     const item = work.locator(`#${slug}`);
     await expect(item.getByRole("link", { name: "Case study", exact: true })).toHaveAttribute("href", `/projects/${slug}`);
     await expect(item.getByRole("link", { name: /case study$/ }).first()).toHaveAttribute("href", `/projects/${slug}`); // the cover
   }
-  await expect(work.locator("#hoshikopi").getByRole("link", { name: "Live", exact: true })).toHaveAttribute("href", /^https:\/\//);
-  await expect(work.locator("#ione-helpdesk").getByRole("link", { name: "Live", exact: true })).toHaveAttribute("href", "https://ionesupport.net");
-  for (const slug of ["ione-website", "ione-helpdesk"]) await expect(work.locator(`#${slug}`)).toContainText("Company code, kept private");
-  // Labels: the kind (with its icon), up to three tools from the stack, then Live for a live site.
-  for (const [slug, kind, file] of [
-    ["hoshikopi", "Personal", "content/projects/hoshikopi.json"],
-    ["ione-helpdesk", "iOne Resources", "content/work/ione-helpdesk.json"],
-  ]) {
-    const { stack, live }: { stack: string[]; live?: string | null } = JSON.parse(fs.readFileSync(file, "utf8"));
-    const labels = work.locator(`#${slug}`).getByRole("list", { name: "Labels" }).getByRole("listitem");
+  // Every entry: its Live link from its file (or none), and its labels: the kind (with its icon), up to three
+  // tools from the stack, then Live for a live site.
+  const entries = [
+    ...projects.map((p) => ({ ...p, kind: "Personal" })),
+    ...fs
+      .readdirSync("content/work")
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => {
+        const item = json(`content/work/${f}`);
+        return { ...item, slug: f.slice(0, -".json".length), kind: item.company };
+      }),
+  ];
+  for (const { slug, kind, stack = [], live } of entries) {
+    const item = work.locator(`#${slug}`);
+    const liveLink = item.getByRole("link", { name: "Live", exact: true });
+    if (live) await expect(liveLink, `${slug}: Live`).toHaveAttribute("href", live);
+    else await expect(liveLink, `${slug}: no Live link`).toHaveCount(0);
+    if (kind !== "Personal") await expect(item).toContainText("Company code, kept private");
+    const labels = item.getByRole("list", { name: "Labels" }).getByRole("listitem");
     await expect(labels).toHaveText([kind, ...stack.slice(0, 3), ...(live ? ["Live"] : [])]);
     await expect(labels.first().locator("svg")).toHaveCount(1);
   }
@@ -553,21 +595,21 @@ test("home sections: the label on the left from 1280 px, one column at 375 px", 
 
 test("contact: the footer holds the page's one email link, the year and the moon's credit", async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 10, 19, 10));
-  for (const path of ["/", "/projects/hoshikopi"]) {
+  for (const path of ["/", pages[1]]) {
     await page.goto(path);
     await expect(page.locator('a[href^="mailto:"]')).toHaveCount(1);
     const footer = page.locator("footer#contact");
     const mail = footer.locator('a[href^="mailto:"]');
     await expect(mail).toHaveAttribute("href", /^mailto:[^@\s]+@[^@\s]+\.\w+$/);
     expect(`mailto:${(await mail.innerText()).trim()}`).toBe(await mail.getAttribute("href")); // shown as the address
-    await expect(footer).toContainText("© 2026 Christian Jose"); // filled in after hydration, never at build time
+    await expect(footer).toContainText(`© 2026 ${site.name}`); // filled in after hydration, never at build time
     await expect(footer).toContainText("Moon: NASA's Scientific Visualization Studio");
     await expect(footer).not.toContainText("Have a project in mind?");
   }
 });
 
 test("back to top: a round button once the header is out of view, which brings the header back", async ({ page }) => {
-  for (const path of ["/", "/projects/hoshikopi"]) {
+  for (const path of ["/", pages[1]]) {
     await page.goto(path);
     const button = page.getByRole("link", { name: "Back to top" });
     await expect(button).toBeHidden(); // out of sight, the tab order and screen readers at the top

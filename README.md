@@ -30,6 +30,7 @@ CI (`.github/workflows/ci.yml`) runs the same Gitleaks scan, then lint, the docs
 | What | Where |
 | --- | --- |
 | Name, role, location, links, email, the hero's headline, the line under Selected work | `content/site.json` |
+| The footer's large name, sized to fit today's Your name | `src/components/site-footer.tsx`: a different name needs new sizes there before it is saved, or the footer-name browser check fails. Every other editor field can change without a code change |
 | Experience, Toolbox | `content/experience.json`, `content/toolbox.json` |
 | Projects and case studies | `content/projects/<address>.json` |
 | The pages the browser checks and the sitemap list | every file in `content/projects/`, read by `e2e/site.spec.ts` and `src/app/sitemap.ts`: a new case study needs no other edit |
