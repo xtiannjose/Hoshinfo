@@ -107,7 +107,7 @@ Ranked by visible improvement for the effort. None adds a package. Ideas marked 
 | 15 | Selected text in the palette, at 4.5:1 or more. | `src/app/globals.css` | brittanychiang.com, cydstumpel.nl, fossheim.io, robbowen.digital, arielsalminen.com; MDN ::selection | S | no | MDN advises against overriding selection for looks alone; small value |
 | 16 | Owner's call: recommendations from colleagues or clients. | Home page | arielsalminen.com; NN/g About Us | M | no | the content rules keep real people's details out of the repository, so each needs that person's consent |
 
-Needs the owner's decision regardless of rank: ideas 4, 6, 9 and 12 need the owner's own words or picture, and 6 and 9 bring back parts the owner removed after PR #32. The two addresses (idea 13) were a defect, not only an idea; T-18 fixed them.
+Needs the owner's decision regardless of rank: ideas 4, 6, 9 and 12 need the owner's own words or picture, 16 needs each person's consent, and 6 and 9 bring back parts the owner removed after PR #32. The two addresses (idea 13) were a defect, not only an idea; T-18 fixed them.
 
 ## Sources
 
