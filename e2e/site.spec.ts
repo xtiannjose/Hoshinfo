@@ -58,6 +58,14 @@ test.describe("every page", () => {
       }
       expect(errors).toEqual([]);
       await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
+      // The link preview and the icon load, not only their tags (T-22, audit QA-5, QA-7). The preview's tag names the
+      // live address (metadataBase), so its path is fetched from this server.
+      for (const [selector, attribute] of [['meta[property="og:image"]', "content"], ['link[rel="icon"]', "href"]]) {
+        const { pathname, search } = new URL((await page.locator(selector).first().getAttribute(attribute))!, "http://localhost");
+        const response = await page.request.get(pathname + search);
+        expect(response.status(), `${path}: ${selector}`).toBe(200);
+        expect(response.headers()["content-type"], `${path}: ${selector}`).toMatch(/^image\//);
+      }
       await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
       // cjose.dev answers with a 308 to www.cjose.dev, so the canonical address and og:url name www,
       // the address that serves the pages (T-18).
@@ -255,6 +263,17 @@ test.describe("case study in the home page's language", () => {
       expect(await link.evaluate((el) => getComputedStyle(el).borderRadius)).toBe("0px"); // not a pill
     }
     await expect(overview.getByRole("list", { name: "Built with" }).getByRole("listitem")).not.toHaveCount(0);
+  });
+
+  test("every case study links its live site, if it has one, and its code, as its file says", async ({ page }) => {
+    for (const { slug, live, code } of projects) {
+      await page.goto(`/projects/${slug}`);
+      const overview = page.locator("#overview");
+      const liveLink = overview.getByRole("link", { name: /^Live site/ });
+      if (live) await expect(liveLink, slug).toHaveAttribute("href", live);
+      else await expect(liveLink, slug).toHaveCount(0);
+      await expect(overview.getByRole("link", { name: /^Code/ }), slug).toHaveAttribute("href", code);
+    }
   });
 
   test("My role, The problem and Outcome show only once written in the editor", async ({ page }) => {
@@ -659,6 +678,22 @@ test("a click to another page lands at its top with the header in view, not part
   await expect(page.getByRole("banner")).toBeInViewport();
 });
 
+test("every in-page link leads to a section that exists", async ({ page }) => {
+  // Renaming a work entry's Address in the editor, or a typo in an Experience link, left a link to nowhere (T-22, audit QA-6).
+  const idsOn = () => page.evaluate(() => [...document.querySelectorAll("[id]")].map((el) => el.id));
+  await page.goto("/");
+  const home = await idsOn();
+  for (const path of pages) {
+    await page.goto(path);
+    const ids = await idsOn();
+    const hrefs = await page.evaluate(() => [...document.querySelectorAll('a[href^="#"], a[href^="/#"]')].map((a) => a.getAttribute("href")!));
+    for (const href of new Set(hrefs)) {
+      const [targets, id] = href.startsWith("/#") ? [home, href.slice(2)] : [ids, href.slice(1)];
+      if (id !== "top") expect(targets, `${path}: ${href}`).toContain(id); // #top is the page's own top
+    }
+  }
+});
+
 test("edit pencils: hidden from visitors, shown to the signed-in owner", async ({ page, context }) => {
   const pencils = page.locator('a[href^="/keystatic/"]');
   await page.goto("/");
@@ -668,12 +703,15 @@ test("edit pencils: hidden from visitors, shown to the signed-in owner", async (
   await expect(page.getByRole("link", { name: "Edit experience" })).toHaveAttribute("href", "/keystatic/singleton/experience");
 });
 
-test("the editor loads none of the site's styles", async ({ request }) => {
+test("the editor answers, and loads none of the site's styles", async ({ request }) => {
   // Both share the root layout's font file; the site's own stylesheet (its tokens, Tailwind's reset)
   // must stay off the editor, or it would restyle Keystatic. The build inlines CSS in <style> tags
-  // (experimental.inlineCss, next.config.ts), so both those and any linked sheets count.
+  // (experimental.inlineCss, next.config.ts), so both those and any linked sheets count. An error page
+  // has none of the site's styles either, so the status is checked first (T-22, audit QA-7).
   const sheets = async (path: string) => {
-    const html = await (await request.get(path)).text();
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    const html = await response.text();
     const hrefs = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
     const inline = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]);
     return [...inline, ...(await Promise.all(hrefs.map(async (href) => (await request.get(href)).text())))];
