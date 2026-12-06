@@ -7,7 +7,7 @@ import { THEME_SCRIPT } from "@/components/theme";
 // request goes to Google. Width, weight and grade: the optical-size axis made the file 192 KB, and every preloaded byte delays the
 // hero on a slow phone (Lighthouse 0.84 against the 0.85 budget on PR #32). The grade axis (GRAD, for Night's lighter text,
 // globals.css) took the preloaded Latin file from 59.5 to 81.9 KB, and left the home page's largest paint where it was
-// (local Lighthouse, five runs each: 3,527 and 3,541 ms), since the moon is fetched ahead of the font (F-4).
+// (local Lighthouse, five runs each: 3,527 and 3,541 ms), since that paint was then the moon, fetched ahead of the font (F-4).
 const robotoFlex = Roboto_Flex({
   variable: "--font-roboto-flex",
   subsets: ["latin"],
@@ -22,7 +22,15 @@ const robotoFlex = Roboto_Flex({
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // The theme script sets data-theme before React hydrates, hence suppressHydrationWarning.
-    <html lang="en" suppressHydrationWarning className={`${robotoFlex.variable} h-full antialiased`}>
+    // data-scroll-behavior: Next turns the CSS smooth scroll off while it changes pages, so a click to another page
+    // jumps to it instead of gliding past the header (T-20; node_modules/next/dist/docs/messages/missing-data-scroll-behavior.md).
+    // In-page links stay smooth.
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      className={`${robotoFlex.variable} h-full antialiased`}
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

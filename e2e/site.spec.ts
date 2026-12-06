@@ -290,6 +290,33 @@ test.describe("hero", () => {
     expect((moon?.y ?? 0) + (moon?.height ?? 0)).toBeLessThanOrEqual((band?.y ?? 0) + (band?.height ?? 0));
   });
 
+  test("the headline and a case study's top settle in by moving, never hidden, so they count as painted at once", async ({ page }) => {
+    // Chrome counts an element towards the largest paint only once it is visible: a fade from transparent
+    // delayed the home page's by about 0.85 s on a slow phone (T-20, audit F-02). Every animation is held at
+    // its first frame; then each element that settles in, and the page's largest parts, must be visible with
+    // their ancestors (checkVisibility counts an ancestor at opacity 0).
+    const tops = { "/": ["h1"], "/projects/hoshikopi": ["h1", "main figure"] };
+    for (const [path, largest] of Object.entries(tops)) {
+      await page.goto(path);
+      const first = await page.evaluate((largest) => {
+        for (const a of document.getAnimations()) {
+          a.pause();
+          a.currentTime = 0;
+        }
+        const rising = [...document.querySelectorAll(".rise")];
+        const checked = [...rising, ...largest.map((s) => document.querySelector(s))];
+        return {
+          rising: rising.length,
+          still: rising.filter((el) => el.getAnimations().length === 0).length,
+          hidden: checked.filter((el) => !el?.checkVisibility({ opacityProperty: true })).map((el) => el?.outerHTML.slice(0, 60)),
+        };
+      }, largest);
+      expect(first.rising, `${path} has parts that settle in`).toBeGreaterThan(0);
+      expect(first.still, `${path}: every part that settles in animates`).toBe(0);
+      expect(first.hidden, `${path} at its first frame`).toEqual([]);
+    }
+  });
+
   test("the header and hero keep the Night palette with Day picked; the sections below follow Day", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("hoshinfo-theme", "day"));
     await page.goto("/");
@@ -562,6 +589,34 @@ test("back to top: a round button once the header is out of view, which brings t
   }
 });
 
+test("a click to another page lands at its top with the header in view, not part way down after a smooth scroll", async ({ page }) => {
+  /** Waits for the new case study, then until the page has not scrolled for 600 ms; returns where it stopped. */
+  const landed = async (name: string) => {
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    return page.evaluate(async () => {
+      let still = 0;
+      let last = scrollY;
+      while (still < 3) {
+        await new Promise((r) => setTimeout(r, 200));
+        still = scrollY === last ? still + 1 : 0;
+        last = scrollY;
+      }
+      return scrollY;
+    });
+  };
+  await page.goto("/");
+  const first = page.getByRole("link", { name: "Case study", exact: true }).first();
+  const firstName = (await first.getAttribute("href"))?.split("/").pop() ?? "";
+  await first.click();
+  expect(await landed(JSON.parse(fs.readFileSync(`content/projects/${firstName}.json`, "utf8")).name)).toBe(0);
+  await expect(page.getByRole("banner")).toBeInViewport();
+  const next = page.getByRole("link", { name: /^Next project: / });
+  const nextName = (await next.getAttribute("aria-label"))?.replace("Next project: ", "") ?? "";
+  await next.click();
+  expect(await landed(nextName)).toBe(0);
+  await expect(page.getByRole("banner")).toBeInViewport();
+});
+
 test("edit pencils: hidden from visitors, shown to the signed-in owner", async ({ page, context }) => {
   const pencils = page.locator('a[href^="/keystatic/"]');
   await page.goto("/");
@@ -595,6 +650,13 @@ test("security headers: strict policy on the site, framing blocked on the editor
   const editor = (await request.get("/keystatic")).headers();
   expect(editor["content-security-policy"]).toBe("frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
   expect(editor["x-frame-options"]).toBe("DENY");
+});
+
+test("no console warning about the Permissions-Policy, which Chromium logs for a feature it does not know", async ({ page }) => {
+  const warnings: string[] = [];
+  page.on("console", (m) => /Permissions-Policy/i.test(m.text()) && warnings.push(`${m.type()}: ${m.text()}`));
+  await page.goto("/");
+  expect(warnings).toEqual([]);
 });
 
 test("robots.txt and the sitemap list the case studies, not the editor", async ({ request }) => {

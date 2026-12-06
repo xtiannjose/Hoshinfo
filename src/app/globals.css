@@ -211,9 +211,10 @@ a.nudge[data-out]:hover > svg:last-child:not(:first-child) {
     scroll-behavior: smooth;
   }
 
+  /* It moves without fading: Chrome counts a transparent element as not yet painted, and the fade kept the
+     headline and the case-study cover out of the largest paint until it ended (T-20). */
   @keyframes rise {
     from {
-      opacity: 0;
       transform: translateY(16px);
     }
   }

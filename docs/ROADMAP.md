@@ -4,8 +4,8 @@ The one status file: where the project stands, what is open in what order, and w
 
 ## Now (2026-12-06)
 
-- **Done:** most recently, one address for the site, https://www.cjose.dev (T-18); Hoshiflow's rule for a changed decision, synced at 3bfde7f (T-13); and the type scale of six steps and three spacing tokens (F-4, `docs/specs/type-scale.md`). Every finished backlog row is in `docs/archive/BACKLOG-DONE.md`, and this block's earlier Done lists are in `docs/archive/ROADMAP-DONE.md`.
-- **Next:** the audit of 2026-12-05, batch by batch as T-19 to T-29 in `docs/BACKLOG.md`, starting with the owner steps in T-19; the owner picks which ideas of the developer-portfolio research to build (F-9, `docs/research/developer-portfolios.md`); the monthly check in early January 2027; meanwhile the owner fills each case study's "My role", "The problem" and "Outcome and what I learned" in the editor (the fields came with F-8, `docs/specs/case-study-redesign.md`). T-17 and F-5 wait on the events in their rows (`docs/BACKLOG.md`).
+- **Done:** most recently, the hero painted at once and clicks to another page landing at the top (T-20, audit batch 2); one address for the site, https://www.cjose.dev (T-18); and Hoshiflow's rule for a changed decision, synced at 3bfde7f (T-13). Every finished backlog row is in `docs/archive/BACKLOG-DONE.md`, and this block's earlier Done lists are in `docs/archive/ROADMAP-DONE.md`.
+- **Next:** the rest of the audit of 2026-12-05, batch by batch as T-19 and T-21 to T-29 in `docs/BACKLOG.md`: the owner steps in T-19, then batch 3 (T-21); the owner picks which ideas of the developer-portfolio research to build (F-9, `docs/research/developer-portfolios.md`); the monthly check in early January 2027; meanwhile the owner fills each case study's "My role", "The problem" and "Outcome and what I learned" in the editor (the fields came with F-8, `docs/specs/case-study-redesign.md`). T-17 and F-5 wait on the events in their rows (`docs/BACKLOG.md`).
 
 ## Always on
 
