@@ -241,3 +241,14 @@ export const getToolbox = (): { group: string; tools: string[] }[] =>
 /** Names of the projects and work whose stack lists this tool, at any version ("Next.js 16" counts, "PHPUnit" is not "PHP"). */
 export const usedIn = (tool: string, items: { name: string; stack: string[] }[]) =>
   items.filter((item) => item.stack.some((entry) => entry === tool || entry.startsWith(`${tool} `))).map((item) => item.name);
+
+/**
+ * Experience's line, e.g. "2022 - Now": the earliest year in any period to the latest, or to an end with no
+ * year ("Now"), whatever order the roles are in; the editor does not keep them in order (T-21). A period's two
+ * ends may be joined by a hyphen or an en dash, with any spacing.
+ */
+export function careerSpan(periods: string[]): string | undefined {
+  const years = periods.flatMap((period) => period.match(/\d{4}/g) ?? []).map(Number);
+  const ongoing = periods.map((period) => period.split(/\s*[-\u2013]\s*/).at(-1)?.trim()).find((end) => end && !/\d{4}/.test(end));
+  return years.length ? `${Math.min(...years)} - ${ongoing ?? Math.max(...years)}` : undefined;
+}

@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, mock, test } from "node:test";
 
-import { getExperience, getSite, getWork, readProjects, tintOf, usedIn, written } from "./index.ts";
+import { careerSpan, getExperience, getSite, getWork, readProjects, tintOf, usedIn, written } from "./index.ts";
 
 // The reader's files, faked: paths are relative to content/ (testing rule 6, docs/workflow/WORKFLOW.md section 2).
 function fakeContent(files: Record<string, unknown>) {
@@ -77,4 +77,13 @@ test("a broken content file names itself in the error, whether its JSON or an en
   mock.restoreAll();
   fakeContent({ "work/no-shots.json": { order: 1, name: "No shots", company: "Example Org", summary: "x", stack: [] } });
   assert.throws(() => getWork(), /^Error: content\/work\/no-shots\.json: /);
+});
+
+test("careerSpan: the earliest year to the latest, or to Now, whatever order the roles are in", () => {
+  // A new role left at the bottom of the editor's list gave "2027 - Now" (T-21, audit SYNC-5).
+  assert.equal(careerSpan(["Nov 2025 - Now", "Feb - May 2025", "May - Aug 2022"]), "2022 - Now");
+  assert.equal(careerSpan(["May - Aug 2022", "Feb - May 2025", "Jan 2027 - Now"]), "2022 - Now");
+  assert.equal(careerSpan(["Feb - May 2025", "May - Aug 2022"]), "2022 - 2025");
+  assert.equal(careerSpan(["2019 \u2013 2021"]), "2019 - 2021");
+  assert.equal(careerSpan([]), undefined);
 });

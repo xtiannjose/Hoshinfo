@@ -8,6 +8,7 @@ import { EditLink } from "@/components/edit-link";
 import { Labels } from "@/components/labels";
 import { Section } from "@/components/section";
 import {
+  careerSpan,
   getExperience,
   getProjects,
   getSite,
@@ -138,16 +139,11 @@ function Hero({ site }: { site: ReturnType<typeof getSite> }) {
 }
 
 function Experience({ roles }: { roles: Role[] }) {
-  // The label's line, e.g. "2022 - Now": the oldest role's first year to the newest role's end, its year or
-  // "Now". A period's two ends may be joined by a hyphen or an en dash, with any spacing.
-  const since = roles.at(-1)?.period.match(/\d{4}/)?.[0];
-  const end = roles[0]?.period.split(/\s*[-\u2013]\s*/).at(-1)?.trim();
-  const until = end?.match(/\d{4}/)?.[0] ?? end;
   return (
     <Section
       id="experience"
       label="Experience"
-      line={since && until ? `${since} - ${until}` : undefined}
+      line={careerSpan(roles.map((role) => role.period))}
       edit={{ path: "singleton/experience", label: "Edit experience" }}
     >
       <ol>
