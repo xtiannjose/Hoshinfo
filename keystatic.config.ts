@@ -27,13 +27,13 @@ const link = (label: string, description?: string, isRequired = true) =>
   fields.text({ label, description, validation: { isRequired, pattern: { regex: /^(https:\/\/\S+)?$/, message: "Starts with https://" } } });
 const stack = fields.array(fields.text({ label: "Tool", ...requiredText }), {
   label: "Stack",
-  description: "Tools as they should read, e.g. \"Next.js 16\". The Toolbox lists a project under a tool when a stack entry is the tool's name, with or without a version.",
+  description: "Tools as they should read, e.g. \"Next.js 16\". The first three show as labels beside the name, so put the main ones first. The Toolbox lists a project under a tool when a stack entry is the tool's name, with or without a version.",
   itemLabel: (props) => props.value,
 });
 
 const phoneImage = fields.image({
   label: "Same page on a phone",
-  description: "Optional. Shown in the corner of the screenshot.",
+  description: "Optional. Shown in the corner of the screenshot; on a cover below 640 px wide it replaces the desktop screen. Not shown for a Phone screenshot in More screenshots.",
   ...shotFiles,
 });
 const screenFields = {
@@ -66,7 +66,7 @@ export default config({
         // At most 160 characters: a longer line pushed the footer off the link-preview card (T-21).
         tagline: fields.text({
           label: "Tagline",
-          description: "One line: under the project's cover on the home page, and under its name on the case study.",
+          description: "One line: under the project's cover on the home page, under its name on the case study, on its card on the 404 page, and as the case study's search description and link-preview line.",
           validation: { isRequired: true, pattern: words, length: { max: 160 } },
         }),
         summary: paragraph("Summary", "The general idea, shown on the case study."),
@@ -79,7 +79,7 @@ export default config({
         stack,
         tint: fields.select({
           label: "Cover colour",
-          description: "The backdrop behind its screenshots on the home page: the one nearest the product's own colours.",
+          description: "The backdrop behind its screenshots: on the home page, and on the case study's cover, A closer look and the Next project card. Pick the one nearest the product's own colours.",
           options: [
             { label: "Slate", value: "slate" },
             { label: "Mint (teal by night)", value: "mint" },
@@ -91,7 +91,7 @@ export default config({
         }),
         cover: screen("Cover screenshot"),
         phone: fields.object(
-          { image: fields.image({ label: "Screenshot", description: "Phone screens at 780 × 1688.", ...shotFiles, ...required }), alt: screenFields.alt, caption: screenFields.caption },
+          { image: fields.image({ label: "Screenshot", description: "Phone screens 780 or 824 px wide (390 or 412 at 2x).", ...shotFiles, ...required }), alt: screenFields.alt, caption: screenFields.caption },
           { label: "Main phone screenshot" },
         ),
         gallery: fields.array(
@@ -172,11 +172,17 @@ export default config({
           ],
           defaultValue: "slate",
         }),
-        shots: fields.array(screen("Screenshot"), {
-          label: "Screenshots",
-          description: "Leave empty when the screens cannot be shown.",
-          itemLabel: (props) => props.fields.caption.value,
-        }),
+        shots: fields.array(
+          fields.object(
+            { ...screenFields, caption: text("Caption", "Not shown on the site: it names the screenshot in this list."), phone: phoneImage },
+            { label: "Screenshot" },
+          ),
+          {
+            label: "Screenshots",
+            description: "Only the first is shown, as the cover on the home page. Leave empty when the screens cannot be shown.",
+            itemLabel: (props) => props.fields.caption.value,
+          },
+        ),
       },
     }),
   },
@@ -186,9 +192,9 @@ export default config({
       path: "content/site",
       format: { data: "json" },
       schema: {
-        brand: text("Brand", "The name in the header, e.g. Christian Jose."),
+        brand: text("Brand", "The name in the header, and the end of every page's title (\"Hoshikopi | Christian Jose\"), e.g. Christian Jose."),
         name: text("Your name"),
-        role: text("Role", "Sentence case, e.g. Software developer. Opens the hero, before your location."),
+        role: text("Role", "Sentence case, e.g. Software developer. Opens the hero, before your location; also, in lower case, the home page's title, and the line on the link-preview cards."),
         location: text("Location", "Where you work, e.g. Manila, Philippines. Shown in the header above Manila's time, and after your role in the hero."),
         headline: text("Headline", "The home page's opening line, set thin, e.g. From first sketch."),
         headlineEmphasis: text("Headline ending", "Set heavy and wide after the headline, e.g. to production."),
