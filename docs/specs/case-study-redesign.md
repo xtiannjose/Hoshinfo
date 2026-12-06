@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Status | Built |
-| Updated | 2026-12-04 |
-| Related | F-4 (`docs/BACKLOG.md`), ideas 13, 14 and 17 of `docs/research/portfolio-look.md`, `docs/specs/editorial-redesign.md` (its non-goal: the case-study layouts were left to a later brief), `src/app/(site)/projects/[slug]/page.tsx`, `src/components/section.tsx`, `src/components/cover.tsx`, `keystatic.config.ts`, `src/content/index.ts` |
+| Updated | 2026-12-06 |
+| Related | F-8 (`docs/archive/BACKLOG-DONE.md`), ideas 13, 14 and 17 of `docs/research/portfolio-look.md`, `docs/specs/editorial-redesign.md` (its non-goal: the case-study layouts were left to a later brief), `src/app/(site)/projects/[slug]/page.tsx`, `src/components/section.tsx`, `src/components/cover.tsx`, `keystatic.config.ts`, `src/content/index.ts` |
 
 ## 1. Problem
 
@@ -44,3 +44,4 @@ None adds a package.
 | --- | --- | --- |
 | 2026-12-04 | Drafted with three approaches; approved as A, with the three new sections as editor fields the owner fills | The owner chose to build every idea of `docs/research/portfolio-look.md`, and picked the full grid |
 | 2026-12-04 | Built on `feature/f4-case-study`: the section and labels components moved out of the home page, the three fields added, the page rebuilt; its checks are the "case study in the home page's language" browser tests in `e2e/site.spec.ts` | Approach A |
+| 2026-12-06 | Related points at F-8 in `docs/archive/BACKLOG-DONE.md`, the row this brief was filed under, instead of F-4 in `docs/BACKLOG.md` | F-8 is archived, and F-4 is the type-scale row |

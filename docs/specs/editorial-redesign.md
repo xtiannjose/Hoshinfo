@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Status | Built |
-| Updated | 2026-12-04 |
-| Related | ADR-0002 (`docs/adr/0002-roboto-flex-alone.md`, replacing ADR-0001), T-9, T-10, T-12, F-2 and F-3 (done, `docs/archive/BACKLOG-DONE.md`), `docs/research/portfolio-look.md`, `src/app/(site)/page.tsx`, `src/components/site-header.tsx`, `src/components/clock.tsx`, `src/components/theme-switch.tsx`, `src/components/site-footer.tsx`, `src/components/back-to-top.tsx`, `src/components/shot.tsx`, `src/app/globals.css`, `e2e/site.spec.ts` |
+| Updated | 2026-12-06 |
+| Related | ADR-0002 (`docs/adr/0002-roboto-flex-alone.md`, replacing ADR-0001), T-9, T-10, T-12, F-2, F-3 and F-6 (done, `docs/archive/BACKLOG-DONE.md`), `docs/research/portfolio-look.md`, `src/app/(site)/page.tsx`, `src/components/site-header.tsx`, `src/components/clock.tsx`, `src/components/theme-switch.tsx`, `src/components/site-footer.tsx`, `src/components/back-to-top.tsx`, `src/components/shot.tsx`, `src/components/section.tsx`, `src/components/labels.tsx`, `src/components/cover.tsx`, `src/app/globals.css`, `e2e/site.spec.ts` |
 
 ## 1. Problem
 
@@ -12,7 +12,7 @@ The site reads like a developer template: a carousel at the top, framed screensh
 
 ## 2. Approaches
 
-None of them adds a package. B replaces Geist (`docs/CONTEXT.md` section 2) with Roboto Flex for all text (ADR-0002; the first build also set reading text in Bodoni Moda, ADR-0001, until the owner's review). It loads with `next/font/google`, which downloads the font at build time and serves them from the site, so the browser sends no request to Google (`node_modules/next/dist/docs/app/api-reference/components/font.md`, line 13) and the security policy's `font-src 'self'` stays as it is (`next.config.ts`, line 18).
+None of them adds a package. B replaces Geist (then the typeface in `docs/CONTEXT.md` section 2) with Roboto Flex for all text (ADR-0002; the first build also set reading text in Bodoni Moda, ADR-0001, until the owner's review). It loads with `next/font/google`, which downloads the font at build time and serves them from the site, so the browser sends no request to Google (`node_modules/next/dist/docs/app/api-reference/components/font.md`, line 13) and the security policy's `font-src 'self'` stays as it is (`next.config.ts`, line 18).
 
 | Approach | For | Against |
 | --- | --- | --- |
@@ -64,3 +64,4 @@ None of them adds a package. B replaces Geist (`docs/CONTEXT.md` section 2) with
 | 2026-12-04 | Section labels stick from 1280 px; covers with a phone screen show it alone below 640 px; the band has its own deeper navy; Night dims and edges the covers' screens; the page keeps focus clear of Back to top. Section 3 changed to match (F-2) | The owner picked the top five ideas of `docs/research/portfolio-look.md` |
 | 2026-12-04 | Each cover's colour is its project's own pick (a "Cover colour" field); Day's muted text reaches 7:1; the footer name fills 96% of its container; a case study ends with the next project as its cover. Section 3 changed to match (F-3). The cover morph (idea 9) was built and taken out: Next resets the scroll after React captures the new page, so on a long page the cover flew off-screen (F-5) | The owner picked ideas 6 to 10 of `docs/research/portfolio-look.md` |
 | 2026-12-04 | A shorter phone header; captions over the header and footer columns, with Manila's time in the footer; the band holds while the sections slide over it; Night's grade; paragraphs that avoid a lone last word. Section 3 changed to match (F-6). The rule that the sections below the hero stay still now means they never animate: they scroll over the band | The owner chose to build every remaining idea of `docs/research/portfolio-look.md`, and picked the band over scroll-revealed covers |
+| 2026-12-06 | Related adds F-6 and the components that now hold the label-left sections and covers (`section.tsx`, `labels.tsx`, `cover.tsx`); section 2 says Geist was the typeface CONTEXT named then | Related omitted them, and `docs/CONTEXT.md` section 2 now names Roboto Flex |

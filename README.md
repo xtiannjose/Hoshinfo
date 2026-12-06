@@ -1,12 +1,14 @@
 # Hoshinfo
 
-Christian Jose's portfolio: the Hoshi projects ([Hoshikopi](https://github.com/xtiannjose/Hoshikopi), [Hoshimono](https://github.com/xtiannjose/Hoshimono), [Hoshiask](https://github.com/xtiannjose/Hoshiask)) with screenshots and short case studies, plus a look at work built at iOne Resources (no links: that code is private).
+Christian Jose's portfolio: the Hoshi projects ([Hoshikopi](https://github.com/xtiannjose/Hoshikopi), [Hoshimono](https://github.com/xtiannjose/Hoshimono), [Hoshiask](https://github.com/xtiannjose/Hoshiask)) with screenshots and short case studies, plus a look at work built at iOne Resources (no links to the code, which is private).
 
 Next.js 16 (Cache Components), TypeScript, Tailwind CSS 4, Roboto Flex (ADR-0002) and Phosphor icons, with [Keystatic](https://keystatic.com) as the editor. Every page is prerendered; there is no database: content is JSON in `content/`.
 
 **How we work:** `docs/workflow/WORKFLOW.md`, from Hoshiflow, the owner's workflow kit, with this project's own part in `docs/CONTEXT.md`.
 
 ## Run it
+
+Needs Node 26 (`engines` in `package.json`): an older Node only prints an `EBADENGINE` warning, so check `node -v` first.
 
 ```bash
 npm install
@@ -44,7 +46,7 @@ CI (`.github/workflows/ci.yml`) runs the same Gitleaks scan, then lint, the docs
 Open `/keystatic` to add or change projects, company work, experience, the toolbox and site details, screenshots included.
 
 - **On your computer:** `npm run dev`, then http://127.0.0.1:3000/keystatic. Saving writes the files in `content/` and `public/shots/`; commit and push them like any change.
-- **On the live site:** https://cjose.dev/keystatic, after the one-time GitHub setup below. You sign in with GitHub, and only accounts with write access to this repository can save. Each save is a commit to `main`, which Vercel deploys once CI passes (Deployment Checks, under Deploy below).
+- **On the live site:** https://www.cjose.dev/keystatic, after the one-time GitHub setup below. You sign in with GitHub, and only accounts with write access to this repository can save. Each save is a commit to `main`, which Vercel deploys once CI passes (Deployment Checks, under Deploy below).
 
 Once you are signed in to the editor, pencil buttons appear on the site itself (beside the hero, each section label, each project and the case studies) and open that content's form; visitors never see them, and in `npm run dev` they always show.
 
@@ -53,13 +55,16 @@ Keystatic names screenshot files after their place in the form (`gallery/2/image
 ### One-time GitHub setup for the live editor
 
 1. Create `.env.local` with `NEXT_PUBLIC_KEYSTATIC_STORAGE=github`, run `npm run dev` and open http://127.0.0.1:3000/keystatic, then **Log in with GitHub**, which leads to Keystatic's setup page.
-2. Under **Deployed App URL** enter `https://cjose.dev` (this registers the live site's sign-in callback), leave the organization blank, and click **Create GitHub App**. On GitHub, confirm the app name and create it. Keystatic writes `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` and `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` to `.env`, which git ignores. Keep the two secrets out of the repository and out of chats.
-3. Install the new GitHub App on the Hoshinfo repository only (GitHub offers this right after creating it).
+2. Under **Deployed App URL** enter `https://www.cjose.dev` (this registers the live site's sign-in callback; www, because `cjose.dev` redirects there and Keystatic builds the callback from the address you sign in at), leave the organization blank, and click **Create GitHub App**. On GitHub, confirm the app name and create it. Keystatic writes `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` and `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` to `.env`, which git ignores. Keep the two secrets out of the repository and out of chats.
+3. Back on this computer, Keystatic shows "You've installed Keystatic!": click **Install GitHub App** and install it on the Hoshinfo repository only.
 4. Add the four variables to the Vercel project (Settings, Environment Variables, Production) and redeploy.
 5. Remove `NEXT_PUBLIC_KEYSTATIC_STORAGE` from `.env.local` to edit local files again.
 6. Delete `.env`: once the four variables are in Vercel, nothing on this computer needs them, and no `.env` with values stays here (`docs/CONTEXT.md` section 9).
 
-If the Deployed App URL was left blank, add `https://cjose.dev/api/keystatic/github/oauth/callback` as a callback URL in the app's settings on GitHub.
+If the Deployed App URL was left blank or set to `https://cjose.dev`, the app lacks the www callback, which Keystatic asks GitHub for when you sign in at www. To add it (an owner step):
+1. On GitHub, open Settings, Developer settings, GitHub Apps, then the app, and find its Callback URL.
+2. Add `https://www.cjose.dev/api/keystatic/github/oauth/callback`, keep the URLs already there, and save.
+3. Open https://www.cjose.dev/keystatic and click **Log in with GitHub**. It worked when GitHub's consent page or the editor appears.
 
 Until the variables are on Vercel, the live editor's API answers 404 and the rest of the site is unaffected.
 

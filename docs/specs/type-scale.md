@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Status | Built |
-| Updated | 2026-12-04 |
-| Related | F-4 (`docs/BACKLOG.md`), idea 15 of `docs/research/portfolio-look.md`, `src/app/globals.css`, every component in `src/components/` and `src/app/(site)/`, `eslint.config.mjs` |
+| Updated | 2026-12-06 |
+| Related | F-4 (`docs/archive/BACKLOG-DONE.md`), idea 15 of `docs/research/portfolio-look.md`, `src/app/globals.css`, every component in `src/components/` and `src/app/(site)/`, `eslint.config.mjs` |
 
 ## 1. Problem
 
@@ -71,3 +71,4 @@ Gaps inside one block (a heading to its text, a title to its cover, the 404 page
 | 2026-12-04 | Drafted with three approaches, A recommended | The last of F-4: the owner chose to build every idea of `docs/research/portfolio-look.md` |
 | 2026-12-04 | Approved as A; the middle spacing token is `group`, not `block` | The owner's choice; `block` clashes with `inline-block` |
 | 2026-12-04 | Built on `feature/f4-type-scale`. `label` carries no tracking: caps take `tracking-caps` wherever they are, so the mixed-case chips stay unspaced. The footer's links are `small`, not `label`, so they stay larger than the captions over them. The lint rule is in `eslint.config.mjs`, refuses every bracketed or parenthesised text value (the review pass found sizes in `rem`, `min()` and `length:` that a narrower rule let through), and has a unit test; the docs give no sample class, since Tailwind builds CSS from any it finds | Butterick: letterspace caps only; the captions and links kept apart by size |
+| 2026-12-06 | Related points at F-4 in `docs/archive/BACKLOG-DONE.md` instead of `docs/BACKLOG.md` | F-4 is archived |
