@@ -35,7 +35,7 @@ A bad deploy goes back first, with this owner step (agents have no Vercel access
 | --- | --- |
 | `npm run dev` | The site at http://localhost:3000 |
 | `npm run qa` | The **check command**, before every commit: lint, the docs checks (`check:docs`), the content check (`check:content`, `src/content/files.check.ts`), the unit tests (`test:unit`, Node's runner on `src/**/*.test.ts`), the production build (which type-checks), and `npm audit --omit=dev` at high (the production dependencies) |
-| `npm run qa:full` | The **full check**: `qa` plus `npm run test:e2e` (Playwright on the build; first time `npx playwright install chromium webkit`, as the `iphone` project runs WebKit) |
+| `npm run qa:full` | The **full check**: `qa` plus `npm run test:e2e` (Playwright on the build; first time `npx playwright install chromium webkit`, as the `iphone` and desktop `webkit` projects run WebKit) |
 
 CI also runs Lighthouse (mobile) on the home page and a case study against the budgets in `lighthouserc.json`.
 
