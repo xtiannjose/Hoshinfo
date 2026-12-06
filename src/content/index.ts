@@ -31,7 +31,7 @@ export type Tint = (typeof TINTS)[number];
 /** The JSON's tint, or slate when it is missing or unknown (an entry added by hand). */
 export const tintOf = (value: unknown): Tint => (TINTS.includes(value as Tint) ? (value as Tint) : "slate");
 
-/** An optional text field's words, or undefined when it is missing, null or only spaces (the editor writes ""). */
+/** An optional text field's words, or undefined when it is missing, null or only spaces (the editor leaves an empty field out; a hand edit may write ""). */
 export const written = (value: string | null | undefined) => value?.trim() || undefined;
 
 export type Project = {
@@ -57,7 +57,8 @@ export type Project = {
 };
 
 /** One row of a project's diagram: who uses it, the app, what it talks to. */
-export type Tier = { label: string; highlight: boolean; nodes: { name: string; detail: string; tech?: string }[] };
+// "What it does" is optional in the editor, which then leaves it out of the JSON (T-21).
+export type Tier = { label: string; highlight: boolean; nodes: { name: string; detail?: string; tech?: string }[] };
 
 /** Work done at iOne Resources: the code is the company's, so at most the live site is linked. */
 export type WorkItem = {
