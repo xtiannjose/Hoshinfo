@@ -30,6 +30,7 @@ CI (`.github/workflows/ci.yml`) runs the same Gitleaks scan, then lint, the docs
 | What | Where |
 | --- | --- |
 | Name, role, location, links, email, the hero's headline, the line under Selected work | `content/site.json` |
+| Editor fields a browser check holds to a shape | The footer's large name is sized for today's Your name: a different one needs new sizes in `src/components/site-footer.tsx` first. The Headline and its ending fit in three lines from 1280 px (`docs/specs/editorial-redesign.md`). The Site address stays https://www.cjose.dev (T-18). The other fields can change without a code change |
 | Experience, Toolbox | `content/experience.json`, `content/toolbox.json` |
 | Projects and case studies | `content/projects/<address>.json` |
 | The pages the browser checks and the sitemap list | every file in `content/projects/`, read by `e2e/site.spec.ts` and `src/app/sitemap.ts`: a new case study needs no other edit |

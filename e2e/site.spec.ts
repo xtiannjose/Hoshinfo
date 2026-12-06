@@ -3,10 +3,38 @@ import fs from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
+import { tintOf } from "../src/content/index.ts";
+
 // Every case study in content/projects/, as src/content/index.ts names them, so one added in the live
 // editor (a commit straight to main) is checked too.
 const caseStudies = fs.readdirSync("content/projects").filter((f) => f.endsWith(".json"));
 const pages = ["/", ...caseStudies.map((f) => `/projects/${f.slice(0, -".json".length)}`)];
+
+// Expected values come from the content files too, so an ordinary save in the editor keeps CI green (T-22, audit F-05).
+/** A content file, parsed; a broken one names itself, as the reader does. */
+const json = (file: string) => {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (e) {
+    throw new Error(`${file}: ${(e as Error).message}`, { cause: e });
+  }
+};
+const site = json("content/site.json");
+type Screen = { kind?: string; image: string; phone?: string | null };
+type ProjectFile = {
+  slug: string;
+  name: string;
+  live?: string | null;
+  code: string;
+  stack?: string[];
+  cover: Screen;
+  gallery?: Screen[];
+  architecture?: { label: string; nodes?: { name: string; tech?: string }[] }[];
+};
+const projects: ProjectFile[] = caseStudies.map((f) => ({ ...json(`content/projects/${f}`), slug: f.slice(0, -".json".length) }));
+/** The first case study that has what a test needs; with none, the test is skipped rather than failed. */
+const projectWith = (has: (project: ProjectFile) => boolean) => projects.find(has);
+const shotsOf = (project: ProjectFile, kind: "desktop" | "phone") => (project.gallery ?? []).filter((s) => (s.kind ?? "desktop") === kind);
 
 /** Scrolls the page through once, so lazy images have loaded before checks. */
 async function scrollThrough(page: Page) {
@@ -22,7 +50,7 @@ async function scrollThrough(page: Page) {
 test.describe("every page", () => {
   for (const path of pages) {
     test(`${path} loads without errors, sideways scroll or missing previews`, async ({ page }) => {
-      test.slow(); // four widths per page; Firefox needs the extra time
+      test.slow(); // four widths per page, and its preview and icon fetched
       const errors: string[] = [];
       // Safari reports a background prefetch (?_rsc=) that the next navigation cancels, sometimes as a
       // console error and sometimes as an uncaught one; neither is a fault in the page.
@@ -31,14 +59,22 @@ test.describe("every page", () => {
       page.on("console", (m) => m.type() === "error" && record(m.text()));
       for (const width of [1440, 768, 390, 360]) {
         await page.setViewportSize({ width, height: 800 });
-        // Firefox revalidates a page it has just loaded and reports 304 Not Modified.
-        expect([200, 304]).toContain((await page.goto(path))?.status());
+        // A browser may revalidate a page it has just loaded and get 304 Not Modified, so any answer below 400 is a page.
+        expect((await page.goto(path))?.status(), path).toBeLessThan(400);
         await scrollThrough(page);
         const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
         expect(scrollWidth, `page wider than ${width}px`).toBeLessThanOrEqual(width);
       }
       expect(errors).toEqual([]);
       await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
+      // The link preview and the icon load, not only their tags (T-22, audit QA-5, QA-7). The preview's tag names the
+      // live address (metadataBase), so its path is fetched from this server.
+      for (const [selector, attribute] of [['meta[property="og:image"]', "content"], ['link[rel="icon"]', "href"]]) {
+        const { pathname, search } = new URL((await page.locator(selector).first().getAttribute(attribute))!, "http://localhost");
+        const response = await page.request.get(pathname + search);
+        expect(response.status(), `${path}: ${selector}`).toBe(200);
+        expect(response.headers()["content-type"], `${path}: ${selector}`).toMatch(/^image\//);
+      }
       await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
       // cjose.dev answers with a 308 to www.cjose.dev, so the canonical address and og:url name www,
       // the address that serves the pages (T-18).
@@ -51,6 +87,8 @@ test.describe("every page", () => {
   for (const path of ["/foo", "/projects/does-not-exist"]) {
     test(`${path} is a 404 with a way back`, async ({ page }) => {
       expect((await page.goto(path))?.status()).toBe(404);
+      await expect(page).toHaveTitle(`Page not found | ${site.brand}`);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page could not be found");
       await expect(page.getByRole("link", { name: "Home page" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Skip to content" })).toBeAttached(); // the site's chrome
@@ -59,10 +97,11 @@ test.describe("every page", () => {
 });
 
 test.describe("accessibility (WCAG 2.2 AA)", () => {
+  // Every page and the 404 page: a blank alt or a low-contrast line on any case study fails here (T-22, audit DEV-10).
   for (const [theme, hour] of [["Day", 10], ["Night", 21]] as const) {
-    for (const path of ["/", "/projects/hoshikopi"]) {
+    for (const path of [...pages, "/projects/does-not-exist"]) {
       test(`${path} in ${theme}`, async ({ page }) => {
-        test.slow(); // axe on the full home page takes longer in Firefox
+        test.slow(); // axe on a whole page takes a while, the more so in WebKit
         await page.clock.setFixedTime(new Date(2026, 10, 19, hour));
         await page.goto(path);
         await scrollThrough(page);
@@ -90,14 +129,14 @@ test.describe("accessibility (WCAG 2.2 AA)", () => {
 
 test.describe("header", () => {
   test("columns: the sections, the profiles and Contact, which leads to the footer", async ({ page }) => {
-    await page.goto("/projects/hoshikopi");
+    await page.goto(pages[1] ?? "/");
     const header = page.getByRole("banner");
     const nav = header.getByRole("navigation", { name: "Main" });
     for (const [name, href] of [["Work", "/#work"], ["Experience", "/#experience"], ["Toolbox", "/#toolbox"]]) {
       await expect(nav.getByRole("link", { name })).toHaveAttribute("href", href);
     }
-    await expect(header.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", /^https:\/\/github\.com\//);
-    await expect(header.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", /^https:\/\/www\.linkedin\.com\//);
+    await expect(header.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", site.github);
+    await expect(header.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", site.linkedin);
     await expect(header.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "#contact");
   });
 
@@ -142,32 +181,34 @@ test.describe("header", () => {
     expect(await animation()).toBe("none");
   });
 
-  test("Day and Night follow the visitor's clock; the header shows Manila's time (on a phone, the footer), the switch the active theme; a pinned choice survives a reload", async ({
-    page,
-    isMobile,
-  }) => {
+  // Two tests where there was one with four claims (T-22, audit SLOP-16).
+  test("Day and Night follow the visitor's clock, and a choice pinned on the switch survives a reload", async ({ page }) => {
     const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
-    // Spaces normalised: the time may hold a narrow no-break space before AM or PM.
-    const shown = async () => (await page.getByRole(isMobile ? "contentinfo" : "banner").innerText()).replace(/\s+/g, " ");
-    const manila = (date: Date) =>
-      new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit" }).format(date).replace(/\s+/g, " ");
-    const morning = new Date(2026, 10, 19, 10);
-    await page.clock.setFixedTime(morning);
+    await page.clock.setFixedTime(new Date(2026, 10, 19, 10));
     await page.goto("/");
     expect(await theme()).toBe("day");
-    await expect.poll(shown).toContain(manila(morning));
-    expect(await shown()).not.toMatch(/· (Day|Night)/); // the switch shows the theme, not a phase beside the time
     await expect(page.getByRole("radio", { name: "Auto" })).toBeChecked();
-    const evening = new Date(2026, 10, 19, 20);
-    await page.clock.setFixedTime(evening);
+    await page.clock.setFixedTime(new Date(2026, 10, 19, 20));
     await page.reload();
     expect(await theme()).toBe("night");
-    await expect.poll(shown).toContain(manila(evening));
     await page.getByTitle("Day").click();
     await expect(page.getByRole("radio", { name: "Day" })).toBeChecked();
     await page.reload();
     expect(await theme()).toBe("day");
     await expect(page.getByRole("radio", { name: "Day" })).toBeChecked();
+  });
+
+  test("the header shows Manila's time (on a phone, the footer), with no phase beside it", async ({ page, isMobile }) => {
+    // Spaces normalised: the time may hold a narrow no-break space before AM or PM.
+    const shown = async () => (await page.getByRole(isMobile ? "contentinfo" : "banner").innerText()).replace(/\s+/g, " ");
+    const manila = (date: Date) =>
+      new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit" }).format(date).replace(/\s+/g, " ");
+    for (const time of [new Date(2026, 10, 19, 10), new Date(2026, 10, 19, 20)]) {
+      await page.clock.setFixedTime(time);
+      await page.goto("/");
+      await expect.poll(shown).toContain(manila(time));
+      expect(await shown()).not.toMatch(/· (Day|Night)/); // the switch shows the theme, not a phase beside the time
+    }
   });
 });
 
@@ -190,7 +231,8 @@ test("fonts: Roboto Flex alone, served from the site itself (ADR-0002)", async (
 });
 
 test("case studies: the way back leads to Selected work, and the text is in Roboto Flex", async ({ page }) => {
-  await page.goto("/projects/hoshikopi");
+  test.skip(!pages[1], "no case study");
+  await page.goto(pages[1]);
   await expect(page.getByRole("link", { name: "All projects" })).toHaveAttribute("href", "/#work");
   const family = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontFamily);
   expect(await family("h1")).toContain("Roboto Flex");
@@ -198,11 +240,10 @@ test("case studies: the way back leads to Selected work, and the text is in Robo
 });
 
 test("case studies: each screenshot in A closer look shows its phone version in the corner", async ({ page }) => {
-  type Screen = { kind?: string; phone?: string | null };
-  const gallery: Screen[] = JSON.parse(fs.readFileSync("content/projects/hoshikopi.json", "utf8")).gallery;
-  const phones = gallery.filter((shot) => (shot.kind ?? "desktop") === "desktop" && shot.phone).length;
-  expect(phones).toBeGreaterThan(0);
-  await page.goto("/projects/hoshikopi");
+  const project = projectWith((p) => shotsOf(p, "desktop").some((s) => s.phone));
+  test.skip(!project, "no case study has a desktop screenshot with its phone version");
+  const phones = shotsOf(project!, "desktop").filter((s) => s.phone).length;
+  await page.goto(`/projects/${project!.slug}`);
   await scrollThrough(page);
   const closer = page.locator("section", { has: page.getByRole("heading", { name: "A closer look" }) });
   const insets = closer.getByRole("img", { name: /, on a phone$/ });
@@ -213,9 +254,13 @@ test("case studies: each screenshot in A closer look shows its phone version in 
 test.describe("case study in the home page's language", () => {
   test("from 1280 px each section's label sits left of its content, as on the home page", async ({ page, isMobile }) => {
     test.skip(isMobile, "on a phone the label sits above its content");
+    // A case study with A closer look if there is one; only that section depends on it.
+    const project = projectWith((p) => shotsOf(p, "desktop").length > 0) ?? projects[0];
+    test.skip(!project, "no case study");
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/projects/hoshikopi");
-    for (const id of ["overview", "closer", "phones", "next"]) {
+    await page.goto(`/projects/${project!.slug}`);
+    const closer = shotsOf(project!, "desktop").length > 0 ? ["closer"] : [];
+    for (const id of ["overview", ...closer, "phones", ...(projects.length > 1 ? ["next"] : [])]) {
       const label = await page.locator(`#${id}-title`).boundingBox();
       const content = await page.locator(`#${id} > div`).last().boundingBox();
       expect(label!.x + label!.width, `${id}: the label ends before its content starts`).toBeLessThan(content!.x);
@@ -223,16 +268,44 @@ test.describe("case study in the home page's language", () => {
   });
 
   test("the top has the home page's labels and the cover on its tint; Live site and Code are text links", async ({ page }) => {
-    await page.goto("/projects/hoshikopi");
-    await expect(page.locator("main header").getByRole("list", { name: "Labels" })).toBeVisible();
+    // A case study with a live site if there is one; only the Live link depends on it.
+    const project = projectWith((p) => Boolean(p.live)) ?? projects[0];
+    test.skip(!project, "no case study");
+    await page.goto(`/projects/${project!.slug}`);
+    // The home page's labels, from the file: the kind, up to three tools, then Live (T-22, audit EGM-CD-8).
+    await expect(page.locator("main header").getByRole("list", { name: "Labels" }).getByRole("listitem")).toHaveText([
+      "Personal",
+      ...(project!.stack ?? []).slice(0, 3),
+      ...(project!.live ? ["Live"] : []),
+    ]);
     await expect(page.locator('main figure [style*="--tint-"]').first()).toBeVisible();
+    // The cover is still fetched first, as the page's largest paint: preloaded, or eager with a high fetch priority.
+    const fetchedFirst = await page.evaluate((src) => {
+      const preloaded = [...document.querySelectorAll('link[rel="preload"][as="image"]')].some((link) =>
+        (link.getAttribute("imagesrcset") ?? link.getAttribute("href") ?? "").includes(encodeURIComponent(src)),
+      );
+      const img = document.querySelector("main figure img");
+      return preloaded || (img?.getAttribute("fetchpriority") === "high" && img.getAttribute("loading") !== "lazy");
+    }, project!.cover.image);
+    expect(fetchedFirst, "the cover is preloaded or fetched with high priority").toBe(true);
     const overview = page.locator("#overview");
-    for (const name of [/^Live site/, /^Code/]) {
+    for (const name of [...(project!.live ? [/^Live site/] : []), /^Code/]) {
       const link = overview.getByRole("link", { name });
       await expect(link).toHaveAttribute("href", /^https:\/\//);
       expect(await link.evaluate((el) => getComputedStyle(el).borderRadius)).toBe("0px"); // not a pill
     }
-    await expect(overview.getByRole("list", { name: "Built with" }).getByRole("listitem")).not.toHaveCount(0);
+    await expect(overview.getByRole("list", { name: "Built with" }).getByRole("listitem")).toHaveText(project!.stack ?? []);
+  });
+
+  test("every case study links its live site, if it has one, and its code, as its file says", async ({ page }) => {
+    for (const { slug, live, code } of projects) {
+      await page.goto(`/projects/${slug}`);
+      const overview = page.locator("#overview");
+      const liveLink = overview.getByRole("link", { name: /^Live site/ });
+      if (live) await expect(liveLink, slug).toHaveAttribute("href", live);
+      else await expect(liveLink, slug).toHaveCount(0);
+      await expect(overview.getByRole("link", { name: /^Code/ }), slug).toHaveAttribute("href", code);
+    }
   });
 
   test("My role, The problem and Outcome show only once written in the editor", async ({ page }) => {
@@ -248,30 +321,44 @@ test.describe("case study in the home page's language", () => {
 
   test("On a phone: each phone beside its caption, two across from 640 px", async ({ page, isMobile }) => {
     test.skip(isMobile, "the test sets its own width");
+    // The row holds the main phone screenshot, then the gallery's phone ones.
+    const project = projectWith((p) => shotsOf(p, "phone").length >= 1);
+    test.skip(!project, "no case study has a second phone screenshot");
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/projects/hoshikopi");
+    await page.goto(`/projects/${project!.slug}`);
     const figures = page.locator("#phones figure");
     const first = await figures.nth(0).boundingBox();
     const second = await figures.nth(1).boundingBox();
     expect(Math.round(second!.y)).toBe(Math.round(first!.y)); // side by side
+    // The row is full: the second phone ends where the section's content ends (T-22, audit EGM-CD-4).
+    const content = await page.locator("#phones > div").last().boundingBox();
+    expect(Math.abs(second!.x + second!.width - (content!.x + content!.width))).toBeLessThanOrEqual(2);
     const image = await figures.nth(0).locator("img").boundingBox();
     const caption = await figures.nth(0).locator("figcaption").boundingBox();
     expect(caption!.x).toBeGreaterThan(image!.x + image!.width); // the caption beside its phone
+    await page.setViewportSize({ width: 640, height: 800 }); // still two across from 640 px
+    expect(Math.round((await figures.nth(1).boundingBox())!.y)).toBe(Math.round((await figures.nth(0).boundingBox())!.y));
   });
 });
 
-test("case studies show How it fits together: numbered tiers, plain words, technical names", async ({ page }) => {
-  await page.goto("/projects/hoshiask");
+test("case studies show How it fits together: the file's tiers in order, and a part with its technical name", async ({ page }) => {
+  const project = projectWith((p) => (p.architecture ?? []).length > 0);
+  test.skip(!project, "no case study has a diagram");
+  await page.goto(`/projects/${project!.slug}`);
   const diagram = page.locator("section[aria-labelledby=architecture-title]");
   await expect(diagram.getByRole("heading", { level: 2 })).toHaveText("How it fits together");
   // The tier numbers are hidden from screen readers, so the headings' names are the words alone.
   const tiers = diagram.getByRole("heading", { level: 3 });
-  await expect(tiers).toHaveCount(3);
-  for (const [i, name] of ["People who use it", "The help desk", "What the website relies on"].entries()) {
-    await expect(tiers.nth(i)).toHaveAccessibleName(name);
+  const expected = project!.architecture!.map((tier) => tier.label);
+  await expect(tiers).toHaveCount(expected.length);
+  for (const [i, name] of expected.entries()) await expect(tiers.nth(i)).toHaveAccessibleName(name);
+  const part = project!.architecture!.flatMap((tier) => tier.nodes ?? []).find((node) => node.tech);
+  if (part) {
+    await expect(diagram.getByText(part.name, { exact: true }).first()).toBeVisible();
+    // The technical name, small, after a "Built with" that only screen readers hear; matched whole, so a part's
+    // description that mentions the name cannot stand in for it.
+    await expect(diagram.getByText(`Built with ${part.tech}`, { exact: true }).first()).toBeVisible();
   }
-  await expect(diagram.getByText("Database", { exact: true })).toBeVisible();
-  await expect(diagram.getByText("PostgreSQL 16")).toBeVisible(); // the technical name, small
 });
 
 test.describe("hero", () => {
@@ -279,7 +366,7 @@ test.describe("hero", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
     const h1 = page.getByRole("heading", { level: 1 });
-    await expect(h1).toHaveText("From first sketch to production.");
+    await expect(h1).toHaveText(`${site.headline} ${site.headlineEmphasis}`);
     const lines = await h1.evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
     expect(lines).toBeLessThanOrEqual(3.05);
     await expect(page.locator("h1 + *")).toHaveCount(0);
@@ -295,7 +382,7 @@ test.describe("hero", () => {
     // delayed the home page's by about 0.85 s on a slow phone (T-20, audit F-02). Every animation is held at
     // its first frame; then each element that settles in, and the page's largest parts, must be visible with
     // their ancestors (checkVisibility counts an ancestor at opacity 0).
-    const tops = { "/": ["h1"], "/projects/hoshikopi": ["h1", "main figure"] };
+    const tops = { "/": ["h1"], ...(pages[1] ? { [pages[1]]: ["h1", "main figure"] } : {}) };
     for (const [path, largest] of Object.entries(tops)) {
       await page.goto(path);
       const first = await page.evaluate((largest) => {
@@ -394,16 +481,17 @@ test("the footer's name runs nearly edge to edge: one line from 640 px, two on a
 });
 
 test("a case study ends with the next one as its cover, with room above the footer", async ({ page }) => {
-  await page.goto("/projects/hoshikopi");
+  test.skip(projects.length < 2, "one case study has no next one");
+  await page.goto(pages[1]);
   const next = page.getByRole("link", { name: /^Next project: / });
-  await expect(next).toHaveAttribute("href", /^\/projects\/(?!hoshikopi$)/);
+  await expect(next).toHaveAttribute("href", new RegExp(`^/projects/(?!${projects[0].slug}$)`));
   await expect(next.locator('[style*="--tint-"] img').first()).toBeAttached(); // its cover, screen on its backdrop
   const end = await next.boundingBox(); // the room is between its cover and the footer
   const footer = await page.locator("footer").boundingBox();
   expect((footer?.y ?? 0) - ((end?.y ?? 0) + (end?.height ?? 0))).toBeGreaterThanOrEqual(48);
 });
 
-test("paragraphs wrap so their last line is never one lone word, where the browser can", async ({ page }) => {
+test("paragraphs use text-wrap: pretty where the browser supports it", async ({ page }) => {
   await page.goto("/");
   const wrap = await page.evaluate(() =>
     CSS.supports("text-wrap", "pretty") ? getComputedStyle(document.querySelector("main p")!).textWrapStyle : "unsupported",
@@ -437,6 +525,15 @@ test.describe("covers and labels", () => {
     const label = await page.locator("#work-title").boundingBox();
     expect(label?.y ?? -1).toBeGreaterThanOrEqual(0);
     expect(label?.y ?? 1000).toBeLessThan(100);
+    // The case study's labels stay in view the same way (T-22, audit EGM-CD-8).
+    const project = projectWith((p) => shotsOf(p, "desktop").length > 0);
+    if (!project) return;
+    await page.goto(`/projects/${project.slug}`);
+    const closer = await page.locator("#closer").boundingBox();
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), (closer?.y ?? 0) + (closer?.height ?? 0) / 2);
+    const closerLabel = await page.locator("#closer-title").boundingBox();
+    expect(closerLabel?.y ?? -1).toBeGreaterThanOrEqual(0);
+    expect(closerLabel?.y ?? 1000).toBeLessThan(100);
   });
 
   test("below 640 px a cover with a phone screen shows that screen alone; wider, the desktop one with the phone over its corner", async ({
@@ -444,16 +541,22 @@ test.describe("covers and labels", () => {
     isMobile,
   }) => {
     test.skip(isMobile, "the test sets its own widths");
-    const main = page.locator("#hoshikopi picture img");
-    const inset = page.locator("#hoshikopi picture + img");
+    const project = projectWith((p) => Boolean(p.cover.phone));
+    test.skip(!project, "no cover has a phone screen");
+    const main = page.locator(`[id="${project!.slug}"] picture img`);
+    const inset = page.locator(`[id="${project!.slug}"] picture + img`);
     const shown = () => main.evaluate((img: HTMLImageElement) => decodeURIComponent(img.currentSrc));
+    const fetched: string[] = [];
+    page.on("request", (request) => fetched.push(decodeURIComponent(request.url())));
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto("/");
     await main.scrollIntoViewIfNeeded();
-    await expect.poll(shown).toContain("/shots/hoshikopi/cover/phone.png");
+    await expect.poll(shown).toContain(project!.cover.phone!);
     await expect(inset).toBeHidden();
+    // Only that file is fetched, not the desktop screen as well (T-22, audit EGM-CD-7).
+    expect(fetched.filter((url) => url.includes(project!.cover.image))).toEqual([]);
     await page.setViewportSize({ width: 1280, height: 800 });
-    await expect.poll(shown).toContain("/shots/hoshikopi/cover/image.png");
+    await expect.poll(shown).toContain(project!.cover.image);
     await expect(inset).toBeVisible();
   });
 
@@ -461,9 +564,10 @@ test.describe("covers and labels", () => {
     await page.goto("/");
     for (const dir of ["content/projects", "content/work"]) {
       for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {
-        const { tint = "slate" } = JSON.parse(fs.readFileSync(`${dir}/${file}`, "utf8"));
+        // The colour the reader picks: an unknown or missing one falls back to slate on purpose (T-22, audit QA-9).
+        const tint = tintOf(json(`${dir}/${file}`).tint);
         const slug = file.slice(0, -".json".length);
-        const [shown, expected] = await page.locator(`#${slug} [style*="--tint-"]`).evaluate(
+        const [shown, expected] = await page.locator(`[id="${slug}"] [style*="--tint-"]`).evaluate(
           (el, name) => [getComputedStyle(el).backgroundColor, el.style.background.includes(`--tint-${name})`)],
           tint,
         );
@@ -475,7 +579,7 @@ test.describe("covers and labels", () => {
 
   test("in Night the covers' screens are dimmed a little and edged in light; by day they are left alone", async ({ page }) => {
     const look = () =>
-      page.locator("#hoshiask .cover-shot").evaluate((el) => {
+      page.locator("#work .cover-shot").first().evaluate((el) => {
         const style = getComputedStyle(el);
         return { filter: style.filter, outline: style.outlineStyle };
       });
@@ -508,21 +612,30 @@ test("selected work: the iOne projects first, then mine, each with its links", a
     ...companies.flatMap((c) => companyWork.filter((item) => item.company === c).map((item) => item.name)),
     ...read("content/projects").map((item) => item.name),
   ]);
-  for (const slug of ["hoshikopi", "hoshimono", "hoshiask"]) {
-    const item = work.locator(`#${slug}`);
+  for (const { slug } of projects) {
+    const item = work.locator(`[id="${slug}"]`);
     await expect(item.getByRole("link", { name: "Case study", exact: true })).toHaveAttribute("href", `/projects/${slug}`);
     await expect(item.getByRole("link", { name: /case study$/ }).first()).toHaveAttribute("href", `/projects/${slug}`); // the cover
   }
-  await expect(work.locator("#hoshikopi").getByRole("link", { name: "Live", exact: true })).toHaveAttribute("href", /^https:\/\//);
-  await expect(work.locator("#ione-helpdesk").getByRole("link", { name: "Live", exact: true })).toHaveAttribute("href", "https://ionesupport.net");
-  for (const slug of ["ione-website", "ione-helpdesk"]) await expect(work.locator(`#${slug}`)).toContainText("Company code, kept private");
-  // Labels: the kind (with its icon), up to three tools from the stack, then Live for a live site.
-  for (const [slug, kind, file] of [
-    ["hoshikopi", "Personal", "content/projects/hoshikopi.json"],
-    ["ione-helpdesk", "iOne Resources", "content/work/ione-helpdesk.json"],
-  ]) {
-    const { stack, live }: { stack: string[]; live?: string | null } = JSON.parse(fs.readFileSync(file, "utf8"));
-    const labels = work.locator(`#${slug}`).getByRole("list", { name: "Labels" }).getByRole("listitem");
+  // Every entry: its Live link from its file (or none), and its labels: the kind (with its icon), up to three
+  // tools from the stack, then Live for a live site.
+  const entries = [
+    ...projects.map((p) => ({ ...p, kind: "Personal" })),
+    ...fs
+      .readdirSync("content/work")
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => {
+        const item = json(`content/work/${f}`);
+        return { ...item, slug: f.slice(0, -".json".length), kind: item.company };
+      }),
+  ];
+  for (const { slug, kind, stack = [], live } of entries) {
+    const item = work.locator(`[id="${slug}"]`);
+    const liveLink = item.getByRole("link", { name: "Live", exact: true });
+    if (live) await expect(liveLink, `${slug}: Live`).toHaveAttribute("href", live);
+    else await expect(liveLink, `${slug}: no Live link`).toHaveCount(0);
+    if (kind !== "Personal") await expect(item).toContainText("Company code, kept private");
+    const labels = item.getByRole("list", { name: "Labels" }).getByRole("listitem");
     await expect(labels).toHaveText([kind, ...stack.slice(0, 3), ...(live ? ["Live"] : [])]);
     await expect(labels.first().locator("svg")).toHaveCount(1);
   }
@@ -548,26 +661,25 @@ test("home sections: the label on the left from 1280 px, one column at 375 px", 
     }
   }
   // Experience's line: the earliest year to the latest, or Now, from the periods in content/experience.json (careerSpan).
-  await expect(page.locator("#experience > div:first-child > p")).toHaveText(/^\d{4} - (\d{4}|Now)$/);
+  await expect(page.locator("#experience > div:first-child > p")).toHaveText(/^\d{4} - (\d{4}|now|present)$/i); // careerSpan takes Now or Present
 });
 
 test("contact: the footer holds the page's one email link, the year and the moon's credit", async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 10, 19, 10));
-  for (const path of ["/", "/projects/hoshikopi"]) {
+  for (const path of pages.slice(0, 2)) {
     await page.goto(path);
     await expect(page.locator('a[href^="mailto:"]')).toHaveCount(1);
     const footer = page.locator("footer#contact");
     const mail = footer.locator('a[href^="mailto:"]');
     await expect(mail).toHaveAttribute("href", /^mailto:[^@\s]+@[^@\s]+\.\w+$/);
     expect(`mailto:${(await mail.innerText()).trim()}`).toBe(await mail.getAttribute("href")); // shown as the address
-    await expect(footer).toContainText("© 2026 Christian Jose"); // filled in after hydration, never at build time
+    await expect(footer).toContainText(`© 2026 ${site.name}`); // filled in after hydration, never at build time
     await expect(footer).toContainText("Moon: NASA's Scientific Visualization Studio");
-    await expect(footer).not.toContainText("Have a project in mind?");
   }
 });
 
 test("back to top: a round button once the header is out of view, which brings the header back", async ({ page }) => {
-  for (const path of ["/", "/projects/hoshikopi"]) {
+  for (const path of pages.slice(0, 2)) {
     await page.goto(path);
     const button = page.getByRole("link", { name: "Back to top" });
     await expect(button).toBeHidden(); // out of sight, the tab order and screen readers at the top
@@ -617,6 +729,22 @@ test("a click to another page lands at its top with the header in view, not part
   await expect(page.getByRole("banner")).toBeInViewport();
 });
 
+test("every in-page link leads to a section that exists", async ({ page }) => {
+  // Renaming a work entry's Address in the editor, or a typo in an Experience link, left a link to nowhere (T-22, audit QA-6).
+  const idsOn = () => page.evaluate(() => [...document.querySelectorAll("[id]")].map((el) => el.id));
+  await page.goto("/");
+  const home = await idsOn();
+  for (const path of pages) {
+    await page.goto(path);
+    const ids = await idsOn();
+    const hrefs = await page.evaluate(() => [...document.querySelectorAll('a[href^="#"], a[href^="/#"]')].map((a) => a.getAttribute("href")!));
+    for (const href of new Set(hrefs)) {
+      const [targets, id] = href.startsWith("/#") ? [home, href.slice(2)] : [ids, href.slice(1)];
+      if (id !== "top") expect(targets, `${path}: ${href}`).toContain(id); // #top is the page's own top
+    }
+  }
+});
+
 test("edit pencils: hidden from visitors, shown to the signed-in owner", async ({ page, context }) => {
   const pencils = page.locator('a[href^="/keystatic/"]');
   await page.goto("/");
@@ -626,12 +754,15 @@ test("edit pencils: hidden from visitors, shown to the signed-in owner", async (
   await expect(page.getByRole("link", { name: "Edit experience" })).toHaveAttribute("href", "/keystatic/singleton/experience");
 });
 
-test("the editor loads none of the site's styles", async ({ request }) => {
+test("the editor answers, and loads none of the site's styles", async ({ request }) => {
   // Both share the root layout's font file; the site's own stylesheet (its tokens, Tailwind's reset)
   // must stay off the editor, or it would restyle Keystatic. The build inlines CSS in <style> tags
-  // (experimental.inlineCss, next.config.ts), so both those and any linked sheets count.
+  // (experimental.inlineCss, next.config.ts), so both those and any linked sheets count. An error page
+  // has none of the site's styles either, so the status is checked first (T-22, audit QA-7).
   const sheets = async (path: string) => {
-    const html = await (await request.get(path)).text();
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    const html = await response.text();
     const hrefs = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
     const inline = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]);
     return [...inline, ...(await Promise.all(hrefs.map(async (href) => (await request.get(href)).text())))];
@@ -642,11 +773,11 @@ test("the editor loads none of the site's styles", async ({ request }) => {
 });
 
 test("security headers: strict policy on the site, framing blocked on the editor", async ({ request }) => {
-  const site = (await request.get("/")).headers();
-  expect(site["content-security-policy"]).toContain("frame-ancestors 'none'");
-  expect(site["content-security-policy"]).toContain("connect-src 'self'");
-  expect(site["content-security-policy"]).not.toContain("vercel.live"); // the toolbar is for previews only
-  expect(site["x-content-type-options"]).toBe("nosniff");
+  const headers = (await request.get("/")).headers();
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(headers["content-security-policy"]).toContain("connect-src 'self'");
+  expect(headers["content-security-policy"]).not.toContain("vercel.live"); // the toolbar is for previews only
+  expect(headers["x-content-type-options"]).toBe("nosniff");
   const editor = (await request.get("/keystatic")).headers();
   expect(editor["content-security-policy"]).toBe("frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
   expect(editor["x-frame-options"]).toBe("DENY");
@@ -660,8 +791,9 @@ test("no console warning about the Permissions-Policy, which Chromium logs for a
 });
 
 test("robots.txt and the sitemap list the case studies, not the editor", async ({ request }) => {
+  // On the site's own address, as content/site.json names it (T-22, audit QA-9).
   const robots = await (await request.get("/robots.txt")).text();
-  expect(robots).toContain("Disallow: /keystatic");
+  for (const line of ["Disallow: /keystatic", "Disallow: /api/", `Sitemap: ${new URL("/sitemap.xml", site.url)}`]) expect(robots).toContain(line);
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  for (const path of pages.slice(1)) expect(sitemap).toContain(path);
+  for (const path of pages) expect(sitemap, path).toContain(`<loc>${new URL(path, site.url)}</loc>`);
 });

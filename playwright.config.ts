@@ -10,12 +10,13 @@ export default defineConfig({
   retries: 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: { baseURL: "http://localhost:3000", trace: "retain-on-failure" },
-  // Desktop Chrome, and Safari's engine on an iPhone (where most phone visitors are). For Firefox and
-  // desktop Safari too, add { name: "firefox", use: devices["Desktop Firefox"] } and
-  // { name: "webkit", use: devices["Desktop Safari"] } and run `npx playwright install firefox` (WebKit is already installed for the iphone project).
+  // Desktop Chrome, Safari's engine on an iPhone (where most phone visitors are), and desktop Safari, so the
+  // wide-screen tests also run in WebKit (T-22, audit QA-8). For Firefox too, add
+  // { name: "firefox", use: devices["Desktop Firefox"] } and run `npx playwright install firefox`.
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "iphone", use: { ...devices["iPhone 15"] } },
+    { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
   webServer: { command: "npm run start", url: "http://localhost:3000", reuseExistingServer: !process.env.CI, timeout: 120_000 },
 });
