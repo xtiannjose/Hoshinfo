@@ -21,7 +21,13 @@ Next.js 16.5 with Cache Components (`next.config.ts`), React 19, TypeScript, Tai
 | Built from | the working tree | `main`, by Vercel |
 | Editor saves | files in `content/` and `public/shots/`, committed like any change | a commit to `main` per save |
 
-The **host** is Vercel. Its Deployment Checks are on (Settings, Build and Deployment, Deployment Checks; confirmed 2026-12-03), so a production deploy goes live only after CI's "Lint, build and browser tests" job passes. A bad deploy goes back first with Instant Rollback on the project's Production Deployment tile, an owner step (agents have no Vercel access), then a revert pull request (`docs/workflow/WORKFLOW.md` section 4, step 9). After a rollback Vercel stops promoting new production deploys, so once the revert is merged the owner promotes its deploy (Manage on the same tile, then Confirm). The site needs no settings; the live editor needs the four Keystatic variables, which live in the Vercel project, never in git (a git-ignored `.env` holds them only during the editor's one-time setup, `README.md`).
+The **host** is Vercel. Its Deployment Checks are on (Settings, Build and Deployment, Deployment Checks; confirmed 2026-12-03), so a production deploy goes live only after CI's "Lint, build and browser tests" job passes. The site needs no settings; the live editor needs the four Keystatic variables, which live in the Vercel project, never in git (a git-ignored `.env` holds them only during the editor's one-time setup, `README.md`).
+
+A bad deploy goes back first, with this owner step (agents have no Vercel access; the labels are from https://vercel.com/docs/instant-rollback), then a revert pull request (`docs/workflow/WORKFLOW.md` section 4, step 9):
+1. In Vercel, open the project's overview page and click **Instant Rollback** on the Production Deployment tile.
+2. The dialog shows the current production deployment and the one to go back to: the previous production deployment, or on a Pro plan any earlier one through **Choose another deployment**. Pick the last one made before the bad merge (`git log --first-parent --oneline main` lists the merges in order), click **Continue**, then **Confirm Rollback**.
+3. It worked when Vercel confirms the rollback, the tile marks the rolled-back commit and shows a **Manage** button, and https://www.cjose.dev serves the older version.
+4. From now on Vercel promotes no new production deploy, so neither the revert nor an editor save goes live by itself. Once the revert is merged, click **Manage** on the same tile, select the newest deployment of `main` (it holds the revert and any editor save since), and click **Confirm**. The site then serves it, and new deploys go live after CI again.
 
 ## 4. Commands
 
