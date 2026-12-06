@@ -13,7 +13,7 @@ function refused(classes: string) {
 }
 
 test("a text value of its own, or Tailwind's own size, is refused", () => {
-  for (const own of ["text-sm", "p-2 text-xl", "md:text-5xl", "text-base", "text-xs", "max-sm:text-[19px]", "text-[.9rem]", "text-[length:15px]", "text-[min(5vw,3rem)]", "text-(length:--x)", "text-[#fff]"]) {
+  for (const own of ["text-sm", "p-2 text-xl", "md:text-5xl", "text-base", "text-xs", "max-sm:text-[19px]", "text-[.9rem]", "text-[length:15px]", "text-[min(5vw,3rem)]", "text-(length:--x)", "text-[#fff]", "!text-[19px]", "md:!text-sm"]) {
     assert.ok(refused(own), own);
   }
 });

@@ -3,9 +3,9 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 // A text value of its own (any bracketed or parenthesised text- value, which Tailwind may read as a size) or one of
-// Tailwind's own size names: the type scale's six steps and the colour tokens in src/app/globals.css are the only
-// values (F-4, docs/specs/type-scale.md). Written without a sample class, since Tailwind builds CSS from any it finds.
-const ownValue = String.raw`/(^|[\s:])text-([[(]|(xs|sm|base|lg|[2-9]?xl)(?![\w-]))/`;
+// Tailwind's own size names, with or without Tailwind 4's leading ! for important (T-22): the type scale's six steps
+// and the colour tokens in src/app/globals.css are the only values (F-4, docs/specs/type-scale.md). Written without a sample class, since Tailwind builds CSS from any it finds.
+const ownValue = String.raw`/(^|[\s:!])text-([[(]|(xs|sm|base|lg|[2-9]?xl)(?![\w-]))/`;
 const message = "Use a step of the type scale (text-display to text-label) or a colour token from src/app/globals.css.";
 export const typeScaleRule = [
   "error",
