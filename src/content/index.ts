@@ -263,12 +263,12 @@ export const usedIn = (tool: string, items: { name: string; stack: string[] }[])
   items.filter((item) => item.stack.some((entry) => entry === tool || entry.startsWith(`${tool} `))).map((item) => item.name);
 
 /**
- * Experience's line, e.g. "2022 - Now": the earliest year in any period to the latest, or to an end with no
- * year ("Now"), whatever order the roles are in; the editor does not keep them in order (T-21). A period's two
- * ends may be joined by a hyphen or an en dash, with any spacing.
+ * Experience's line, e.g. "2022 - Now": the earliest year in any period to the latest, or to "Now" (or "Present")
+ * when a role ends so, whatever order the roles are in; the editor does not keep them in order (T-21). A period's
+ * two ends may be joined by a hyphen or an en dash, with any spacing; a hyphen inside a note such as "(co-op)" is not an end.
  */
 export function careerSpan(periods: string[]): string | undefined {
   const years = periods.flatMap((period) => period.match(/\d{4}/g) ?? []).map(Number);
-  const ongoing = periods.map((period) => period.split(/\s*[-\u2013]\s*/).at(-1)?.trim()).find((end) => end && !/\d{4}/.test(end));
+  const ongoing = periods.map((period) => period.split(/\s*[-\u2013]\s*/).at(-1)?.trim()).find((end) => end && /^(now|present)$/i.test(end));
   return years.length ? `${Math.min(...years)} - ${ongoing ?? Math.max(...years)}` : undefined;
 }

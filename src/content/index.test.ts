@@ -97,6 +97,9 @@ test("careerSpan: the earliest year to the latest, or to Now, whatever order the
   assert.equal(careerSpan(["May - Aug 2022", "Feb - May 2025", "Jan 2027 - Now"]), "2022 - Now");
   assert.equal(careerSpan(["Feb - May 2025", "May - Aug 2022"]), "2022 - 2025");
   assert.equal(careerSpan(["2019 \u2013 2021"]), "2019 - 2021");
+  // A note with a hyphen is not an end: "Jun - Aug 2021 (co-op)" once gave "2021 - op)".
+  assert.equal(careerSpan(["2024 - 2025", "Jun - Aug 2021 (co-op)"]), "2021 - 2025");
+  assert.equal(careerSpan(["Feb - May 2025 (part-time)", "Nov 2025 - Present"]), "2025 - Present");
   assert.equal(careerSpan([]), undefined);
 });
 
