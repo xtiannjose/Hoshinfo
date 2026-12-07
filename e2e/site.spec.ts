@@ -427,6 +427,34 @@ test("fonts: Roboto Flex alone, served from the site itself (ADR-0002)", async (
   expect(google).toEqual([]);
 });
 
+test("the Toolbox keeps each project's name on one line", async ({ page }) => {
+  // "iOne website" broke after "iOne" and read as two items (audit UX-15).
+  const workNames = fs.readdirSync("content/work").filter((f) => f.endsWith(".json")).map((f) => json(`content/work/${f}`).name as string);
+  const names = [...projects.map((p) => p.name), ...workNames];
+  for (const width of [375, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const broken = await page.locator("#toolbox").evaluate((toolbox, names) => {
+      const found: string[] = [];
+      const walker = document.createTreeWalker(toolbox, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = node.textContent ?? "";
+        for (const name of names) {
+          for (let at = text.indexOf(name); at >= 0; at = text.indexOf(name, at + 1)) {
+            const range = document.createRange();
+            range.setStart(node, at);
+            range.setEnd(node, at + name.length);
+            const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+            if (tops.size > 1) found.push(name);
+          }
+        }
+      }
+      return found;
+    }, names);
+    expect(broken, `at ${width} px`).toEqual([]);
+  }
+});
+
 test("case studies: the way back leads to Selected work, and the text is in Roboto Flex", async ({ page }) => {
   test.skip(!pages[1], "no case study");
   await page.goto(pages[1]);

@@ -328,7 +328,17 @@ function Toolbox({ groups, items }: { groups: { group: string; tools: string[] }
                 return (
                   <li key={tool}>
                     <p className="text-lead">{tool}</p>
-                    {where.length > 0 && <p className="mt-0.5 text-small leading-snug text-muted">{where.join(", ")}</p>}
+                    {/* Each name kept whole, so "iOne website" never breaks into what reads as two (audit UX-15). */}
+                    {where.length > 0 && (
+                      <p className="mt-0.5 text-small leading-snug text-muted">
+                        {where.map((name, i) => (
+                          <span key={name}>
+                            <span className="whitespace-nowrap">{name}</span>
+                            {i < where.length - 1 && ", "}
+                          </span>
+                        ))}
+                      </p>
+                    )}
                   </li>
                 );
               })}
