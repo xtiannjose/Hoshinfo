@@ -130,9 +130,23 @@ test.describe("every page", () => {
         await page.goto(path);
         const found = await page.evaluate(() => {
           const px = (sizes: string) => {
-            const parts = sizes.split(/,(?![^(]*\))/).map((part) => part.trim());
-            for (const part of parts) {
-              const [, media, length] = part.match(/^(\(.*\))\s+(.+)$/) ?? [null, null, part];
+            // Split at the commas between parts, not those inside min(), max() or calc().
+            const parts = [""];
+            let depth = 0;
+            for (const ch of sizes) {
+              depth += ch === "(" ? 1 : ch === ")" ? -1 : 0;
+              if (ch === "," && depth === 0) parts.push("");
+              else parts[parts.length - 1] += ch;
+            }
+            for (const part of parts.map((p) => p.trim())) {
+              // The length is the last word outside brackets; anything before it is the media query, which may itself be
+              // compound, "(min-width: 640px) and (max-width: 1023px)".
+              let gap = -1;
+              for (let i = 0, d = 0; i < part.length; i++) {
+                d += part[i] === "(" ? 1 : part[i] === ")" ? -1 : 0;
+                if (d === 0 && part[i] === " ") gap = i;
+              }
+              const [media, length] = gap < 0 ? [null, part] : [part.slice(0, gap).trim(), part.slice(gap + 1)];
               if (media && !matchMedia(media).matches) continue;
               const probe = Object.assign(document.createElement("div"), { style: `position:absolute;width:${length}` });
               document.body.append(probe);
@@ -490,6 +504,29 @@ test.describe("hero", () => {
     const band = await page.locator("section:has(h1)").boundingBox();
     const moon = await page.locator("section:has(h1) img").boundingBox();
     expect((moon?.y ?? 0) + (moon?.height ?? 0)).toBeLessThanOrEqual((band?.y ?? 0) + (band?.height ?? 0));
+  });
+
+  test("a laptop window's first screen reaches the work below the band, with most of the moon in view", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the test sets its own sizes");
+    // From 1024 px the band fits the window and the hero is tighter, so the first screen shows what the owner builds,
+    // not only who they are (docs/specs/band-height.md, approach C; audit F-07). The windows are common laptop screens
+    // less about 128 px of browser bars and taskbar. The first project's name starts in view from 1440x772; how far
+    // depends on the intro line's length, which the editor sets.
+    for (const [width, height, name] of [[1280, 672, false], [1366, 640, false], [1440, 772, true], [1536, 736, true]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      const label = (await page.locator("#work-title").boundingBox())!;
+      expect(label.y, `${width}x${height}: the Selected work label`).toBeLessThan(height);
+      if (name) expect((await page.locator("#work article h4").first().boundingBox())!.y, `${width}x${height}: the first project's name`).toBeLessThan(height);
+      // The moon stays a moon: at least 200 px wide, most of it on the page, and whole inside the band (the last holds
+      // by construction from 1024 px, as its box is the band's height less its offsets; checked all the same).
+      const band = (await page.locator("section:has(h1)").boundingBox())!;
+      const moon = (await page.locator("section:has(h1) img").boundingBox())!;
+      const pageWidth = await page.evaluate(() => document.documentElement.clientWidth);
+      expect(moon.width, `${width}x${height}: the moon's width`).toBeGreaterThanOrEqual(200);
+      expect(pageWidth - moon.x, `${width}x${height}: the moon on screen`).toBeGreaterThanOrEqual(moon.width * 0.7);
+      expect(moon.y + moon.height, `${width}x${height}: the moon's lower edge`).toBeLessThanOrEqual(band.y + band.height);
+    }
   });
 
   test("the headline and a case study's top settle in by moving, never hidden, so they count as painted at once", async ({ page }) => {
