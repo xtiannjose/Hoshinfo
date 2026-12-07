@@ -193,6 +193,12 @@ export const getSite = () =>
     url: string;
   }>("site.json");
 
+// The role as it reads after "<name>, " in the home page's title: only a plain first word ("Software") is lowercased, so a
+// name later in the role ("at iOne") or an acronym ("QA", "iOS") keeps its capitals (audit SYNC-6).
+// ponytail: a role that starts with a proper noun of one capital ("React developer") still reads lowercased; the owner
+// chose this over the role as written (2026-12-07). Upgrade path: a title field of its own in the editor.
+export const roleInTitle = (role: string) => role.replace(/^[A-Z][a-z]*\b/, (word) => word.toLowerCase());
+
 // A list can be missing from an entry written by hand; Keystatic reads it as [], so the site does too (T-21).
 
 export const getExperience = (): Role[] =>

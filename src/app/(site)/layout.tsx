@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
 import { SiteChrome } from "@/components/site-chrome";
-import { getSite } from "@/content";
+import { getSite, roleInTitle } from "@/content";
 
 export function generateMetadata(): Metadata {
   const site = getSite();
-  const title = `${site.name}, ${site.role.toLowerCase()}`;
+  const title = `${site.name}, ${roleInTitle(site.role)}`;
   return {
     metadataBase: new URL(site.url),
     title: { default: title, template: `%s | ${site.brand}` },
