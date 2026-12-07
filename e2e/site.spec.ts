@@ -773,10 +773,18 @@ test("the editor answers, and loads none of the site's styles", async ({ request
 });
 
 test("the editor's sign-in screen loads with nothing refused by its policy", async ({ page }) => {
-  // Keystatic asks Google Fonts for Inter. Tests never reach outside services, so those requests get an empty answer;
-  // an aborted stylesheet left WebKit with a blank page. The policy is checked before any request, so faking the
-  // answer hides no refusal (audit SECURITY-3). Keystatic sends localhost on to 127.0.0.1, which is this site too.
-  await page.route(/^https?:\/\/(?!(localhost|127\.0\.0\.1)[:/])/, (route) => route.fulfill({ body: "" }));
+  // Covers what the screen loads itself: its scripts, inline styles, and Inter from Google Fonts, whose stylesheet
+  // and font file use two hosts (audit SECURITY-3). The GitHub hosts are used only once signed in, so the header
+  // check and the owner's signed-in try cover them. Tests never reach outside services: Google's stylesheet is faked
+  // as one that names a font file on its font host, and every other outside request gets an empty answer (aborting
+  // the stylesheet left WebKit with a blank page). The policy is checked before a request is made, so the fake hides
+  // no refusal. Keystatic sends localhost on to 127.0.0.1, which is this site too.
+  const fontCss = "@font-face { font-family: Inter; src: url(https://fonts.gstatic.com/inter.woff2); }";
+  await page.route(/^https?:\/\/(?!(localhost|127\.0\.0\.1)[:/])/, (route) =>
+    route.request().url().startsWith("https://fonts.googleapis.com/")
+      ? route.fulfill({ contentType: "text/css", body: fontCss })
+      : route.fulfill({ body: "" }),
+  );
   await page.addInitScript(() => {
     const refused: string[] = [];
     Object.assign(window, { refused });
