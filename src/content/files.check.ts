@@ -74,3 +74,21 @@ test("every screenshot exists and has the size docs/CONTEXT.md section 8 asks fo
   assert.ok(shots.length > 0, "no screenshots found");
   assert.deepEqual(wrong, []);
 });
+
+test("every project and work address is used once, and none is the name of one of the home page's own sections", () => {
+  // The home page gives each entry its address as its id, and a case study's All projects leads there (/#<address>),
+  // so two entries with one address, or one named like a section, would send the reader to the wrong place (UX-16).
+  // The editor checks each collection's addresses on its own, not across the two.
+  // ponytail: the home page's own ids, written here; a new section's id goes here too.
+  const own = new Set(["main", "top", "work", "projects", "experience", "toolbox", "contact"]);
+  const entries = ["projects", "work"].flatMap((dir) =>
+    fs
+      .readdirSync(path.join("content", dir))
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => ({ file: `content/${dir}/${f}`, address: f.slice(0, -".json".length) })),
+  );
+  const clashes = entries
+    .filter(({ address }, i) => own.has(address) || entries.findIndex((e) => e.address === address) !== i)
+    .map(({ file }) => file);
+  assert.deepEqual(clashes, []);
+});

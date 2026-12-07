@@ -494,7 +494,7 @@ test("the footer's second column is right-aligned beside the links, and under th
   }
 });
 
-test("case studies: the way back leads to Selected work, and the text is in Roboto Flex", async ({ page }) => {
+test("case studies: the way back leads to the project's entry on the home page, and the text is in Roboto Flex", async ({ page }) => {
   test.skip(!pages[1], "no case study");
   await page.goto(pages[1]);
   // Back to the project the reader came from on the home page, not the top of Selected work (audit UX-16).
