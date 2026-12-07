@@ -64,6 +64,8 @@ export function SiteHeader() {
               Contact
             </a>
           </div>
+          {/* On a phone this column shows beside the name (order-2) but is reached after the links: one order in the
+              markup cannot match both layouts, and it follows the wider one, where the column comes last (audit UX-8). */}
           <div className={`flex-[0_1_200px] max-sm:order-2 max-sm:flex-none ${column}`}>
             <p className={caption}>Local time</p>
             <p className="py-0.5 text-muted max-sm:hidden">{site.location}</p>

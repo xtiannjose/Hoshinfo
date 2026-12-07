@@ -349,6 +349,29 @@ test.describe("header", () => {
     await expect(page.getByRole("radio", { name: "Day" })).toBeChecked();
   });
 
+  test("the theme switch is named for what it sets, and Auto says it follows the clock", async ({ page }) => {
+    // To a screen reader and in its tooltip (audit UX-8).
+    await page.goto("/");
+    const group = page.getByRole("group", { name: "Theme" });
+    await expect(group.getByRole("radio", { name: "Auto (follows your clock)" })).toBeVisible();
+    await expect(group.getByTitle("Auto (follows your clock)")).toBeVisible();
+  });
+
+  test("the theme switch's choice still shows in Windows high contrast", async ({ page, browserName }) => {
+    // Forced colours turn the chosen option's fill, its only mark, into the page's own background; only Chromium
+    // emulates them. The chosen option must still stand out: a fill unlike the page's, or an outline (audit UX-8).
+    test.skip(browserName !== "chromium", "forced colours are emulated in Chromium only");
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto("/");
+    const group = page.getByRole("group", { name: "Theme" });
+    const standsOut = await group.locator("label:has(input:checked)").evaluate((label) => {
+      const s = getComputedStyle(label);
+      const filled = !/rgba\(.*, 0\)$/.test(s.backgroundColor) && s.backgroundColor !== getComputedStyle(document.body).backgroundColor;
+      return filled || s.outlineStyle !== "none";
+    });
+    expect(standsOut, "the chosen option looks like the page around it").toBe(true);
+  });
+
   test("the header shows Manila's time (on a phone, the footer), with no phase beside it", async ({ page, isMobile }) => {
     // Spaces normalised: the time may hold a narrow no-break space before AM or PM.
     const shown = async () => (await page.getByRole(isMobile ? "contentinfo" : "banner").innerText()).replace(/\s+/g, " ");
