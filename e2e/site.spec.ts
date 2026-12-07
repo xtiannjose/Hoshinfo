@@ -471,13 +471,19 @@ test("the Toolbox keeps each project's name on one line", async ({ page }) => {
   }
 });
 
-test("on a phone the footer reads down one left edge, its email link included", async ({ page }) => {
-  // The right-aligned column zig-zagged under the left-aligned links on a phone (audit UX-16).
-  await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto("/");
-  const link = (await page.locator("footer nav a").first().boundingBox())!;
-  const email = (await page.locator('footer a[href^="mailto:"]').boundingBox())!;
-  expect(Math.abs(email.x - link.x)).toBeLessThanOrEqual(1);
+test("the footer's second column is right-aligned beside the links, and under them keeps their left edge", async ({ page }) => {
+  // Under the links, a right-aligned column zig-zagged (audit UX-16); the columns share a row from about 540 px, below
+  // the sm breakpoint, so the alignment follows where the row wraps, not a breakpoint.
+  for (const width of [375, 600, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const nav = (await page.locator("footer nav").boundingBox())!;
+    const column = (await page.locator('footer div:has(> a[href^="mailto:"])').boundingBox())!;
+    const email = (await page.locator('footer a[href^="mailto:"]').boundingBox())!;
+    const link = (await page.locator("footer nav a").first().boundingBox())!;
+    if (column.x >= nav.x + nav.width) expect(Math.abs(email.x + email.width - (column.x + column.width)), `${width}: beside`).toBeLessThanOrEqual(1);
+    else expect(Math.abs(email.x - link.x), `${width}: under`).toBeLessThanOrEqual(1);
+  }
 });
 
 test("case studies: the way back leads to Selected work, and the text is in Roboto Flex", async ({ page }) => {

@@ -34,7 +34,7 @@ export function SiteFooter() {
           </p>
         </div>
         {/* pb-24: at the page's end the Back to top button (44 px, 16 to 24 px from the corner) clears the text. */}
-        <div className="flex flex-wrap items-start justify-between gap-x-12 gap-y-row border-t border-line pt-7 pb-24">
+        <div className="@container flex flex-wrap items-start justify-between gap-x-12 gap-y-row border-t border-line pt-7 pb-24">
           <nav aria-label="Footer" className="flex flex-[1_1_200px] flex-col items-start gap-2">
             <p className={caption}>Sections</p>
             {[
@@ -56,9 +56,10 @@ export function SiteFooter() {
               <NewTabNote />
             </a>
           </nav>
-          {/* Right-aligned beside the links; on a phone, under them, it keeps their left edge rather than zig-zag
-              (audit UX-16). */}
-          <div className="flex flex-[1_1_260px] flex-col items-end gap-2 text-right max-sm:items-start max-sm:text-left">
+          {/* Right-aligned beside the links; under them it keeps their left edge rather than zig-zag (audit UX-16). The
+              row wraps below 508 px (the links' 200 px, the 48 px gap and this column's 260 px), so the alignment
+              follows the row's width, not a breakpoint: on a phone on its side the two still share a row. */}
+          <div className="flex flex-[1_1_260px] flex-col items-start gap-2 text-left @min-[508px]:items-end @min-[508px]:text-right">
             {/* Manila's time again where the page ends, and the only time a phone shows (the header drops it). */}
             <p className={caption}>Local time</p>
             <p className="text-body text-muted">{site.location}</p>
