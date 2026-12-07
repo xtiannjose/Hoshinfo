@@ -251,6 +251,11 @@ test.describe("accessibility (WCAG 2.2 AA)", () => {
     else await page.keyboard.press("Tab");
     await expect(skip).toBeFocused();
     await expect(skip).toBeVisible();
+    // A full-size target that covers nothing: at least 24 px tall, clear of the brand link (WCAG 2.5.8; audit UX-4).
+    const box = (await skip.boundingBox())!;
+    const brand = (await page.locator('header a[href="/"]').boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(24);
+    expect(box.y + box.height <= brand.y || brand.y + brand.height <= box.y || box.x + box.width <= brand.x, "the skip link covers the brand link").toBe(true);
     await page.keyboard.press("Enter");
     await expect(page.locator("main")).toBeFocused();
   });

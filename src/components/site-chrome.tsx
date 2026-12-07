@@ -13,10 +13,11 @@ import "../app/globals.css";
 export function SiteChrome({ children }: { children: ReactNode }) {
   return (
     <>
-      {/* First stop for keyboard users: past the header's links. */}
+      {/* First stop for keyboard users: past the header's links. Focused, it takes its own room above the header
+          rather than covering the name, with its padding restated after not-sr-only, which zeroes it (audit UX-4). */}
       <a
         href="#main"
-        className="sr-only rounded-full bg-ink px-4 py-2.5 text-small font-medium text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50"
+        className="sr-only rounded-full bg-ink text-small font-medium text-bg focus:not-sr-only focus:m-3 focus:self-start focus:px-4 focus:py-2.5"
       >
         Skip to content
       </a>
