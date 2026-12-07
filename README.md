@@ -1,6 +1,6 @@
 # Hoshinfo
 
-Christian Jose's portfolio: the Hoshi projects ([Hoshikopi](https://github.com/xtiannjose/Hoshikopi), [Hoshimono](https://github.com/xtiannjose/Hoshimono), [Hoshiask](https://github.com/xtiannjose/Hoshiask)) with screenshots and short case studies, plus a look at work built at iOne Resources (no links to the code, which is private).
+Christian Jose's portfolio, live at https://www.cjose.dev: the Hoshi projects ([Hoshikopi](https://github.com/xtiannjose/Hoshikopi), [Hoshimono](https://github.com/xtiannjose/Hoshimono), [Hoshiask](https://github.com/xtiannjose/Hoshiask)) with screenshots and short case studies, plus a look at work built at iOne Resources (no links to the code, which is private).
 
 Next.js 16 (Cache Components), TypeScript, Tailwind CSS 4, Roboto Flex (ADR-0002) and Phosphor icons, with [Keystatic](https://keystatic.com) as the editor. Every page is prerendered; there is no database: content is JSON in `content/`.
 
@@ -41,7 +41,7 @@ CI (`.github/workflows/ci.yml`) runs the same Gitleaks scan, then lint, the docs
 | Where the numbers come from (test counts, versions, decisions) | `docs/facts/` |
 | Colours, the type scale and spacing, the Night band of the header and hero, and motion | `src/app/globals.css` |
 | A cover's backdrop colour | its project's `tint` ("Cover colour" in the editor), one of the five `--tint-<name>` in `src/app/globals.css` |
-| The moon in the hero (NASA's Scientific Visualization Studio, public domain) | `public/moon.webp` |
+| The moon in the hero (NASA's Scientific Visualization Studio, public domain) | `src/app/(site)/moon.webp` |
 
 ## Editing
 

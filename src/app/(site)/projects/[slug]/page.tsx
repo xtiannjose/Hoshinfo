@@ -9,7 +9,7 @@ import { EditLink } from "@/components/edit-link";
 import { chip, Labels } from "@/components/labels";
 import { Section } from "@/components/section";
 import { PhoneInset, Shot } from "@/components/shot";
-import { getProject, getProjects, readProjects } from "@/content";
+import { getProject, getProjects, getSite, readProjects } from "@/content";
 
 // Every known case study is prerendered whole, so it still opens instantly; only an unknown address
 // (rendered on request) waits for its params. This tells Next's dev-time instant-navigation check so.
@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
     title: project.name,
     description: project.tagline,
     alternates: { canonical: url },
-    openGraph: { type: "article", title: project.name, description: project.tagline, url },
+    // Its own openGraph replaces the layout's whole, so it names the site again (audit DEV-9).
+    openGraph: { type: "article", siteName: getSite().brand, title: project.name, description: project.tagline, url },
   };
 }
 
@@ -78,7 +79,13 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
       {/* The page's largest paint: fetched at once and first. */}
       <figure className="rise mt-10">
-        <Cover shot={project.cover} tint={project.tint} priority sizes="(min-width: 1408px) 1000px, 75vw" />
+        <Cover
+          shot={project.cover}
+          tint={project.tint}
+          priority
+          sizes="(min-width: 1408px) 1000px, 75vw"
+          insetSizes="(min-width: 1408px) 215px, 15vw"
+        />
         <figcaption className="mt-3 text-small text-muted">{project.cover.caption}</figcaption>
       </figure>
 
@@ -144,6 +151,9 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           </Section>
         )}
 
+        {/* The images' sizes below follow the layout (audit DEV-3): from 956 px a Section puts its content beside its
+            label (260 + 48 + 600 px, plus the page's 48 px padding), and from 1408 px the page stops growing. The
+            browser test "every image's sizes match the width it is drawn at" checks them at six widths. */}
         {desktops.length > 0 && (
           <Section id="closer" label="A closer look">
             <div className="grid gap-x-8 gap-y-group md:grid-cols-2">
@@ -155,10 +165,24 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                     <div className="relative overflow-hidden rounded-[6px] px-[6%] pt-[6%] pb-[9%]" style={{ background: `var(--tint-${project.tint})` }}>
                       <Shot
                         shot={shot}
-                        sizes={wide ? "(min-width: 1408px) 900px, 80vw" : "(min-width: 768px) 420px, 80vw"}
+                        sizes={
+                          wide
+                            ? "(min-width: 1408px) 911px, (min-width: 956px) 60vw, 80vw"
+                            : "(min-width: 1408px) 442px, (min-width: 956px) 30vw, (min-width: 768px) 40vw, 80vw"
+                        }
                         className="cover-shot w-full rounded-[6px] shadow-[0_24px_60px_var(--shadow)]"
                       />
-                      {shot.phone && <PhoneInset shot={shot.phone} sizes="(min-width: 768px) 160px, 16vw" className="cover-shot" />}
+                      {shot.phone && (
+                        <PhoneInset
+                          shot={shot.phone}
+                          sizes={
+                            wide
+                              ? "(min-width: 1408px) 166px, (min-width: 956px) 11vw, 16vw"
+                              : "(min-width: 1408px) 80px, (min-width: 956px) 5.5vw, (min-width: 768px) 7vw, 16vw"
+                          }
+                          className="cover-shot"
+                        />
+                      )}
                     </div>
                     <figcaption className="mt-3 text-small text-muted">{shot.caption}</figcaption>
                   </figure>
@@ -176,7 +200,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                 <div className="w-[46%] max-w-[240px] shrink-0">
                   <Shot
                     shot={shot}
-                    sizes="(min-width: 640px) 240px, 45vw"
+                    sizes="(min-width: 1408px) 231px, (min-width: 956px) 16vw, (min-width: 640px) 20vw, 45vw"
                     className="cover-shot w-full rounded-[14px] border-3 border-rim shadow-[0_18px_40px_var(--shadow)]"
                   />
                 </div>

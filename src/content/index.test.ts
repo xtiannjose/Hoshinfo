@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, mock, test } from "node:test";
 
-import { careerSpan, getExperience, getProjects, getSite, getToolbox, getWork, readProjects, tintOf, usedIn, written } from "./index.ts";
+import { careerSpan, getExperience, getProjects, getSite, getToolbox, getWork, readProjects, roleInTitle, tintOf, usedIn, written } from "./index.ts";
 
 // The reader's files, faked: paths are relative to content/ (testing rule 6, docs/workflow/WORKFLOW.md section 2).
 function fakeContent(files: Record<string, unknown>) {
@@ -119,4 +119,14 @@ test("an entry written by hand without its lists reads them as empty, as the edi
   assert.deepEqual([work.stack, work.shots], [[], []]);
   assert.deepEqual(getExperience(), []);
   assert.deepEqual(getToolbox(), [{ group: "Group", tools: [] }]);
+});
+
+test("the role reads mid-title with a plain first word lowercased and every other capital kept", () => {
+  // The title is "<name>, <role>": lowercasing the whole role turned "at iOne" into "at ione" (audit SYNC-6).
+  assert.equal(roleInTitle("Software developer"), "software developer");
+  assert.equal(roleInTitle("Software developer at iOne"), "software developer at iOne");
+  assert.equal(roleInTitle("QA engineer"), "QA engineer");
+  assert.equal(roleInTitle("iOS developer"), "iOS developer");
+  // The known limit, noted at roleInTitle: a proper noun with one capital as the first word.
+  assert.equal(roleInTitle("React developer"), "react developer");
 });

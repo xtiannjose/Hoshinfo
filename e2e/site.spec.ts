@@ -24,6 +24,7 @@ type Screen = { kind?: string; image: string; phone?: string | null };
 type ProjectFile = {
   slug: string;
   name: string;
+  tagline: string;
   live?: string | null;
   code: string;
   stack?: string[];
@@ -83,6 +84,120 @@ test.describe("every page", () => {
       await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", www);
     });
   }
+
+  test("link previews name the site", async ({ page }) => {
+    // A case study's own openGraph replaces the layout's whole, so it must name the site itself (audit DEV-9).
+    for (const path of pages) {
+      await page.goto(path);
+      await expect(page.locator('meta[property="og:site_name"]'), path).toHaveAttribute("content", site.brand);
+    }
+  });
+
+  test("the home page alone names the site and its owner in JSON-LD, from the content (ADR-0006)", async ({ page }) => {
+    await page.goto("/");
+    const block = page.locator('script[type="application/ld+json"]');
+    await expect(block).toHaveCount(1);
+    expect(JSON.parse((await block.textContent())!)).toEqual({
+      "@context": "https://schema.org",
+      "@graph": [
+        { "@type": "WebSite", name: site.brand, url: site.url },
+        {
+          "@type": "Person",
+          name: site.name,
+          url: site.url,
+          jobTitle: site.role,
+          workLocation: { "@type": "Place", name: site.location },
+          sameAs: [site.github, site.linkedin],
+        },
+      ],
+    });
+    for (const path of pages.slice(1)) {
+      await page.goto(path);
+      await expect(page.locator('script[type="application/ld+json"]'), path).toHaveCount(0);
+    }
+  });
+
+  test("every image's sizes match the width it is drawn at, so the browser fetches the right file", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the test sets its own widths");
+    test.slow(); // seven widths per page
+    // Too large a sizes fetches bytes nobody sees; too small a one leaves a soft image on a sharp screen (audit DEV-3).
+    // Each sizes is resolved as the browser does: the first part whose media query matches, measured as a CSS width.
+    // 1000 px sits between 956, where a Section puts its content beside its label, and Tailwind's 1024.
+    const misses: string[] = [];
+    for (const path of pages) {
+      for (const width of [375, 768, 1000, 1024, 1280, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        const found = await page.evaluate(() => {
+          const px = (sizes: string) => {
+            const parts = sizes.split(/,(?![^(]*\))/).map((part) => part.trim());
+            for (const part of parts) {
+              const [, media, length] = part.match(/^(\(.*\))\s+(.+)$/) ?? [null, null, part];
+              if (media && !matchMedia(media).matches) continue;
+              const probe = Object.assign(document.createElement("div"), { style: `position:absolute;width:${length}` });
+              document.body.append(probe);
+              const resolved = probe.getBoundingClientRect().width;
+              probe.remove();
+              return resolved;
+            }
+            return 0;
+          };
+          return [...document.querySelectorAll("img[sizes]")].flatMap((img) => {
+            const drawn = img.getBoundingClientRect().width;
+            if (!drawn) return []; // hidden at this width
+            const picture = img.parentElement?.tagName === "PICTURE" ? img.parentElement : null;
+            const source = picture && [...picture.querySelectorAll("source")].find((s) => matchMedia(s.media).matches);
+            const sizes = (source ?? img).getAttribute("sizes")!;
+            const src = img.getAttribute("src")!;
+            return [{ file: new URL(src, location.href).searchParams.get("url") ?? src, sizes: px(sizes), drawn }];
+          });
+        });
+        for (const { file, sizes, drawn } of found) {
+          const ratio = sizes / drawn;
+          // ponytail: one band for every image; a slight overshoot costs little, a shortfall shows as blur on 2x.
+          if (ratio < 0.9 || ratio > 1.3) misses.push(`${path} at ${width}: ${file} sizes ${Math.round(sizes)} px, drawn ${Math.round(drawn)} px`);
+        }
+      }
+    }
+    expect(misses).toEqual([]);
+  });
+
+  test("the moon and the paper grain have hashed addresses, so a return visit need not ask for them again", async ({ page }) => {
+    // Files in public/ go out with max-age=0, so a returning visitor asked again for each, the moon (the largest paint
+    // on wide screens) included; an imported file gets a hashed address that may be cached for good (audit PERF-SEO-7).
+    await page.goto("/");
+    const src = new URL((await page.locator("section:has(h1) img").getAttribute("src"))!, "http://localhost");
+    expect(src.searchParams.get("url")).toMatch(/^\/_next\/static\/media\/moon\./);
+    expect((await page.request.get(src.pathname + src.search)).headers()["cache-control"]).toContain("immutable");
+    // Read from the style rules, as the grain shows only by day.
+    const rules = await page.evaluate(() => [...document.styleSheets].flatMap((s) => [...s.cssRules].map((r) => r.cssText)).join("\n"));
+    expect(rules).toMatch(/url\("?\/_next\/static\/media\/grain\./);
+  });
+
+  test("a phone cover can be fetched 480 px wide, between Next's 384 and 640 steps", async ({ page }) => {
+    // A phone cover's slot is about 400 device pixels on a 2x phone; with 384 then 640 it took the 640 file, about a
+    // third more bytes, on the case study's largest paint too (audit PERF-SEO-6).
+    await page.goto("/");
+    await expect(page.locator("picture img").first()).toHaveAttribute("srcset", / 480w(,|$)/);
+  });
+
+  test("/favicon.ico answers with the site's icon, for tools that ask for it by name", async ({ request }) => {
+    // Browser tabs follow <link rel="icon"> to /icon; feed readers, bookmarks and some crawlers ask for /favicon.ico
+    // and got the 404 page (audit QA-12).
+    const response = await request.get("/favicon.ico");
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toMatch(/^image\//);
+  });
+
+  test("a case study's link preview is described by its name and tagline", async ({ page }) => {
+    // Not by the template ("Case study preview: ..."), which tells a screen reader nothing (audit PERF-SEO-5).
+    for (const project of projects) {
+      await page.goto(`/projects/${project.slug}`);
+      for (const tag of ['meta[property="og:image:alt"]', 'meta[name="twitter:image:alt"]']) {
+        await expect(page.locator(tag), `${project.slug}: ${tag}`).toHaveAttribute("content", `${project.name}: ${project.tagline}`);
+      }
+    }
+  });
 
   for (const path of ["/foo", "/projects/does-not-exist"]) {
     test(`${path} is a 404 with a way back`, async ({ page }) => {
