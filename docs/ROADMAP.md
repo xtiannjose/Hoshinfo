@@ -2,10 +2,10 @@
 
 The one status file: where the project stands, what is open in what order, and who acts. A finished row moves to `docs/archive/ROADMAP-DONE.md` in the pull request that finishes it (`docs/workflow/WORKFLOW.md` section 4, step 1).
 
-## Now (2026-12-06)
+## Now (2026-12-07)
 
-- **Done:** most recently, browser tests that follow the content, in three browsers (T-22, audit batch 4); the editor refusing what the site cannot use, with `check:content` in the check command (T-21, audit batch 3); and the hero painted at once and clicks to another page landing at the top (T-20, audit batch 2). Every finished backlog row is in `docs/archive/BACKLOG-DONE.md`, and this block's earlier Done lists are in `docs/archive/ROADMAP-DONE.md`.
-- **Next:** the rest of the audit of 2026-12-05, batch by batch as T-19 and T-23 to T-29 in `docs/BACKLOG.md`: the owner steps in T-19, then batch 5 (T-23); the owner picks which ideas of the developer-portfolio research to build (F-9, `docs/research/developer-portfolios.md`); the monthly check in early January 2027; meanwhile the owner fills each case study's "My role", "The problem" and "Outcome and what I learned" in the editor (the fields came with F-8, `docs/specs/case-study-redesign.md`). T-17 and F-5 wait on the events in their rows (`docs/BACKLOG.md`).
+- **Done:** most recently, security hardening: a CSP on every path, a tighter one on the editor, and the dev server on this computer only (T-23, audit batch 5); browser tests that follow the content, in three browsers (T-22, audit batch 4); and the editor refusing what the site cannot use, with `check:content` in the check command (T-21, audit batch 3). Every finished backlog row is in `docs/archive/BACKLOG-DONE.md`, and this block's earlier Done lists are in `docs/archive/ROADMAP-DONE.md`.
+- **Next:** the rest of the audit of 2026-12-05, batch by batch as T-19 and T-24 to T-29 in `docs/BACKLOG.md`: the owner steps in T-19, then batch 6 (T-24); the owner picks which ideas of the developer-portfolio research to build (F-9, `docs/research/developer-portfolios.md`); the monthly check in early January 2027; meanwhile the owner fills each case study's "My role", "The problem" and "Outcome and what I learned" in the editor (the fields came with F-8, `docs/specs/case-study-redesign.md`). T-17, F-5 and T-32 to T-34 wait on the events in their rows (`docs/BACKLOG.md`).
 
 ## Always on
 
