@@ -12,13 +12,17 @@ import type { Shot as ShotData, Tint } from "@/content";
 export function Cover({
   shot,
   tint,
-  sizes = "(min-width: 1408px) 850px, (min-width: 1024px) 60vw, 80vw",
+  // From 956 px a Section puts its content beside its label (section.tsx), so the column narrows there (audit DEV-3).
+  sizes = "(min-width: 1408px) 850px, (min-width: 956px) 60vw, 80vw",
+  insetSizes = "(min-width: 1408px) 170px, (min-width: 956px) 12vw, 16vw",
   priority = false,
 }: {
   shot?: ShotData;
   tint: Tint;
   /** The desktop screen's sizes; the default fits the home page's column. */
   sizes?: string;
+  /** The phone screen's sizes in the corner, from 640 px; the default fits the home page's column (audit DEV-3). */
+  insetSizes?: string;
   /** The page's largest paint, as at the top of a case study: fetched at once and first. */
   priority?: boolean;
 }) {
@@ -40,7 +44,7 @@ export function Cover({
             priority={priority}
             className={`${screen} top-[8%] left-1/2 w-[56%] -translate-x-1/2 rounded-[14px] border-3 border-rim sm:top-[9%] sm:left-[6%] sm:w-[74%] sm:translate-x-0 sm:rounded-[6px] sm:border-0`}
           />
-          <PhoneInset shot={shot.phone} sizes="(min-width: 1408px) 170px, (min-width: 1024px) 12vw, 16vw" className="cover-shot max-sm:hidden" />
+          <PhoneInset shot={shot.phone} sizes={insetSizes} className="cover-shot max-sm:hidden" />
         </>
       ) : shot ? (
         <Shot shot={shot} sizes={desktopSizes} preload={priority} className={`${screen} top-[9%] left-[9%] w-[82%] rounded-[6px]`} />

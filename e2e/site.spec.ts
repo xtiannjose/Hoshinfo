@@ -117,6 +117,51 @@ test.describe("every page", () => {
     }
   });
 
+  test("every image's sizes match the width it is drawn at, so the browser fetches the right file", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the test sets its own widths");
+    test.slow(); // seven widths per page
+    // Too large a sizes fetches bytes nobody sees; too small a one leaves a soft image on a sharp screen (audit DEV-3).
+    // Each sizes is resolved as the browser does: the first part whose media query matches, measured as a CSS width.
+    // 1000 px sits between 956, where a Section puts its content beside its label, and Tailwind's 1024.
+    const misses: string[] = [];
+    for (const path of pages) {
+      for (const width of [375, 768, 1000, 1024, 1280, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        const found = await page.evaluate(() => {
+          const px = (sizes: string) => {
+            const parts = sizes.split(/,(?![^(]*\))/).map((part) => part.trim());
+            for (const part of parts) {
+              const [, media, length] = part.match(/^(\(.*\))\s+(.+)$/) ?? [null, null, part];
+              if (media && !matchMedia(media).matches) continue;
+              const probe = Object.assign(document.createElement("div"), { style: `position:absolute;width:${length}` });
+              document.body.append(probe);
+              const resolved = probe.getBoundingClientRect().width;
+              probe.remove();
+              return resolved;
+            }
+            return 0;
+          };
+          return [...document.querySelectorAll("img[sizes]")].flatMap((img) => {
+            const drawn = img.getBoundingClientRect().width;
+            if (!drawn) return []; // hidden at this width
+            const picture = img.parentElement?.tagName === "PICTURE" ? img.parentElement : null;
+            const source = picture && [...picture.querySelectorAll("source")].find((s) => matchMedia(s.media).matches);
+            const sizes = (source ?? img).getAttribute("sizes")!;
+            const src = img.getAttribute("src")!;
+            return [{ file: new URL(src, location.href).searchParams.get("url") ?? src, sizes: px(sizes), drawn }];
+          });
+        });
+        for (const { file, sizes, drawn } of found) {
+          const ratio = sizes / drawn;
+          // ponytail: one band for every image; a slight overshoot costs little, a shortfall shows as blur on 2x.
+          if (ratio < 0.9 || ratio > 1.3) misses.push(`${path} at ${width}: ${file} sizes ${Math.round(sizes)} px, drawn ${Math.round(drawn)} px`);
+        }
+      }
+    }
+    expect(misses).toEqual([]);
+  });
+
   test("a phone cover can be fetched 480 px wide, between Next's 384 and 640 steps", async ({ page }) => {
     // A phone cover's slot is about 400 device pixels on a 2x phone; with 384 then 640 it took the 640 file, about a
     // third more bytes, on the case study's largest paint too (audit PERF-SEO-6).
