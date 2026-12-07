@@ -772,14 +772,50 @@ test("the editor answers, and loads none of the site's styles", async ({ request
   expect((await sheets("/keystatic")).some(hasSiteStyles)).toBe(false);
 });
 
+test("the editor's sign-in screen loads with nothing refused by its policy", async ({ page }) => {
+  // Covers what the screen loads itself: its scripts, inline styles, and Inter from Google Fonts, whose stylesheet
+  // and font file use two hosts (audit SECURITY-3). The GitHub hosts are used only once signed in, so the header
+  // check and the owner's signed-in try cover them. Tests never reach outside services: Google's stylesheet is faked
+  // as one that names a font file on its font host, and every other outside request gets an empty answer (aborting
+  // the stylesheet left WebKit with a blank page). The policy is checked before a request is made, so the fake hides
+  // no refusal. Keystatic sends localhost on to 127.0.0.1, which is this site too.
+  const fontCss = "@font-face { font-family: Inter; src: url(https://fonts.gstatic.com/inter.woff2); }";
+  await page.route(/^https?:\/\/(?!(localhost|127\.0\.0\.1)[:/])/, (route) =>
+    route.request().url().startsWith("https://fonts.googleapis.com/")
+      ? route.fulfill({ contentType: "text/css", body: fontCss })
+      : route.fulfill({ body: "" }),
+  );
+  await page.addInitScript(() => {
+    const refused: string[] = [];
+    Object.assign(window, { refused });
+    document.addEventListener("securitypolicyviolation", (e) => refused.push(`${e.effectiveDirective} ${e.blockedURI}`));
+  });
+  await page.goto("/keystatic");
+  await expect(page.getByText("Log in with GitHub")).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window, "refused"))).toEqual([]);
+});
+
 test("security headers: strict policy on the site, framing blocked on the editor", async ({ request }) => {
   const headers = (await request.get("/")).headers();
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(headers["content-security-policy"]).toContain("connect-src 'self'");
   expect(headers["content-security-policy"]).not.toContain("vercel.live"); // the toolbar is for previews only
   expect(headers["x-content-type-options"]).toBe("nosniff");
+  // A path that only starts like the editor's is not the editor: it gets the site's policy (audit SECURITY-4).
+  for (const path of ["/keystaticx", "/keystatic-x", "/api/keystaticx"]) {
+    expect((await request.get(path)).headers()["content-security-policy"], path).toBe(headers["content-security-policy"]);
+  }
+  // The editor reaches only GitHub (its API, raw files, avatars) and Google Fonts (Keystatic's Inter), so a script
+  // that got onto the site cannot send the owner's token anywhere else (audit SECURITY-3).
   const editor = (await request.get("/keystatic")).headers();
-  expect(editor["content-security-policy"]).toBe("frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+  const inside = (await request.get("/keystatic/singleton/experience")).headers();
+  expect(inside["content-security-policy"]).toBe(editor["content-security-policy"]);
+  expect(editor["content-security-policy"]).toBe(
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+      "img-src 'self' data: blob: https://avatars.githubusercontent.com; font-src 'self' https://fonts.gstatic.com; " +
+      "connect-src 'self' https://api.github.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; " +
+      "form-action 'self' https://github.com; frame-ancestors 'none'",
+  );
   expect(editor["x-frame-options"]).toBe("DENY");
 });
 
