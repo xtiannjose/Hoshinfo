@@ -24,7 +24,9 @@ export function ogCard({ label, title, line, footer }: { label: string; title: s
           {label}
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 84, fontWeight: 700, letterSpacing: -2 }}>{title}</div>
+          {/* Regular weight: next/og ships Geist Regular alone, so a bold weight here never rendered (audit PERF-SEO-5).
+              A bold title comes with the cards' own font, F-9 idea 5 (T-29). */}
+          <div style={{ fontSize: 84, letterSpacing: -2 }}>{title}</div>
           <div style={{ marginTop: 12, fontSize: 40, lineHeight: 1.3, color: "#e8b74a" }}>{line}</div>
         </div>
         <div style={{ fontSize: 30, color: "#b9bfd3" }}>{footer}</div>
