@@ -2,6 +2,7 @@ import { ArrowUpRightIcon, StarIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 
 import { ManilaTime } from "@/components/clock";
+import { NewTabNote, newTab } from "@/components/new-tab";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { getSite } from "@/content";
 
@@ -26,7 +27,6 @@ const caption = "pb-1 text-label font-semibold tracking-caps text-muted uppercas
  */
 export function SiteHeader() {
   const site = getSite();
-  const out = { target: "_blank", rel: "noreferrer" };
   return (
     <header className="relative z-10">
       <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
@@ -53,11 +53,13 @@ export function SiteHeader() {
           </nav>
           <div className={`flex-[0_1_140px] max-sm:order-4 max-sm:basis-full ${column}`}>
             <p className={caption}>Elsewhere</p>
-            <a href={site.github} {...out} className={link}>
+            <a href={site.github} {...newTab} className={link}>
               GitHub <ArrowUpRightIcon className="inline size-3.5" aria-hidden />
+              <NewTabNote />
             </a>
-            <a href={site.linkedin} {...out} className={link}>
+            <a href={site.linkedin} {...newTab} className={link}>
               LinkedIn <ArrowUpRightIcon className="inline size-3.5" aria-hidden />
+              <NewTabNote />
             </a>
             {/* The footer, on every page. */}
             <a href="#contact" className={link}>

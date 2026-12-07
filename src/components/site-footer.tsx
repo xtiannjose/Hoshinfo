@@ -2,6 +2,7 @@ import { ArrowRightIcon, ArrowUpRightIcon, StarIcon } from "@phosphor-icons/reac
 import Link from "next/link";
 
 import { ManilaTime, Year } from "@/components/clock";
+import { NewTabNote, newTab } from "@/components/new-tab";
 import { getSite } from "@/content";
 
 const small = "py-0.5 text-small font-semibold tracking-caps uppercase";
@@ -15,7 +16,6 @@ const caption = "pb-1 text-label font-semibold tracking-caps text-muted uppercas
  */
 export function SiteFooter() {
   const site = getSite();
-  const out = { target: "_blank", rel: "noreferrer" };
   return (
     <footer id="contact" className="border-t border-line">
       <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
@@ -47,11 +47,13 @@ export function SiteFooter() {
               </Link>
             ))}
             <p className={`mt-4 ${caption}`}>Elsewhere</p>
-            <a href={site.github} {...out} className={small}>
+            <a href={site.github} {...newTab} className={small}>
               GitHub <ArrowUpRightIcon className="inline size-3" aria-hidden />
+              <NewTabNote />
             </a>
-            <a href={site.linkedin} {...out} className={small}>
+            <a href={site.linkedin} {...newTab} className={small}>
               LinkedIn <ArrowUpRightIcon className="inline size-3" aria-hidden />
+              <NewTabNote />
             </a>
           </nav>
           <div className="flex flex-[1_1_260px] flex-col items-end gap-2 text-right">

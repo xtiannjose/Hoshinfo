@@ -7,6 +7,7 @@ import { Architecture } from "@/components/architecture";
 import { Cover } from "@/components/cover";
 import { EditLink } from "@/components/edit-link";
 import { chip, Labels } from "@/components/labels";
+import { NewTabNote, newTab } from "@/components/new-tab";
 import { Section } from "@/components/section";
 import { PhoneInset, Shot } from "@/components/shot";
 import { getProject, getProjects, getSite, readProjects } from "@/content";
@@ -52,7 +53,6 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   const all = getProjects();
   const next = all[(all.findIndex((p) => p.slug === project.slug) + 1) % all.length];
   const edit = { path: `collection/projects/item/${project.slug}`, label: `Edit ${project.name}` };
-  const out = { target: "_blank", rel: "noreferrer" };
   // The owner's own words: each its own section once written in the editor, absent until then (F-4).
   const story = [
     { id: "role", label: "My role", text: project.role },
@@ -95,12 +95,14 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
             <p className="text-lead">{project.summary}</p>
             <p className="flex flex-wrap gap-x-6 gap-y-2 text-body">
               {project.live && (
-                <a href={project.live} {...out} className={textLink}>
+                <a href={project.live} {...newTab} className={textLink}>
                   Live site <ArrowUpRightIcon className="inline size-3.5" aria-hidden />
+                  <NewTabNote />
                 </a>
               )}
-              <a href={project.code} {...out} className={textLink}>
+              <a href={project.code} {...newTab} className={textLink}>
                 Code <ArrowUpRightIcon className="inline size-3.5" aria-hidden />
+                <NewTabNote />
               </a>
             </p>
             <ul aria-label="Built with" className="flex flex-wrap gap-1.5">

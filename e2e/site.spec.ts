@@ -809,9 +809,10 @@ test("selected work: the iOne projects first, then mine, each with its links", a
     ...companies.flatMap((c) => companyWork.filter((item) => item.company === c).map((item) => item.name)),
     ...read("content/projects").map((item) => item.name),
   ]);
-  for (const { slug } of projects) {
+  for (const { slug, name } of projects) {
     const item = work.locator(`[id="${slug}"]`);
-    await expect(item.getByRole("link", { name: "Case study", exact: true })).toHaveAttribute("href", `/projects/${slug}`);
+    // Named for its project, as a screen reader's list of links reads it (audit UX-9).
+    await expect(item.getByRole("link", { name: `Case study: ${name}`, exact: true })).toHaveAttribute("href", `/projects/${slug}`);
     await expect(item.getByRole("link", { name: /case study$/ }).first()).toHaveAttribute("href", `/projects/${slug}`); // the cover
   }
   // Every entry: its Live link from its file (or none), and its labels: the kind (with its icon), up to three
@@ -826,9 +827,9 @@ test("selected work: the iOne projects first, then mine, each with its links", a
         return { ...item, slug: f.slice(0, -".json".length), kind: item.company };
       }),
   ];
-  for (const { slug, kind, stack = [], live } of entries) {
+  for (const { slug, name, kind, stack = [], live } of entries) {
     const item = work.locator(`[id="${slug}"]`);
-    const liveLink = item.getByRole("link", { name: "Live", exact: true });
+    const liveLink = item.getByRole("link", { name: `Live: ${name} (opens in a new tab)`, exact: true });
     if (live) await expect(liveLink, `${slug}: Live`).toHaveAttribute("href", live);
     else await expect(liveLink, `${slug}: no Live link`).toHaveCount(0);
     if (kind !== "Personal") await expect(item).toContainText("Company code, kept private");
@@ -914,7 +915,7 @@ test("a click to another page lands at its top with the header in view, not part
     });
   };
   await page.goto("/");
-  const first = page.getByRole("link", { name: "Case study", exact: true }).first();
+  const first = page.getByRole("link", { name: /^Case study: / }).first();
   const firstName = (await first.getAttribute("href"))?.split("/").pop() ?? "";
   await first.click();
   expect(await landed(JSON.parse(fs.readFileSync(`content/projects/${firstName}.json`, "utf8")).name)).toBe(0);
@@ -924,6 +925,16 @@ test("a click to another page lands at its top with the header in view, not part
   await next.click();
   expect(await landed(nextName)).toBe(0);
   await expect(page.getByRole("banner")).toBeInViewport();
+});
+
+test("every link that opens a new tab says so to a screen reader", async ({ page }) => {
+  // An arrow icon, hidden from screen readers, was the only sign (audit UX-9).
+  for (const path of pages) {
+    await page.goto(path);
+    const links = page.locator('a[target="_blank"]');
+    expect(await links.count(), path).toBeGreaterThan(0);
+    for (const link of await links.all()) await expect(link, path).toHaveAccessibleName(/\(opens in a new tab\)$/);
+  }
 });
 
 test("every in-page link leads to a section that exists", async ({ page }) => {

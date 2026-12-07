@@ -6,6 +6,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Cover } from "@/components/cover";
 import { EditLink } from "@/components/edit-link";
 import { Labels } from "@/components/labels";
+import { newTab } from "@/components/new-tab";
 import { Section } from "@/components/section";
 import {
   careerSpan,
@@ -285,13 +286,24 @@ function Entry({
         {/* Its own row when it does not fit beside the line, as before; within it the links may wrap, each kept whole,
             so wider text spacing on a 320 px phone does not push the page sideways (audit UX-5). */}
         <p className="flex max-w-full shrink-0 flex-wrap gap-x-5 gap-y-2 text-body">
+          {/* Named for their project, for a screen reader's list of links, and starting with the words on screen (WCAG
+              2.5.3). A label, not hidden text: browsers differ in the space they put around hidden text (audit UX-9). */}
           {href && (
-            <Link href={href} className="font-semibold whitespace-nowrap underline decoration-star decoration-2 underline-offset-[5px]">
+            <Link
+              href={href}
+              aria-label={`Case study: ${name}`}
+              className="font-semibold whitespace-nowrap underline decoration-star decoration-2 underline-offset-[5px]"
+            >
               Case study <ArrowRightIcon className="inline size-3.5" aria-hidden />
             </Link>
           )}
           {live && (
-            <a href={live} target="_blank" rel="noreferrer" className="whitespace-nowrap text-muted transition-colors hover:text-ink">
+            <a
+              href={live}
+              {...newTab}
+              aria-label={`Live: ${name} (opens in a new tab)`}
+              className="whitespace-nowrap text-muted transition-colors hover:text-ink"
+            >
               Live <ArrowUpRightIcon className="inline size-3.5" aria-hidden />
             </a>
           )}
