@@ -46,8 +46,9 @@ export default function Home() {
         name: site.name,
         url: site.url,
         jobTitle: site.role,
-        // A place by name: the content holds "City, Country" as one line, and a PostalAddress's locality is the city alone.
-        homeLocation: { "@type": "Place", name: site.location },
+        // Where the content says you work, as a named place: it holds "City, Country" as one line, and a PostalAddress's
+        // locality would be the city alone.
+        workLocation: { "@type": "Place", name: site.location },
         sameAs: [site.github, site.linkedin],
       },
     ],

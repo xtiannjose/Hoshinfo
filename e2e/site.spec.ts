@@ -106,7 +106,7 @@ test.describe("every page", () => {
           name: site.name,
           url: site.url,
           jobTitle: site.role,
-          homeLocation: { "@type": "Place", name: site.location },
+          workLocation: { "@type": "Place", name: site.location },
           sameAs: [site.github, site.linkedin],
         },
       ],
