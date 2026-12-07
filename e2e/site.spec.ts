@@ -803,7 +803,8 @@ test("security headers: strict policy on the site, framing blocked on the editor
   expect(editor["content-security-policy"]).toBe(
     "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
       "img-src 'self' data: blob: https://avatars.githubusercontent.com; font-src 'self' https://fonts.gstatic.com; " +
-      "connect-src 'self' https://api.github.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "connect-src 'self' https://api.github.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; " +
+      "form-action 'self' https://github.com; frame-ancestors 'none'",
   );
   expect(editor["x-frame-options"]).toBe("DENY");
 });

@@ -14,7 +14,8 @@ const toolbar = (hosts: string) => (preview ? ` ${hosts}` : "");
 // files (node_modules/@keystatic/core/dist/keystatic-core-ui.js, lines 550-553 and 1686), the owner's avatar from
 // GitHub's avatarUrl (lines 1661 and 6137), and Google Fonts for its Inter font (line 1814). Its sign-in cookie holds
 // a token that can write to the repository, and scripts can read it, so the editor sends nothing anywhere else (audit
-// SECURITY-3). It has no form-action: Keystatic's one-time "Create GitHub App" form posts to github.com (line 7764).
+// SECURITY-3). Its forms may also post to github.com, where Keystatic's one-time "Create GitHub App" form goes
+// (line 7595).
 const csp = (editor: boolean) => {
   const keystatic = (hosts: string) => (editor ? ` ${hosts}` : "");
   return [
@@ -27,7 +28,7 @@ const csp = (editor: boolean) => {
     ...(preview ? ["frame-src https://vercel.live"] : []),
     "object-src 'none'",
     "base-uri 'self'",
-    ...(editor ? [] : ["form-action 'self'"]),
+    `form-action 'self'${keystatic("https://github.com")}`,
     // No upgrade-insecure-requests: every resource is this site's own, and HSTS already keeps the site on
     // https. Safari also applied it to http://localhost, so `next start` served a page with no styles or scripts.
     "frame-ancestors 'none'",
