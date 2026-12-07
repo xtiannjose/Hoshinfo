@@ -221,6 +221,10 @@ test.describe("every page", () => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page could not be found");
       await expect(page.getByRole("link", { name: "Home page" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Skip to content" })).toBeAttached(); // the site's chrome
+      // The case-study cards keep the room every page has above the footer, not touching its rule (audit UX-3).
+      const cards = (await page.locator("main ul").last().boundingBox())!;
+      const footer = (await page.locator("footer").boundingBox())!;
+      expect(footer.y - (cards.y + cards.height), "room between the cards and the footer").toBeGreaterThanOrEqual(56);
     });
   }
 });
