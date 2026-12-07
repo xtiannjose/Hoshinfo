@@ -130,8 +130,15 @@ test.describe("every page", () => {
         await page.goto(path);
         const found = await page.evaluate(() => {
           const px = (sizes: string) => {
-            const parts = sizes.split(/,(?![^(]*\))/).map((part) => part.trim());
-            for (const part of parts) {
+            // Split at the commas between parts, not those inside min(), max() or calc().
+            const parts = [""];
+            let depth = 0;
+            for (const ch of sizes) {
+              depth += ch === "(" ? 1 : ch === ")" ? -1 : 0;
+              if (ch === "," && depth === 0) parts.push("");
+              else parts[parts.length - 1] += ch;
+            }
+            for (const part of parts.map((p) => p.trim())) {
               const [, media, length] = part.match(/^(\(.*\))\s+(.+)$/) ?? [null, null, part];
               if (media && !matchMedia(media).matches) continue;
               const probe = Object.assign(document.createElement("div"), { style: `position:absolute;width:${length}` });
@@ -491,6 +498,7 @@ test.describe("hero", () => {
     const moon = await page.locator("section:has(h1) img").boundingBox();
     expect((moon?.y ?? 0) + (moon?.height ?? 0)).toBeLessThanOrEqual((band?.y ?? 0) + (band?.height ?? 0));
   });
+
 
   test("the headline and a case study's top settle in by moving, never hidden, so they count as painted at once", async ({ page }) => {
     // Chrome counts an element towards the largest paint only once it is visible: a fade from transparent
