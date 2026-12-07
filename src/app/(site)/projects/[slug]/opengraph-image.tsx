@@ -3,12 +3,15 @@ import { notFound } from "next/navigation";
 import { ogCard, ogSize } from "@/components/og-card";
 import { getSite, readProjects } from "@/content";
 
-export const alt = "Case study preview: project name and what it is";
-export const size = ogSize;
-export const contentType = "image/png";
-
 export function generateStaticParams() {
   return readProjects().map((project) => ({ slug: project.slug }));
+}
+
+// The alt says what the card shows, the project's name and tagline, rather than describing the template (audit
+// PERF-SEO-5). A per-project alt needs generateImageMetadata, which adds the id to the image's address.
+export function generateImageMetadata({ params }: { params: { slug: string } }) {
+  const project = readProjects().find((p) => p.slug === params.slug);
+  return project ? [{ id: "card", alt: `${project.name}: ${project.tagline}`, size: ogSize, contentType: "image/png" }] : [];
 }
 
 // A case study's link preview: the project's name and tagline.

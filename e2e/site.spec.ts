@@ -24,6 +24,7 @@ type Screen = { kind?: string; image: string; phone?: string | null };
 type ProjectFile = {
   slug: string;
   name: string;
+  tagline: string;
   live?: string | null;
   code: string;
   stack?: string[];
@@ -89,6 +90,16 @@ test.describe("every page", () => {
     for (const path of pages) {
       await page.goto(path);
       await expect(page.locator('meta[property="og:site_name"]'), path).toHaveAttribute("content", site.brand);
+    }
+  });
+
+  test("a case study's link preview is described by its name and tagline", async ({ page }) => {
+    // Not by the template ("Case study preview: ..."), which tells a screen reader nothing (audit PERF-SEO-5).
+    for (const project of projects) {
+      await page.goto(`/projects/${project.slug}`);
+      for (const tag of ['meta[property="og:image:alt"]', 'meta[name="twitter:image:alt"]']) {
+        await expect(page.locator(tag), `${project.slug}: ${tag}`).toHaveAttribute("content", `${project.name}: ${project.tagline}`);
+      }
     }
   });
 
