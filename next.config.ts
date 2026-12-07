@@ -38,6 +38,12 @@ const csp = (editor: boolean) => {
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    // Next's default steps plus 480: a phone cover needs about 400 device pixels on a 2x phone, and between 384 and
+    // 640 it took the 640 file, a third larger (audit PERF-SEO-6). The defaults are in
+    // node_modules/next/dist/docs/app/api-reference/components/image.md, "imageSizes".
+    imageSizes: [32, 48, 64, 96, 128, 256, 384, 480],
+  },
   experimental: {
     // The site's CSS (Tailwind, about 10 kB) arrives inside the HTML, not as two render-blocking files, so the
     // first paint comes sooner on a slow phone (1,089 to 920 ms in Lighthouse, T-10). It suits a site of

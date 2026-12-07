@@ -117,6 +117,13 @@ test.describe("every page", () => {
     }
   });
 
+  test("a phone cover can be fetched 480 px wide, between Next's 384 and 640 steps", async ({ page }) => {
+    // A phone cover's slot is about 400 device pixels on a 2x phone; with 384 then 640 it took the 640 file, about a
+    // third more bytes, on the case study's largest paint too (audit PERF-SEO-6).
+    await page.goto("/");
+    await expect(page.locator("picture img").first()).toHaveAttribute("srcset", / 480w(,|$)/);
+  });
+
   test("/favicon.ico answers with the site's icon, for tools that ask for it by name", async ({ request }) => {
     // Browser tabs follow <link rel="icon"> to /icon; feed readers, bookmarks and some crawlers ask for /favicon.ico
     // and got the 404 page (audit QA-12).
