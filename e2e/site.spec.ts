@@ -427,6 +427,22 @@ test("fonts: Roboto Flex alone, served from the site itself (ADR-0002)", async (
   expect(google).toEqual([]);
 });
 
+test("a case study's All projects lands on that project's entry on the home page", async ({ page }) => {
+  test.skip(!pages[1], "no case study");
+  const slug = pages[1].split("/").pop()!;
+  await page.goto(pages[1]);
+  await page.getByRole("link", { name: "All projects" }).click();
+  await expect(page).toHaveURL(new RegExp(`/#${slug}$`));
+  // The entry's name in view once the page settles, where the reader left off (audit UX-16).
+  await expect
+    .poll(async () => {
+      // 2 px of slack: WebKit can land a fraction of a pixel above the entry.
+      const name = (await page.locator(`[id="${slug}"] h4`).boundingBox())!;
+      return name.y >= -2 && name.y + name.height <= page.viewportSize()!.height;
+    })
+    .toBe(true);
+});
+
 test("the Toolbox keeps each project's name on one line", async ({ page }) => {
   // "iOne website" broke after "iOne" and read as two items (audit UX-15).
   const workNames = fs.readdirSync("content/work").filter((f) => f.endsWith(".json")).map((f) => json(`content/work/${f}`).name as string);
@@ -467,7 +483,8 @@ test("on a phone the footer reads down one left edge, its email link included", 
 test("case studies: the way back leads to Selected work, and the text is in Roboto Flex", async ({ page }) => {
   test.skip(!pages[1], "no case study");
   await page.goto(pages[1]);
-  await expect(page.getByRole("link", { name: "All projects" })).toHaveAttribute("href", "/#work");
+  // Back to the project the reader came from on the home page, not the top of Selected work (audit UX-16).
+  await expect(page.getByRole("link", { name: "All projects" })).toHaveAttribute("href", `/#${pages[1].split("/").pop()}`);
   const family = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontFamily);
   expect(await family("h1")).toContain("Roboto Flex");
   expect(await family("main header p")).toContain("Roboto Flex");
