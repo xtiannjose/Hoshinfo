@@ -68,9 +68,10 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
         ],
       },
-      // The site's policy on every path, then the editor's over it: a lookahead that skipped "keystatic" also
-      // skipped /keystaticx, which then had no policy at all (audit SECURITY-4).
-      { source: "/:path*", headers: [{ key: "Content-Security-Policy", value: csp(false) }] },
+      // The site's policy everywhere but the editor, which has its own. The lookahead stops at "/" or the end, as
+      // without that boundary /keystaticx had no policy at all (audit SECURITY-4). Each path matches one rule, so
+      // the result does not depend on how a host merges two values of one header (Next keeps the last one).
+      { source: "/((?!keystatic(?:/|$)).*)", headers: [{ key: "Content-Security-Policy", value: csp(false) }] },
       { source: "/keystatic/:path*", headers: [{ key: "Content-Security-Policy", value: csp(true) }] },
     ];
   },

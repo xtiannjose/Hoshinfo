@@ -800,6 +800,8 @@ test("security headers: strict policy on the site, framing blocked on the editor
   // The editor reaches only GitHub (its API, raw files, avatars) and Google Fonts (Keystatic's Inter), so a script
   // that got onto the site cannot send the owner's token anywhere else (audit SECURITY-3).
   const editor = (await request.get("/keystatic")).headers();
+  const inside = (await request.get("/keystatic/singleton/experience")).headers();
+  expect(inside["content-security-policy"]).toBe(editor["content-security-policy"]);
   expect(editor["content-security-policy"]).toBe(
     "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
       "img-src 'self' data: blob: https://avatars.githubusercontent.com; font-src 'self' https://fonts.gstatic.com; " +
