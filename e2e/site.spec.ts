@@ -420,9 +420,12 @@ test("case studies: each screenshot in A closer look shows its phone version in 
   await page.goto(`/projects/${project!.slug}`);
   await scrollThrough(page);
   const closer = page.locator("section", { has: page.getByRole("heading", { name: "A closer look" }) });
-  const insets = closer.getByRole("img", { name: /, on a phone$/ });
+  // The inset is a second view of the page its desktop screen already describes, so it says nothing: a screen reader
+  // hears each figure's screen once, then its caption (audit UX-10).
+  const insets = closer.locator('figure img[alt=""]');
   await expect(insets).toHaveCount(phones);
   for (const inset of await insets.all()) await expect(inset).toBeVisible();
+  await expect(closer.getByRole("img", { name: /, on a phone$/ })).toHaveCount(0);
 });
 
 test.describe("case study in the home page's language", () => {
