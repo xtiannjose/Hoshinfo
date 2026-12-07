@@ -499,6 +499,20 @@ test.describe("hero", () => {
     expect((moon?.y ?? 0) + (moon?.height ?? 0)).toBeLessThanOrEqual((band?.y ?? 0) + (band?.height ?? 0));
   });
 
+  test("a laptop's first screen shows the first project's name under the band, with the moon whole", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the test sets its own sizes");
+    // From 1024 px the band fits the screen and the hero is tighter, so the first screen shows what the owner builds,
+    // not only who they are (docs/specs/band-height.md, approach C; audit F-07). The moon follows the band.
+    for (const [width, height] of [[1280, 800], [1366, 768], [1440, 900], [1536, 864]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      const title = (await page.locator("#work article h4").first().boundingBox())!;
+      expect(title.y + title.height, `${width}x${height}: the first project's name`).toBeLessThanOrEqual(height);
+      const band = (await page.locator("section:has(h1)").boundingBox())!;
+      const moon = (await page.locator("section:has(h1) img").boundingBox())!;
+      expect(moon.y + moon.height, `${width}x${height}: the moon`).toBeLessThanOrEqual(band.y + band.height);
+    }
+  });
 
   test("the headline and a case study's top settle in by moving, never hidden, so they count as painted at once", async ({ page }) => {
     // Chrome counts an element towards the largest paint only once it is visible: a fade from transparent

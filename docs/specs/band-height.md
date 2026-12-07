@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | Approved |
+| Status | Built |
 | Updated | 2026-12-07 |
 | Related | T-25; audit F-07 (UX-1); `docs/specs/editorial-redesign.md` (the band and the moon); `src/app/(site)/page.tsx` (`Hero`); `src/app/globals.css` (`.band`, `.band-hold`) |
 
@@ -28,7 +28,7 @@ Each was tried on the build by injecting its CSS into the page (a throwaway Play
 | --- | --- | --- |
 | A: from 1024 px, the band is no taller than the screen minus the header and a 7rem peek (`min(clamp(320px,52vw,780px), calc(100svh - 190px - 7rem))`), and the moon follows the band | The moon stays large (411 to 714 px); the band still fills a tall screen as today; one rule in `Hero` | Only the label's top line reaches a laptop's first screen (34 px of it at 1280×800), not the intro line or a project; the header's 190 px is written into the rule |
 | B: from 1024 px, the clamp's middle term drops from 52vw to 40vw, and the moon from 48vw to 36vw | Smallest change; no screen height in it | Misses on wide but short screens (1366×768, 1536×864), which are the most common laptop sizes; a tall screen gets a shorter band for nothing |
-| C: A with a 15rem peek, and the hero's top and bottom padding held to 7% of the screen's height | The label, the intro line ("Two I build at iOne Resources, and three products of my own...") and the first project's title reach the first screen on every laptop size tried | The hero is tighter, and the moon shrinks most: at 1366×768 it is 283 px, mostly past the right edge, a sliver rather than a moon |
+| C: A with a 15rem peek (built with 16rem), and the hero's top and bottom padding held to 7% of the screen's height | The label, the intro line ("Two I build at iOne Resources, and three products of my own...") and the first project's title reach the first screen on every laptop size tried | The hero is tighter, and the moon shrinks most: at 1366×768 it is 283 px, mostly past the right edge, a sliver rather than a moon |
 
 A fourth answer is to keep today's band: it is the site's signature, the work is one scroll away, and the header's "Work" link jumps there.
 
@@ -57,3 +57,4 @@ For the picked approach:
 | Date | Change | Why |
 | --- | --- | --- |
 | 2026-12-07 | Brief written, with three approaches measured on the build | T-25, audit F-07 (UX-1) |
+| 2026-12-07 | Built as C with a 16rem peek in place of 15rem, the header's 190 px written into the rule | At 1536×864 the first project's name ended 3 px below the fold with 15rem; the browser test fails if the header's height drifts |

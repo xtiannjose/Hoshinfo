@@ -126,8 +126,12 @@ function Hero({ site }: { site: ReturnType<typeof getSite> }) {
   const rise = (i: number) => ({ "--i": i }) as CSSProperties;
   return (
     // At least as tall as the moon (its width, 48vw, plus its top offset), so the band never cuts it flat; the
-    // text sits in the middle.
-    <section className="band band-hold relative flex min-h-[clamp(320px,52vw,780px)] flex-col justify-center overflow-hidden">
+    // text sits in the middle. From 1024 px it is also no taller than the screen minus the header and a 16rem peek,
+    // with the moon and the padding following, so a laptop's first screen shows the first project's name
+    // (docs/specs/band-height.md, approach C; audit F-07).
+    // ponytail: 190px is the header's height from 1024 px, written in; the browser test "a laptop's first screen shows
+    // the first project's name" fails if it drifts. Upgrade: a CSS variable set from the header's own height.
+    <section className="band band-hold relative flex min-h-[clamp(320px,52vw,780px)] flex-col justify-center overflow-hidden lg:min-h-[min(clamp(320px,52vw,780px),calc(100svh_-_190px_-_16rem))]">
       <Image
         src={moon}
         alt=""
@@ -136,12 +140,13 @@ function Hero({ site }: { site: ReturnType<typeof getSite> }) {
         // Lighthouse 0.84 on PR #32). Next 16 advises fetchPriority over preload (node_modules/next/dist/docs/app/api-reference/components/image.md, line 290).
         loading="eager"
         fetchPriority="high"
-        // As the CSS width below: 48vw, never under 200px or over 720px.
-        sizes="(min-width: 1520px) 720px, max(200px, 48vw)"
-        className="pointer-events-none absolute top-[clamp(8px,2vw,32px)] right-[clamp(-260px,-10vw,-60px)] w-[clamp(200px,48vw,720px)] opacity-85 brightness-[.6] lg:brightness-[.75]"
+        // As the CSS width below: 48vw, never under 200px or over 720px, and from 1024 px no taller than the band
+        // allows (its top offset, about 2vw, above and below).
+        sizes="(min-width: 1024px) min(720px, 48vw, calc(100vh - 446px - 4vw)), max(200px, 48vw)"
+        className="pointer-events-none absolute top-[clamp(8px,2vw,32px)] right-[clamp(-260px,-10vw,-60px)] w-[clamp(200px,48vw,720px)] opacity-85 brightness-[.6] lg:w-[min(clamp(200px,48vw,720px),calc(100svh_-_190px_-_16rem_-_2*clamp(8px,2vw,32px)))] lg:brightness-[.75]"
       />
       <div
-        className={`relative mx-auto flex w-full max-w-page flex-col gap-7 px-4 pt-[clamp(72px,9vw,140px)] pb-[clamp(80px,9vw,140px)] sm:px-6 lg:px-8 ${overMoon}`}
+        className={`relative mx-auto flex w-full max-w-page flex-col gap-7 px-4 pt-[clamp(72px,9vw,140px)] pb-[clamp(80px,9vw,140px)] sm:px-6 lg:px-8 lg:pt-[min(clamp(72px,9vw,140px),7svh)] lg:pb-[min(clamp(80px,9vw,140px),7svh)] ${overMoon}`}
       >
         <div className="rise flex items-center gap-3" style={rise(0)}>
           <p className="text-small tracking-caps text-muted uppercase">
