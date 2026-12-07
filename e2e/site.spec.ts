@@ -93,6 +93,30 @@ test.describe("every page", () => {
     }
   });
 
+  test("the home page alone names the site and its owner in JSON-LD, from the content (ADR-0006)", async ({ page }) => {
+    await page.goto("/");
+    const block = page.locator('script[type="application/ld+json"]');
+    await expect(block).toHaveCount(1);
+    expect(JSON.parse((await block.textContent())!)).toEqual({
+      "@context": "https://schema.org",
+      "@graph": [
+        { "@type": "WebSite", name: site.brand, url: site.url },
+        {
+          "@type": "Person",
+          name: site.name,
+          url: site.url,
+          jobTitle: site.role,
+          address: { "@type": "PostalAddress", addressLocality: site.location },
+          sameAs: [site.github, site.linkedin],
+        },
+      ],
+    });
+    for (const path of pages.slice(1)) {
+      await page.goto(path);
+      await expect(page.locator('script[type="application/ld+json"]'), path).toHaveCount(0);
+    }
+  });
+
   test("/favicon.ico answers with the site's icon, for tools that ask for it by name", async ({ request }) => {
     // Browser tabs follow <link rel="icon"> to /icon; feed readers, bookmarks and some crawlers ask for /favicon.ico
     // and got the 404 page (audit QA-12).

@@ -31,8 +31,26 @@ export default function Home() {
     items: work.filter((item) => item.company === company),
   }));
 
+  // The site's name and its owner for search engines, from the content alone (ADR-0006). A data block the browser never
+  // runs; "<" is escaped so no content can close the tag (node_modules/next/dist/docs/app/guides/json-ld.md).
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", name: site.brand, url: site.url },
+      {
+        "@type": "Person",
+        name: site.name,
+        url: site.url,
+        jobTitle: site.role,
+        address: { "@type": "PostalAddress", addressLocality: site.location },
+        sameAs: [site.github, site.linkedin],
+      },
+    ],
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Hero site={site} />
       {/* .paper: the page's own ground, so the sections cover the band as they scroll up over it (F-4). */}
       <div className="paper relative z-10">
