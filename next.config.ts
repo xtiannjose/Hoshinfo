@@ -51,6 +51,11 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/**/*": ["./content/**/*.json"],
   },
+  // Tools that ask for /favicon.ico by name (feed readers, bookmarks, some crawlers) get the icon that src/app/icon.tsx
+  // draws for <link rel="icon">, instead of the 404 page; browsers take PNG at that address (audit QA-12).
+  async rewrites() {
+    return [{ source: "/favicon.ico", destination: "/icon" }];
+  },
   // Later rules override earlier ones for the same header.
   async headers() {
     return [

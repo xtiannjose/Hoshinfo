@@ -93,6 +93,14 @@ test.describe("every page", () => {
     }
   });
 
+  test("/favicon.ico answers with the site's icon, for tools that ask for it by name", async ({ request }) => {
+    // Browser tabs follow <link rel="icon"> to /icon; feed readers, bookmarks and some crawlers ask for /favicon.ico
+    // and got the 404 page (audit QA-12).
+    const response = await request.get("/favicon.ico");
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toMatch(/^image\//);
+  });
+
   test("a case study's link preview is described by its name and tagline", async ({ page }) => {
     // Not by the template ("Case study preview: ..."), which tells a screen reader nothing (audit PERF-SEO-5).
     for (const project of projects) {
