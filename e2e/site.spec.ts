@@ -251,13 +251,20 @@ test.describe("accessibility (WCAG 2.2 AA)", () => {
     else await page.keyboard.press("Tab");
     await expect(skip).toBeFocused();
     await expect(skip).toBeVisible();
-    // A full-size target that covers nothing: at least 24 px tall, clear of the brand link (WCAG 2.5.8; audit UX-4).
+    // A full-size target, at least 24 px tall, that leaves the brand link a clear 24 by 24 px of its own where it lies
+    // over it (WCAG 2.5.8; audit UX-4).
     const box = (await skip.boundingBox())!;
     const brand = (await page.locator('header a[href="/"]').boundingBox())!;
     expect(box.height).toBeGreaterThanOrEqual(24);
-    expect(box.y + box.height <= brand.y || brand.y + brand.height <= box.y || box.x + box.width <= brand.x, "the skip link covers the brand link").toBe(true);
+    const apart = box.x + box.width <= brand.x || brand.x + brand.width <= box.x || box.y + box.height <= brand.y || brand.y + brand.height <= box.y;
+    const clearRight = brand.x + brand.width - Math.max(brand.x, box.x + box.width);
+    const clearBelow = brand.y + brand.height - Math.max(brand.y, box.y + box.height);
+    const clear = apart || (clearRight >= 24 && brand.height >= 24) || (clearBelow >= 24 && brand.width >= 24);
+    expect(clear, "the skip link leaves the brand link no clear 24 px target").toBe(true);
     await page.keyboard.press("Enter");
     await expect(page.locator("main")).toBeFocused();
+    // The jump lands with the content's top at the top of the window.
+    await expect.poll(async () => Math.round((await page.locator("main").boundingBox())!.y)).toBe(0);
   });
 });
 
