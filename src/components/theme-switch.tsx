@@ -7,7 +7,7 @@ import { THEME_KEY, type ThemeChoice } from "@/components/theme";
 
 // Auto runs on the clock, hence the stopwatch.
 const choices = [
-  { value: "auto", label: "Auto", Icon: TimerIcon },
+  { value: "auto", label: "Auto (follows your clock)", Icon: TimerIcon },
   { value: "day", label: "Day", Icon: SunIcon },
   { value: "night", label: "Night", Icon: StarIcon },
 ] as const;
@@ -63,12 +63,14 @@ export function ThemeSwitch() {
 
   return (
     <fieldset className="inline-flex rounded-full border border-line p-0.5">
-      <legend className="sr-only">Colours</legend>
+      <legend className="sr-only">Theme</legend>
       {choices.map(({ value, label, Icon }) => (
         <label
           key={value}
           title={label}
-          className="relative grid size-8 cursor-pointer place-items-center rounded-full text-muted transition-colors hover:text-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-star-ink"
+          // In Windows high contrast forced colours turn the chosen fill into the page's own, so there the chosen
+          // option takes the system's Highlight colours instead, and its focus ring the system's text colour (audit UX-8).
+          className="relative grid size-8 cursor-pointer place-items-center rounded-full text-muted transition-colors hover:text-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-star-ink forced-colors:has-checked:bg-[color:Highlight] forced-colors:has-checked:[color:HighlightText] forced-colors:has-checked:forced-color-adjust-none forced-colors:has-checked:has-focus-visible:outline-[color:CanvasText]"
         >
           <input
             type="radio"

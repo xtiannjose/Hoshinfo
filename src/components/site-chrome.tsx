@@ -13,10 +13,13 @@ import "../app/globals.css";
 export function SiteChrome({ children }: { children: ReactNode }) {
   return (
     <>
-      {/* First stop for keyboard users: past the header's links. */}
+      {/* First stop for keyboard users: past the header's links. Focused, it floats over the start of the name, with
+          its padding restated after not-sr-only, which zeroes it, and leaves the name a clear target to its right
+          (WCAG 2.5.8; audit UX-4). In the page's flow it pushed the page down until the jump, then the page moved up
+          by its height, and the jump landed past the content's top. */}
       <a
         href="#main"
-        className="sr-only rounded-full bg-ink px-4 py-2.5 text-small font-medium text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50"
+        className="sr-only rounded-full bg-ink text-small font-medium text-bg focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2.5"
       >
         Skip to content
       </a>

@@ -251,9 +251,38 @@ test.describe("accessibility (WCAG 2.2 AA)", () => {
     else await page.keyboard.press("Tab");
     await expect(skip).toBeFocused();
     await expect(skip).toBeVisible();
+    // A full-size target, at least 24 px tall, that leaves the brand link a clear 24 by 24 px of its own where it lies
+    // over it (WCAG 2.5.8; audit UX-4).
+    const box = (await skip.boundingBox())!;
+    const brand = (await page.locator('header a[href="/"]').boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(24);
+    const apart = box.x + box.width <= brand.x || brand.x + brand.width <= box.x || box.y + box.height <= brand.y || brand.y + brand.height <= box.y;
+    const clearRight = brand.x + brand.width - Math.max(brand.x, box.x + box.width);
+    const clearBelow = brand.y + brand.height - Math.max(brand.y, box.y + box.height);
+    const clear = apart || (clearRight >= 24 && brand.height >= 24) || (clearBelow >= 24 && brand.width >= 24);
+    expect(clear, "the skip link leaves the brand link no clear 24 px target").toBe(true);
     await page.keyboard.press("Enter");
     await expect(page.locator("main")).toBeFocused();
+    // The jump lands with the content's top at the top of the window.
+    await expect.poll(async () => Math.round((await page.locator("main").boundingBox())!.y)).toBe(0);
   });
+});
+
+test("with WCAG's text spacing at 320 px the home page does not scroll sideways, and the headline stays whole", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the test sets its own width");
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  // The overrides of WCAG 1.4.12, as a reader's text-spacing extension sets them (audit UX-5).
+  await page.addStyleTag({
+    content: "* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }",
+  });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  const headlineRight = await page.locator("h1").evaluate((h1) => {
+    const range = document.createRange();
+    range.selectNodeContents(h1);
+    return Math.max(...[...range.getClientRects()].map((r) => r.right));
+  });
+  expect(headlineRight, "the headline runs past the page").toBeLessThanOrEqual(320);
 });
 
 test.describe("header", () => {
@@ -327,6 +356,41 @@ test.describe("header", () => {
     await expect(page.getByRole("radio", { name: "Day" })).toBeChecked();
   });
 
+  test("the theme switch is named for what it sets, and Auto says it follows the clock", async ({ page }) => {
+    // To a screen reader and in its tooltip (audit UX-8).
+    await page.goto("/");
+    const group = page.getByRole("group", { name: "Theme" });
+    await expect(group.getByRole("radio", { name: "Auto (follows your clock)" })).toBeVisible();
+    await expect(group.getByTitle("Auto (follows your clock)")).toBeVisible();
+  });
+
+  test("the theme switch's choice still shows in Windows high contrast", async ({ page, browserName }) => {
+    // Forced colours turn the chosen option's fill, its only mark, into the page's own background; only Chromium
+    // emulates them. The chosen option must still stand out: a fill unlike the page's, or an outline (audit UX-8).
+    test.skip(browserName !== "chromium", "forced colours are emulated in Chromium only");
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto("/");
+    const group = page.getByRole("group", { name: "Theme" });
+    const standsOut = await group.locator("label:has(input:checked)").evaluate((label) => {
+      const s = getComputedStyle(label);
+      const filled = !/rgba\(.*, 0\)$/.test(s.backgroundColor) && s.backgroundColor !== getComputedStyle(document.body).backgroundColor;
+      return filled || s.outlineStyle !== "none";
+    });
+    expect(standsOut, "the chosen option looks like the page around it").toBe(true);
+    // Its focus ring takes a system colour too, not the site's gold, which a high-contrast palette may not show. The
+    // emulation resolves system colours oddly inside an element that opts out of forced colours, so the check is that
+    // the ring is no longer the gold.
+    await group.locator("input:checked").focus();
+    const ring = await group.locator("label:has(input:checked)").evaluate((label) => {
+      const gold = Object.assign(document.createElement("span"), { style: "color: var(--color-star-ink)" });
+      label.append(gold);
+      const colours = [getComputedStyle(label).outlineColor, getComputedStyle(gold).color];
+      gold.remove();
+      return colours;
+    });
+    expect(ring[0], "the focus ring is still the site's gold").not.toBe(ring[1]);
+  });
+
   test("the header shows Manila's time (on a phone, the footer), with no phase beside it", async ({ page, isMobile }) => {
     // Spaces normalised: the time may hold a narrow no-break space before AM or PM.
     const shown = async () => (await page.getByRole(isMobile ? "contentinfo" : "banner").innerText()).replace(/\s+/g, " ");
@@ -375,9 +439,12 @@ test("case studies: each screenshot in A closer look shows its phone version in 
   await page.goto(`/projects/${project!.slug}`);
   await scrollThrough(page);
   const closer = page.locator("section", { has: page.getByRole("heading", { name: "A closer look" }) });
-  const insets = closer.getByRole("img", { name: /, on a phone$/ });
+  // The inset is a second view of the page its desktop screen already describes, so it says nothing: a screen reader
+  // hears each figure's screen once, then its caption (audit UX-10).
+  const insets = closer.locator('figure img[alt=""]');
   await expect(insets).toHaveCount(phones);
   for (const inset of await insets.all()) await expect(inset).toBeVisible();
+  await expect(closer.getByRole("img", { name: /, on a phone$/ })).toHaveCount(0);
 });
 
 test.describe("case study in the home page's language", () => {
@@ -764,9 +831,10 @@ test("selected work: the iOne projects first, then mine, each with its links", a
     ...companies.flatMap((c) => companyWork.filter((item) => item.company === c).map((item) => item.name)),
     ...read("content/projects").map((item) => item.name),
   ]);
-  for (const { slug } of projects) {
+  for (const { slug, name } of projects) {
     const item = work.locator(`[id="${slug}"]`);
-    await expect(item.getByRole("link", { name: "Case study", exact: true })).toHaveAttribute("href", `/projects/${slug}`);
+    // Named for its project, as a screen reader's list of links reads it (audit UX-9).
+    await expect(item.getByRole("link", { name: `Case study: ${name}`, exact: true })).toHaveAttribute("href", `/projects/${slug}`);
     await expect(item.getByRole("link", { name: /case study$/ }).first()).toHaveAttribute("href", `/projects/${slug}`); // the cover
   }
   // Every entry: its Live link from its file (or none), and its labels: the kind (with its icon), up to three
@@ -781,9 +849,9 @@ test("selected work: the iOne projects first, then mine, each with its links", a
         return { ...item, slug: f.slice(0, -".json".length), kind: item.company };
       }),
   ];
-  for (const { slug, kind, stack = [], live } of entries) {
+  for (const { slug, name, kind, stack = [], live } of entries) {
     const item = work.locator(`[id="${slug}"]`);
-    const liveLink = item.getByRole("link", { name: "Live", exact: true });
+    const liveLink = item.getByRole("link", { name: `Live: ${name} (opens in a new tab)`, exact: true });
     if (live) await expect(liveLink, `${slug}: Live`).toHaveAttribute("href", live);
     else await expect(liveLink, `${slug}: no Live link`).toHaveCount(0);
     if (kind !== "Personal") await expect(item).toContainText("Company code, kept private");
@@ -869,7 +937,7 @@ test("a click to another page lands at its top with the header in view, not part
     });
   };
   await page.goto("/");
-  const first = page.getByRole("link", { name: "Case study", exact: true }).first();
+  const first = page.getByRole("link", { name: /^Case study: / }).first();
   const firstName = (await first.getAttribute("href"))?.split("/").pop() ?? "";
   await first.click();
   expect(await landed(JSON.parse(fs.readFileSync(`content/projects/${firstName}.json`, "utf8")).name)).toBe(0);
@@ -879,6 +947,16 @@ test("a click to another page lands at its top with the header in view, not part
   await next.click();
   expect(await landed(nextName)).toBe(0);
   await expect(page.getByRole("banner")).toBeInViewport();
+});
+
+test("every link that opens a new tab says so to a screen reader", async ({ page }) => {
+  // An arrow icon, hidden from screen readers, was the only sign (audit UX-9).
+  for (const path of pages) {
+    await page.goto(path);
+    const links = page.locator('a[target="_blank"]');
+    expect(await links.count(), path).toBeGreaterThan(0);
+    for (const link of await links.all()) await expect(link, path).toHaveAccessibleName(/\(opens in a new tab\)$/);
+  }
 });
 
 test("every in-page link leads to a section that exists", async ({ page }) => {

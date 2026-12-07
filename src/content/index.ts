@@ -20,7 +20,9 @@ export type Shot = {
   kind: "desktop" | "phone";
   /** Pixel size of the file, read from the file itself. */
   size: [number, number];
-  /** For a desktop shot: the same page on a phone, if there is one. */
+  /** For a desktop shot: the same page on a phone, if there is one. Its alt is empty: it shows beside the desktop
+      screen, whose alt already describes the page, so a screen reader hears it once (audit UX-10). Below 640 px a
+      cover shows the phone screen alone, with the desktop shot's alt (PhoneFirst in src/components/shot.tsx). */
   phone?: Shot;
 };
 
@@ -172,7 +174,7 @@ function shot(raw: RawScreen, kind: Shot["kind"] = raw.kind ?? "desktop"): Shot 
     kind,
     size: sizeOf(raw.image),
     ...(raw.phone && {
-      phone: { src: raw.phone, alt: `${raw.alt}, on a phone`, caption: raw.caption, kind: "phone" as const, size: sizeOf(raw.phone) },
+      phone: { src: raw.phone, alt: "", caption: raw.caption, kind: "phone" as const, size: sizeOf(raw.phone) },
     }),
   };
 }

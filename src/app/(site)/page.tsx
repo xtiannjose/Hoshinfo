@@ -6,6 +6,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Cover } from "@/components/cover";
 import { EditLink } from "@/components/edit-link";
 import { Labels } from "@/components/labels";
+import { NewTabNote, newTab } from "@/components/new-tab";
 import { Section } from "@/components/section";
 import {
   careerSpan,
@@ -158,8 +159,10 @@ function Hero({ site }: { site: ReturnType<typeof getSite> }) {
           </p>
           <EditLink path="singleton/site" label="Edit site details: name, role, links and intro lines" />
         </div>
+        {/* A word too wide for the line breaks rather than running past the band, which clips it: only with wider text
+            spacing on a 320 px phone does "production." not fit (audit UX-5). */}
         <h1
-          className="rise max-w-[9.8em] text-display font-[250] text-balance"
+          className="rise max-w-[9.8em] text-display font-[250] text-balance wrap-break-word"
           style={rise(1)}
         >
           {site.headline} <span className="font-black tracking-[-0.005em] wdth-151">{site.headlineEmphasis}</span>
@@ -193,8 +196,9 @@ function Experience({ roles }: { roles: Role[] }) {
                 <h3 className="text-lead font-semibold">
                   {role.href ? (
                     // A section of this page (such as one of the iOne projects) or an outside link.
-                    <a href={role.href} {...(external ? { target: "_blank", rel: "noreferrer" } : {})} className="transition-colors hover:text-star-ink">
+                    <a href={role.href} {...(external ? newTab : {})} className="transition-colors hover:text-star-ink">
                       {title} <Arrow className="inline size-4" aria-hidden />
+                      {external && <NewTabNote />}
                     </a>
                   ) : (
                     title
@@ -280,14 +284,27 @@ function Entry({
       )}
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <p className="max-w-[38em] text-body text-muted">{line}</p>
-        <p className="flex gap-5 text-body whitespace-nowrap">
+        {/* Its own row when it does not fit beside the line, as before; within it the links may wrap, each kept whole,
+            so wider text spacing on a 320 px phone does not push the page sideways (audit UX-5). */}
+        <p className="flex max-w-full shrink-0 flex-wrap gap-x-5 gap-y-2 text-body">
+          {/* Named for their project, for a screen reader's list of links, and starting with the words on screen (WCAG
+              2.5.3). A label, not hidden text: browsers differ in the space they put around hidden text (audit UX-9). */}
           {href && (
-            <Link href={href} className="font-semibold underline decoration-star decoration-2 underline-offset-[5px]">
+            <Link
+              href={href}
+              aria-label={`Case study: ${name}`}
+              className="font-semibold whitespace-nowrap underline decoration-star decoration-2 underline-offset-[5px]"
+            >
               Case study <ArrowRightIcon className="inline size-3.5" aria-hidden />
             </Link>
           )}
           {live && (
-            <a href={live} target="_blank" rel="noreferrer" className="text-muted transition-colors hover:text-ink">
+            <a
+              href={live}
+              {...newTab}
+              aria-label={`Live: ${name} (opens in a new tab)`}
+              className="whitespace-nowrap text-muted transition-colors hover:text-ink"
+            >
               Live <ArrowUpRightIcon className="inline size-3.5" aria-hidden />
             </a>
           )}
