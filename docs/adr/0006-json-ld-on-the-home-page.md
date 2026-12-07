@@ -6,7 +6,7 @@ who: Owner, 2026-12-07 (a chat with Claude, audit batch 6, T-24: "Yes, with ADR-
 
 # The home page names the site and its owner in JSON-LD, read from the content
 
-The home page carries one `application/ld+json` block: a `WebSite` (its name and address) and a `Person` (name, address, role, city, and the GitHub and LinkedIn profiles as `sameAs`). Every value is read from `content/site.json`, so an edit in the editor keeps it current, and it states nothing the page does not already show. No other page has one.
+The home page carries one `application/ld+json` block: a `WebSite` (its name and address) and a `Person` (name, web address, role, home location as a named place, and the GitHub and LinkedIn profiles as `sameAs`). Every value is read from `content/site.json`, so an edit in the editor keeps it current, and it states nothing the page does not already show. No other page has one.
 
 ## Why
 
