@@ -69,8 +69,8 @@ export function ThemeSwitch() {
           key={value}
           title={label}
           // In Windows high contrast forced colours turn the chosen fill into the page's own, so there the chosen
-          // option takes the system's Highlight colours instead (audit UX-8).
-          className="relative grid size-8 cursor-pointer place-items-center rounded-full text-muted transition-colors hover:text-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-star-ink forced-colors:has-checked:bg-[color:Highlight] forced-colors:has-checked:[color:HighlightText] forced-colors:has-checked:forced-color-adjust-none"
+          // option takes the system's Highlight colours instead, and its focus ring the system's text colour (audit UX-8).
+          className="relative grid size-8 cursor-pointer place-items-center rounded-full text-muted transition-colors hover:text-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-star-ink forced-colors:has-checked:bg-[color:Highlight] forced-colors:has-checked:[color:HighlightText] forced-colors:has-checked:forced-color-adjust-none forced-colors:has-checked:has-focus-visible:outline-[color:CanvasText]"
         >
           <input
             type="radio"

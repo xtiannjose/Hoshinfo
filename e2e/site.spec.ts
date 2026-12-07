@@ -377,6 +377,18 @@ test.describe("header", () => {
       return filled || s.outlineStyle !== "none";
     });
     expect(standsOut, "the chosen option looks like the page around it").toBe(true);
+    // Its focus ring takes a system colour too, not the site's gold, which a high-contrast palette may not show. The
+    // emulation resolves system colours oddly inside an element that opts out of forced colours, so the check is that
+    // the ring is no longer the gold.
+    await group.locator("input:checked").focus();
+    const ring = await group.locator("label:has(input:checked)").evaluate((label) => {
+      const gold = Object.assign(document.createElement("span"), { style: "color: var(--color-star-ink)" });
+      label.append(gold);
+      const colours = [getComputedStyle(label).outlineColor, getComputedStyle(gold).color];
+      gold.remove();
+      return colours;
+    });
+    expect(ring[0], "the focus ring is still the site's gold").not.toBe(ring[1]);
   });
 
   test("the header shows Manila's time (on a phone, the footer), with no phase beside it", async ({ page, isMobile }) => {
