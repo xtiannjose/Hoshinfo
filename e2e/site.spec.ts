@@ -772,6 +772,21 @@ test("the editor answers, and loads none of the site's styles", async ({ request
   expect((await sheets("/keystatic")).some(hasSiteStyles)).toBe(false);
 });
 
+test("the editor's sign-in screen loads with nothing refused by its policy", async ({ page }) => {
+  // Keystatic asks Google Fonts for Inter. Tests never reach outside services, so those requests get an empty answer;
+  // an aborted stylesheet left WebKit with a blank page. The policy is checked before any request, so faking the
+  // answer hides no refusal (audit SECURITY-3). Keystatic sends localhost on to 127.0.0.1, which is this site too.
+  await page.route(/^https?:\/\/(?!(localhost|127\.0\.0\.1)[:/])/, (route) => route.fulfill({ body: "" }));
+  await page.addInitScript(() => {
+    const refused: string[] = [];
+    Object.assign(window, { refused });
+    document.addEventListener("securitypolicyviolation", (e) => refused.push(`${e.effectiveDirective} ${e.blockedURI}`));
+  });
+  await page.goto("/keystatic");
+  await expect(page.getByText("Log in with GitHub")).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window, "refused"))).toEqual([]);
+});
+
 test("security headers: strict policy on the site, framing blocked on the editor", async ({ request }) => {
   const headers = (await request.get("/")).headers();
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
@@ -782,8 +797,14 @@ test("security headers: strict policy on the site, framing blocked on the editor
   for (const path of ["/keystaticx", "/keystatic-x", "/api/keystaticx"]) {
     expect((await request.get(path)).headers()["content-security-policy"], path).toBe(headers["content-security-policy"]);
   }
+  // The editor reaches only GitHub (its API, raw files, avatars) and Google Fonts (Keystatic's Inter), so a script
+  // that got onto the site cannot send the owner's token anywhere else (audit SECURITY-3).
   const editor = (await request.get("/keystatic")).headers();
-  expect(editor["content-security-policy"]).toBe("frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+  expect(editor["content-security-policy"]).toBe(
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+      "img-src 'self' data: blob: https://avatars.githubusercontent.com; font-src 'self' https://fonts.gstatic.com; " +
+      "connect-src 'self' https://api.github.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+  );
   expect(editor["x-frame-options"]).toBe("DENY");
 });
 

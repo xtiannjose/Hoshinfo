@@ -10,25 +10,29 @@ const dev = process.env.NODE_ENV === "development";
 // hosts Vercel's docs list; production never does.
 const preview = process.env.VERCEL_ENV === "preview";
 const toolbar = (hosts: string) => (preview ? ` ${hosts}` : "");
-const siteCsp = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}${toolbar("https://vercel.live")}`,
-  `style-src 'self' 'unsafe-inline'${toolbar("https://vercel.live")}`,
-  `img-src 'self' data: blob:${toolbar("https://vercel.live https://vercel.com")}`,
-  `font-src 'self'${toolbar("https://vercel.live https://assets.vercel.com")}`,
-  `connect-src 'self'${dev ? " ws:" : ""}${toolbar("https://vercel.live wss://ws-us3.pusher.com")}`,
-  ...(preview ? ["frame-src https://vercel.live"] : []),
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  // No upgrade-insecure-requests: every resource is this site's own, and HSTS already keeps the site on
-  // https. Safari also applied it to http://localhost, so `next start` served a page with no styles or scripts.
-  "frame-ancestors 'none'",
-].join("; ");
-
-// The editor talks to GitHub from the browser; it gets only the rules that cannot break it.
-// frame-ancestors matters most here: no other site may load the editor in a hidden frame.
-const editorCsp = "frame-ancestors 'none'; object-src 'none'; base-uri 'self'";
+// The editor (/keystatic) gets the same policy plus what Keystatic reaches from the browser: GitHub's API and raw
+// files (node_modules/@keystatic/core/dist/keystatic-core-ui.js, lines 550-553 and 1686), the owner's avatar from
+// GitHub's avatarUrl (lines 1661 and 6137), and Google Fonts for its Inter font (line 1814). Its sign-in cookie holds
+// a token that can write to the repository, and scripts can read it, so the editor sends nothing anywhere else (audit
+// SECURITY-3). It has no form-action: Keystatic's one-time "Create GitHub App" form posts to github.com (line 7764).
+const csp = (editor: boolean) => {
+  const keystatic = (hosts: string) => (editor ? ` ${hosts}` : "");
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}${toolbar("https://vercel.live")}`,
+    `style-src 'self' 'unsafe-inline'${keystatic("https://fonts.googleapis.com")}${toolbar("https://vercel.live")}`,
+    `img-src 'self' data: blob:${keystatic("https://avatars.githubusercontent.com")}${toolbar("https://vercel.live https://vercel.com")}`,
+    `font-src 'self'${keystatic("https://fonts.gstatic.com")}${toolbar("https://vercel.live https://assets.vercel.com")}`,
+    `connect-src 'self'${dev ? " ws:" : ""}${keystatic("https://api.github.com https://raw.githubusercontent.com")}${toolbar("https://vercel.live wss://ws-us3.pusher.com")}`,
+    ...(preview ? ["frame-src https://vercel.live"] : []),
+    "object-src 'none'",
+    "base-uri 'self'",
+    ...(editor ? [] : ["form-action 'self'"]),
+    // No upgrade-insecure-requests: every resource is this site's own, and HSTS already keeps the site on
+    // https. Safari also applied it to http://localhost, so `next start` served a page with no styles or scripts.
+    "frame-ancestors 'none'",
+  ].join("; ");
+};
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -65,8 +69,8 @@ const nextConfig: NextConfig = {
       },
       // The site's policy on every path, then the editor's over it: a lookahead that skipped "keystatic" also
       // skipped /keystaticx, which then had no policy at all (audit SECURITY-4).
-      { source: "/:path*", headers: [{ key: "Content-Security-Policy", value: siteCsp }] },
-      { source: "/keystatic/:path*", headers: [{ key: "Content-Security-Policy", value: editorCsp }] },
+      { source: "/:path*", headers: [{ key: "Content-Security-Policy", value: csp(false) }] },
+      { source: "/keystatic/:path*", headers: [{ key: "Content-Security-Policy", value: csp(true) }] },
     ];
   },
   turbopack: {
