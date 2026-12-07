@@ -139,16 +139,14 @@ test.describe("every page", () => {
               else parts[parts.length - 1] += ch;
             }
             for (const part of parts.map((p) => p.trim())) {
-              // A media query is the balanced group at the start, "(min-width: 1024px)"; the rest is the length.
-              let end = -1;
-              for (let i = 0, d = 0; part.startsWith("(") && i < part.length; i++) {
+              // The length is the last word outside brackets; anything before it is the media query, which may itself be
+              // compound, "(min-width: 640px) and (max-width: 1023px)".
+              let gap = -1;
+              for (let i = 0, d = 0; i < part.length; i++) {
                 d += part[i] === "(" ? 1 : part[i] === ")" ? -1 : 0;
-                if (d === 0) {
-                  end = i;
-                  break;
-                }
+                if (d === 0 && part[i] === " ") gap = i;
               }
-              const [media, length] = end < 0 ? [null, part] : [part.slice(0, end + 1), part.slice(end + 1).trim()];
+              const [media, length] = gap < 0 ? [null, part] : [part.slice(0, gap).trim(), part.slice(gap + 1)];
               if (media && !matchMedia(media).matches) continue;
               const probe = Object.assign(document.createElement("div"), { style: `position:absolute;width:${length}` });
               document.body.append(probe);
@@ -520,11 +518,14 @@ test.describe("hero", () => {
       const label = (await page.locator("#work-title").boundingBox())!;
       expect(label.y, `${width}x${height}: the Selected work label`).toBeLessThan(height);
       if (name) expect((await page.locator("#work article h4").first().boundingBox())!.y, `${width}x${height}: the first project's name`).toBeLessThan(height);
-      // The moon stays whole inside the band, with three quarters of it on screen, whatever the band's height.
+      // The moon stays a moon: at least 200 px wide, most of it on the page, and whole inside the band (the last holds
+      // by construction from 1024 px, as its box is the band's height less its offsets; checked all the same).
       const band = (await page.locator("section:has(h1)").boundingBox())!;
       const moon = (await page.locator("section:has(h1) img").boundingBox())!;
+      const pageWidth = await page.evaluate(() => document.documentElement.clientWidth);
+      expect(moon.width, `${width}x${height}: the moon's width`).toBeGreaterThanOrEqual(200);
+      expect(pageWidth - moon.x, `${width}x${height}: the moon on screen`).toBeGreaterThanOrEqual(moon.width * 0.7);
       expect(moon.y + moon.height, `${width}x${height}: the moon's lower edge`).toBeLessThanOrEqual(band.y + band.height);
-      expect(width - moon.x, `${width}x${height}: the moon on screen`).toBeGreaterThanOrEqual(moon.width * 0.7);
     }
   });
 
