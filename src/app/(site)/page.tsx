@@ -126,13 +126,13 @@ function Hero({ site }: { site: ReturnType<typeof getSite> }) {
   const rise = (i: number) => ({ "--i": i }) as CSSProperties;
   return (
     // At least as tall as the moon (its width, 48vw, plus its top offset), so the band never cuts it flat; the
-    // text sits in the middle. From 1024 px it is no taller than the window minus the header and a 16rem peek, never
+    // text sits in the middle. From 1024 px it is no taller than the window minus the header and a 256px peek, never
     // under 320px, with tighter padding, and the moon takes the band's height instead, so a laptop's first screen
     // shows the work below (docs/specs/band-height.md, approach C; audit F-07).
     // ponytail: 190px is the header's height from 1024 px, written in. A taller header pushes the work down and the
     // browser test "a laptop window's first screen" fails; a shorter one only leaves a larger peek, which no test
     // notices. Upgrade: a CSS variable set from the header's own height.
-    <section className="band band-hold relative flex min-h-[clamp(320px,52vw,780px)] flex-col justify-center overflow-hidden lg:min-h-[max(320px,min(clamp(320px,52vw,780px),calc(100svh_-_190px_-_16rem)))]">
+    <section className="band band-hold relative flex min-h-[clamp(320px,52vw,780px)] flex-col justify-center overflow-hidden lg:min-h-[max(320px,min(clamp(320px,52vw,780px),calc(100svh_-_190px_-_256px)))]">
       <Image
         src={moon}
         alt=""
@@ -143,8 +143,10 @@ function Hero({ site }: { site: ReturnType<typeof getSite> }) {
         fetchPriority="high"
         // As the CSS below: 48vw, never under 200px or over 720px. From 1024 px the moon is as tall as the band less its
         // top offset above and below (2 * clamp(8px, 2vw, 32px), written min(64px, 4vw) here), and a quarter of it sits
-        // past the right edge at any size; 446px is the header's 190px plus the 16rem peek.
-        sizes="(min-width: 1024px) min(720px, 48vw, calc(max(320px, 100vh - 446px) - min(64px, 4vw))), max(200px, 48vw)"
+        // past the right edge at any size; 446px is the header's 190px plus the 256px peek, in px and svh in both
+        // places so they agree. It assumes the band at its min-height: a headline edited to three lines grows the band,
+        // and the moon is then drawn larger than sizes says.
+        sizes="(min-width: 1024px) min(720px, 48vw, calc(max(320px, 100svh - 446px) - min(64px, 4vw))), max(200px, 48vw)"
         className="pointer-events-none absolute top-[clamp(8px,2vw,32px)] right-[clamp(-260px,-10vw,-60px)] w-[clamp(200px,48vw,720px)] opacity-85 brightness-[.6] lg:right-0 lg:h-[calc(100%_-_2*clamp(8px,2vw,32px))] lg:w-auto lg:max-w-[clamp(200px,48vw,720px)] lg:min-w-[200px] lg:translate-x-1/4 lg:object-contain lg:brightness-[.75]"
       />
       <div
