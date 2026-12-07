@@ -455,6 +455,15 @@ test("the Toolbox keeps each project's name on one line", async ({ page }) => {
   }
 });
 
+test("on a phone the footer reads down one left edge, its email link included", async ({ page }) => {
+  // The right-aligned column zig-zagged under the left-aligned links on a phone (audit UX-16).
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/");
+  const link = (await page.locator("footer nav a").first().boundingBox())!;
+  const email = (await page.locator('footer a[href^="mailto:"]').boundingBox())!;
+  expect(Math.abs(email.x - link.x)).toBeLessThanOrEqual(1);
+});
+
 test("case studies: the way back leads to Selected work, and the text is in Roboto Flex", async ({ page }) => {
   test.skip(!pages[1], "no case study");
   await page.goto(pages[1]);

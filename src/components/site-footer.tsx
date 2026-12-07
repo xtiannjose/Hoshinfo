@@ -56,7 +56,9 @@ export function SiteFooter() {
               <NewTabNote />
             </a>
           </nav>
-          <div className="flex flex-[1_1_260px] flex-col items-end gap-2 text-right">
+          {/* Right-aligned beside the links; on a phone, under them, it keeps their left edge rather than zig-zag
+              (audit UX-16). */}
+          <div className="flex flex-[1_1_260px] flex-col items-end gap-2 text-right max-sm:items-start max-sm:text-left">
             {/* Manila's time again where the page ends, and the only time a phone shows (the header drops it). */}
             <p className={caption}>Local time</p>
             <p className="text-body text-muted">{site.location}</p>
