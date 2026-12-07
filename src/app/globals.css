@@ -165,10 +165,11 @@ body {
 }
 
 /* Cream paper by day: Hoshikopi's 4 kB grain tile, never a live filter, under a cream wash that
-   halves it, so small text sits on calm ground. The 50% is the knob: higher is calmer. */
+   halves it, so small text sits on calm ground. The 50% is the knob: higher is calmer. The tile sits beside this
+   file, so the build gives it a hashed address that may be cached for good (audit PERF-SEO-7). */
 :root:not([data-theme="night"]) :is(body, .paper) {
   --wash: color-mix(in oklab, var(--bg) 50%, transparent);
-  background-image: linear-gradient(var(--wash), var(--wash)), url("/grain.png");
+  background-image: linear-gradient(var(--wash), var(--wash)), url("./grain.png");
 }
 
 /* The page's own ground for what scrolls over the band (F-4): the same colour, and by day the same grain, as

@@ -162,6 +162,18 @@ test.describe("every page", () => {
     expect(misses).toEqual([]);
   });
 
+  test("the moon and the paper grain have hashed addresses, so a return visit need not ask for them again", async ({ page }) => {
+    // Files in public/ go out with max-age=0, so a returning visitor asked again for each, the moon (the largest paint
+    // on wide screens) included; an imported file gets a hashed address that may be cached for good (audit PERF-SEO-7).
+    await page.goto("/");
+    const src = new URL((await page.locator("section:has(h1) img").getAttribute("src"))!, "http://localhost");
+    expect(src.searchParams.get("url")).toMatch(/^\/_next\/static\/media\/moon\./);
+    expect((await page.request.get(src.pathname + src.search)).headers()["cache-control"]).toContain("immutable");
+    // Read from the style rules, as the grain shows only by day.
+    const rules = await page.evaluate(() => [...document.styleSheets].flatMap((s) => [...s.cssRules].map((r) => r.cssText)).join("\n"));
+    expect(rules).toMatch(/url\("?\/_next\/static\/media\/grain\./);
+  });
+
   test("a phone cover can be fetched 480 px wide, between Next's 384 and 640 steps", async ({ page }) => {
     // A phone cover's slot is about 400 device pixels on a 2x phone; with 384 then 640 it took the 640 file, about a
     // third more bytes, on the case study's largest paint too (audit PERF-SEO-6).

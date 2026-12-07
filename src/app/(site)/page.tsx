@@ -20,6 +20,10 @@ import {
   type Tint,
 } from "@/content";
 
+// Imported, not served from public/, so its address carries a hash and may be cached for good; public/ files go out
+// with max-age=0, and a returning visitor asked again for the moon before it could paint (audit PERF-SEO-7).
+import moon from "./moon.webp";
+
 export default function Home() {
   const site = getSite();
   const roles = getExperience();
@@ -123,10 +127,8 @@ function Hero({ site }: { site: ReturnType<typeof getSite> }) {
     // text sits in the middle.
     <section className="band band-hold relative flex min-h-[clamp(320px,52vw,780px)] flex-col justify-center overflow-hidden">
       <Image
-        src="/moon.webp"
+        src={moon}
         alt=""
-        width={1200}
-        height={1200}
         // Eager, and fetched ahead of the fonts: on phones the headline is the page's largest paint (T-20), but on
         // wide screens the moon can be, and a plain preload left it queued behind ~290 KB of fonts (LCP 4.4 s,
         // Lighthouse 0.84 on PR #32). Next 16 advises fetchPriority over preload (node_modules/next/dist/docs/app/api-reference/components/image.md, line 290).
