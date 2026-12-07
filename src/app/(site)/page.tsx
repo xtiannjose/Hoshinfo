@@ -6,7 +6,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Cover } from "@/components/cover";
 import { EditLink } from "@/components/edit-link";
 import { Labels } from "@/components/labels";
-import { newTab } from "@/components/new-tab";
+import { NewTabNote, newTab } from "@/components/new-tab";
 import { Section } from "@/components/section";
 import {
   careerSpan,
@@ -196,8 +196,9 @@ function Experience({ roles }: { roles: Role[] }) {
                 <h3 className="text-lead font-semibold">
                   {role.href ? (
                     // A section of this page (such as one of the iOne projects) or an outside link.
-                    <a href={role.href} {...(external ? { target: "_blank", rel: "noreferrer" } : {})} className="transition-colors hover:text-star-ink">
+                    <a href={role.href} {...(external ? newTab : {})} className="transition-colors hover:text-star-ink">
                       {title} <Arrow className="inline size-4" aria-hidden />
+                      {external && <NewTabNote />}
                     </a>
                   ) : (
                     title
