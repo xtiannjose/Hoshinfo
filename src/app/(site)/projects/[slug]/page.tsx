@@ -9,7 +9,7 @@ import { EditLink } from "@/components/edit-link";
 import { chip, Labels } from "@/components/labels";
 import { Section } from "@/components/section";
 import { PhoneInset, Shot } from "@/components/shot";
-import { getProject, getProjects, readProjects } from "@/content";
+import { getProject, getProjects, getSite, readProjects } from "@/content";
 
 // Every known case study is prerendered whole, so it still opens instantly; only an unknown address
 // (rendered on request) waits for its params. This tells Next's dev-time instant-navigation check so.
@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
     title: project.name,
     description: project.tagline,
     alternates: { canonical: url },
-    openGraph: { type: "article", title: project.name, description: project.tagline, url },
+    // Its own openGraph replaces the layout's whole, so it names the site again (audit DEV-9).
+    openGraph: { type: "article", siteName: getSite().brand, title: project.name, description: project.tagline, url },
   };
 }
 

@@ -84,6 +84,14 @@ test.describe("every page", () => {
     });
   }
 
+  test("link previews name the site", async ({ page }) => {
+    // A case study's own openGraph replaces the layout's whole, so it must name the site itself (audit DEV-9).
+    for (const path of pages) {
+      await page.goto(path);
+      await expect(page.locator('meta[property="og:site_name"]'), path).toHaveAttribute("content", site.brand);
+    }
+  });
+
   for (const path of ["/foo", "/projects/does-not-exist"]) {
     test(`${path} is a 404 with a way back`, async ({ page }) => {
       expect((await page.goto(path))?.status()).toBe(404);
