@@ -328,12 +328,14 @@ function Toolbox({ groups, items }: { groups: { group: string; tools: string[] }
                 return (
                   <li key={tool}>
                     <p className="text-lead">{tool}</p>
-                    {/* Each name kept whole, so "iOne website" never breaks into what reads as two (audit UX-15). */}
+                    {/* Each name a whole box, so "iOne website" moves to the next line together rather than break into
+                        what reads as two; one wider than its column still wraps inside it (audit UX-15). Keyed by place,
+                        as a project and a work item may share a name. */}
                     {where.length > 0 && (
                       <p className="mt-0.5 text-small leading-snug text-muted">
                         {where.map((name, i) => (
-                          <span key={name}>
-                            <span className="whitespace-nowrap">{name}</span>
+                          <span key={i}>
+                            <span className="inline-block max-w-full">{name}</span>
                             {i < where.length - 1 && ", "}
                           </span>
                         ))}

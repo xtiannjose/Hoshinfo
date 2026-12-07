@@ -443,32 +443,40 @@ test("a case study's All projects lands on that project's entry on the home page
     .toBe(true);
 });
 
-test("the Toolbox keeps each project's name on one line", async ({ page }) => {
-  // "iOne website" broke after "iOne" and read as two items (audit UX-15).
-  const workNames = fs.readdirSync("content/work").filter((f) => f.endsWith(".json")).map((f) => json(`content/work/${f}`).name as string);
-  const names = [...projects.map((p) => p.name), ...workNames];
+test("the Toolbox keeps each project's name whole, wrapping one only when it is wider than its column", async ({ page }) => {
+  // "iOne website" broke after "iOne" and read as two items (audit UX-15); a name the editor allows to be long must
+  // still stay inside its column.
+  /** Each name in the Toolbox's lists: whether it runs past its column, or breaks though it would fit on one line. */
+  const check = () =>
+    page.locator("#toolbox").evaluate((toolbox) => {
+      const names = [...toolbox.querySelectorAll("li p + p > span > span")];
+      const problems = names.flatMap((name) => {
+        const column = name.closest("p")!.getBoundingClientRect();
+        const box = name.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(name);
+        const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+        return [
+          ...(box.right > column.right + 1 ? [`${name.textContent} runs past its column`] : []),
+          ...(lines > 1 && box.width < column.width - 1 ? [`${name.textContent} breaks though it fits`] : []),
+        ];
+      });
+      return { names: names.length, problems };
+    });
   for (const width of [375, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    const broken = await page.locator("#toolbox").evaluate((toolbox, names) => {
-      const found: string[] = [];
-      const walker = document.createTreeWalker(toolbox, NodeFilter.SHOW_TEXT);
-      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        const text = node.textContent ?? "";
-        for (const name of names) {
-          for (let at = text.indexOf(name); at >= 0; at = text.indexOf(name, at + 1)) {
-            const range = document.createRange();
-            range.setStart(node, at);
-            range.setEnd(node, at + name.length);
-            const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
-            if (tops.size > 1) found.push(name);
-          }
-        }
-      }
-      return found;
-    }, names);
-    expect(broken, `at ${width} px`).toEqual([]);
+    const { names, problems } = await check();
+    expect(names, `at ${width} px: names found`).toBeGreaterThan(0);
+    expect(problems, `at ${width} px`).toEqual([]);
   }
+  // A name wider than a phone's column, as the editor allows: it wraps inside its column, and the page does not scroll
+  // sideways (a name kept whole at any cost widened its column past the page).
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.goto("/");
+  await page.locator("#toolbox li p + p > span > span").first().evaluate((name) => (name.textContent = "A project name that is much, much wider than the column on any phone could ever be"));
+  expect((await check()).problems).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
 
 test("the footer's second column is right-aligned beside the links, and under them keeps their left edge", async ({ page }) => {
