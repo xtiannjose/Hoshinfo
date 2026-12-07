@@ -261,6 +261,23 @@ test.describe("accessibility (WCAG 2.2 AA)", () => {
   });
 });
 
+test("with WCAG's text spacing at 320 px the home page does not scroll sideways, and the headline stays whole", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the test sets its own width");
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  // The overrides of WCAG 1.4.12, as a reader's text-spacing extension sets them (audit UX-5).
+  await page.addStyleTag({
+    content: "* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }",
+  });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  const headlineRight = await page.locator("h1").evaluate((h1) => {
+    const range = document.createRange();
+    range.selectNodeContents(h1);
+    return Math.max(...[...range.getClientRects()].map((r) => r.right));
+  });
+  expect(headlineRight, "the headline runs past the page").toBeLessThanOrEqual(320);
+});
+
 test.describe("header", () => {
   test("columns: the sections, the profiles and Contact, which leads to the footer", async ({ page }) => {
     await page.goto(pages[1] ?? "/");
