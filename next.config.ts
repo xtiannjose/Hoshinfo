@@ -38,9 +38,6 @@ const csp = (editor: boolean) => {
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  // Development only: Keystatic's GitHub sign-in returns to 127.0.0.1, which the dev server
-  // otherwise refuses (it trusts only localhost), leaving the editor blank.
-  allowedDevOrigins: ["127.0.0.1"],
   experimental: {
     // The site's CSS (Tailwind, about 10 kB) arrives inside the HTML, not as two render-blocking files, so the
     // first paint comes sooner on a slow phone (1,089 to 920 ms in Lighthouse, T-10). It suits a site of
