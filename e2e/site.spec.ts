@@ -139,7 +139,16 @@ test.describe("every page", () => {
               else parts[parts.length - 1] += ch;
             }
             for (const part of parts.map((p) => p.trim())) {
-              const [, media, length] = part.match(/^(\(.*\))\s+(.+)$/) ?? [null, null, part];
+              // A media query is the balanced group at the start, "(min-width: 1024px)"; the rest is the length.
+              let end = -1;
+              for (let i = 0, d = 0; part.startsWith("(") && i < part.length; i++) {
+                d += part[i] === "(" ? 1 : part[i] === ")" ? -1 : 0;
+                if (d === 0) {
+                  end = i;
+                  break;
+                }
+              }
+              const [media, length] = end < 0 ? [null, part] : [part.slice(0, end + 1), part.slice(end + 1).trim()];
               if (media && !matchMedia(media).matches) continue;
               const probe = Object.assign(document.createElement("div"), { style: `position:absolute;width:${length}` });
               document.body.append(probe);
