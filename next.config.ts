@@ -63,7 +63,9 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
         ],
       },
-      { source: "/((?!keystatic|api/keystatic).*)", headers: [{ key: "Content-Security-Policy", value: siteCsp }] },
+      // The site's policy on every path, then the editor's over it: a lookahead that skipped "keystatic" also
+      // skipped /keystaticx, which then had no policy at all (audit SECURITY-4).
+      { source: "/:path*", headers: [{ key: "Content-Security-Policy", value: siteCsp }] },
       { source: "/keystatic/:path*", headers: [{ key: "Content-Security-Policy", value: editorCsp }] },
     ];
   },

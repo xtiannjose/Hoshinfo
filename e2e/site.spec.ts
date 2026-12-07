@@ -778,6 +778,10 @@ test("security headers: strict policy on the site, framing blocked on the editor
   expect(headers["content-security-policy"]).toContain("connect-src 'self'");
   expect(headers["content-security-policy"]).not.toContain("vercel.live"); // the toolbar is for previews only
   expect(headers["x-content-type-options"]).toBe("nosniff");
+  // A path that only starts like the editor's is not the editor: it gets the site's policy (audit SECURITY-4).
+  for (const path of ["/keystaticx", "/keystatic-x", "/api/keystaticx"]) {
+    expect((await request.get(path)).headers()["content-security-policy"], path).toBe(headers["content-security-policy"]);
+  }
   const editor = (await request.get("/keystatic")).headers();
   expect(editor["content-security-policy"]).toBe("frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
   expect(editor["x-frame-options"]).toBe("DENY");
