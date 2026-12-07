@@ -72,6 +72,7 @@ What this project adds to `docs/workflow/WORKFLOW.md`, by its sections:
 
 - **Keystatic** names screenshot files after their place in the form (`gallery/2/image.png`), so reordering screenshots renames their files.
 - **The editor's GitHub sign-in** returns to http://127.0.0.1:3000, not localhost; `allowedDevOrigins` in `next.config.ts` lets the dev server accept it.
+- **`npm run dev` answers only on this computer** (`-H 127.0.0.1` in `package.json`): in development the editor writes `content/` and `public/shots/` through an API with no sign-in (audit SECURITY-5). To open the site from a phone on the same network, use `npm run build` and `npm run start`, whose editor needs the GitHub sign-in.
 - **Content ships with the server functions** through `outputFileTracingIncludes` (`./content/**/*.json`, `next.config.ts`): pages read it with `fs`, so content kept outside `content/`, or not as JSON, is missing on Vercel.
 - **Cache Components:** a prerendered page fails the build if it calls `new Date()`, `Date.now()` or `Math.random()` while it renders (`node_modules/next/dist/docs/app/guides/migrating-to-cache-components.md`, "Adopting incrementally", step 3), so the theme clock runs in the browser.
 - **A replaced screenshot still shows the old one on this computer:** Next caches optimised images in `.next/cache/images` by address, width and quality, not by the file's contents (`node_modules/next/dist/server/image-optimizer.js`, `getCacheKey`). Delete that folder after replacing a file under `public/shots/`; Vercel builds without the cache.
