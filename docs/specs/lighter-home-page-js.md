@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Status | Built |
-| Updated | 2026-12-06 |
-| Related | T-10, T-12 and T-14 (`docs/archive/BACKLOG-DONE.md`), `src/components/boop.tsx` (removed by T-12), `src/components/site-header.tsx`, `src/app/globals.css`, `lighthouserc.json` |
+| Updated | 2026-12-08 |
+| Related | T-10, T-12 and T-14 (`docs/archive/BACKLOG-DONE.md`), `src/components/boop.tsx` (removed by T-12), `src/components/site-header.tsx`, `src/app/globals.css`, `lighthouserc.mjs` |
 
 ## 1. Problem
 
@@ -46,3 +46,4 @@ Measured on this computer with `@lhci/cli` 0.16.1, five runs of the home page ea
 | 2026-12-04 | Drafted, with A prototyped and measured | The owner asked to do T-12 |
 | 2026-12-04 | Approved as A and built on `feature/t12-lighter-js`; the star's check is in `e2e/site.spec.ts` (the header tests) | The owner's choice |
 | 2026-12-06 | Related points at T-12 in `docs/archive/BACKLOG-DONE.md`, and `boop.tsx` and Motion's `mini.d.ts` are marked as removed | T-12 is archived, and both files went with it |
+| 2026-12-08 | Related names `lighthouserc.mjs` | The Lighthouse config became JavaScript (T-31) |

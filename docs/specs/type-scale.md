@@ -12,7 +12,7 @@ The site sets about 15 font sizes (12, 12.5, 13, 14, 15, 16, 18, 19, 20, 22 px, 
 
 ## 2. Approaches
 
-None adds a package. Tailwind 4.3.5 already supports both kinds of token: a `--text-<name>` step can carry its own line height, letter spacing and weight (`node_modules/tailwindcss/dist/lib.js`, line 12, `resolveWith(…, ["--text"], ["--line-height", "--letter-spacing", "--font-weight"])`). A `--spacing-<name>` token works in every gap, padding and margin class (same line, `l("gap", ["--gap", "--spacing"], …)` and `["--padding", "--spacing"]`). And `--text-*: initial` clears Tailwind's own sizes (same file, line 12, `clearNamespace`).
+None adds a package. Tailwind 4.3.5 already supports both kinds of token: a `--text-<name>` step can carry its own line height, letter spacing and weight (`node_modules/tailwindcss/dist/lib.js`, line 12, `resolveWith(…, ["--text"], ["--line-height", "--letter-spacing", "--font-weight"])`). A `--spacing-<name>` token works in every gap, padding and margin class (same line, `l("gap", ["--gap", "--spacing"], …)` and `["--padding", "--spacing"]`). And `--text-*: initial` clears Tailwind's own sizes (same file, line 3, `clearNamespace`).
 
 | Approach | For | Against |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ Gaps inside one block (a heading to its text, a title to its cover, the 404 page
 - The hero headline still fits in three lines at 1280 px, and every other browser check passes. Check: `npm run test:e2e`.
 - axe passes in Day and Night, and the Lighthouse budgets hold. Check: the axe checks; CI.
 - Home, a case study and the 404 page look right at 375, 768 and 1280 px, in Day and Night. Check: before and after screenshots in the pull request.
-- The comment on `--muted` in `globals.css` names the new small sizes (12 to 14 px), and `docs/CONTEXT.md` section 7 says the type scale and spacing live in `globals.css`. Check: read in review.
+- The comment on `--muted` in `globals.css` names the new small sizes (12 to 18 px), and `docs/CONTEXT.md` section 7 says the type scale and spacing live in `globals.css`. Check: read in review.
 
 ## 4. Non-goals
 
@@ -73,3 +73,4 @@ Gaps inside one block (a heading to its text, a title to its cover, the 404 page
 | 2026-12-04 | Built on `feature/f4-type-scale`. `label` carries no tracking: caps take `tracking-caps` wherever they are, so the mixed-case chips stay unspaced. The footer's links are `small`, not `label`, so they stay larger than the captions over them. The lint rule is in `eslint.config.mjs`, refuses every bracketed or parenthesised text value (the review pass found sizes in `rem`, `min()` and `length:` that a narrower rule let through), and has a unit test; the docs give no sample class, since Tailwind builds CSS from any it finds | Butterick: letterspace caps only; the captions and links kept apart by size |
 | 2026-12-06 | Related points at F-4 in `docs/archive/BACKLOG-DONE.md` instead of `docs/BACKLOG.md` | F-4 is archived |
 | 2026-12-08 | The non-goals cite ADR-0007 for the typeface and its axes | ADR-0007 replaces ADR-0002 and records them (audit EGM-CD-9, T-27) |
+| 2026-12-08 | `clearNamespace` is cited at line 3 of Tailwind's `lib.js`; the `--muted` criterion says 12 to 18 px | Line 12 does not hold it, and the comment and its test say 12 to 18 px (audit EGM-CD-6, EGM-CD-10, DOCS-6, T-27) |

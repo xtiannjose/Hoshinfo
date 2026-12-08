@@ -3,12 +3,12 @@
 | | |
 | --- | --- |
 | Status | Built |
-| Updated | 2026-12-06 |
+| Updated | 2026-12-08 |
 | Related | F-8 (`docs/archive/BACKLOG-DONE.md`), ideas 13, 14 and 17 of `docs/research/portfolio-look.md`, `docs/specs/editorial-redesign.md` (its non-goal: the case-study layouts were left to a later brief), `src/app/(site)/projects/[slug]/page.tsx`, `src/components/section.tsx`, `src/components/cover.tsx`, `keystatic.config.ts`, `src/content/index.ts` |
 
 ## 1. Problem
 
-The home page was redesigned (`docs/specs/editorial-redesign.md`), but a case study still speaks the older language: pill buttons, a dot-separated line of tools, framed screenshots on the page colour and no label-left grid, so the step from the home page shows. It says what each product does and how it is built, but not the owner's role, the problem or the outcome, which NN/g's portfolio research and the editorial sites it studied all show. Its "On a phone" row fills less than half the width at 1280 px.
+The home page was redesigned (`docs/specs/editorial-redesign.md`), but a case study keeps the older design: pill buttons, a dot-separated line of tools, framed screenshots on the page colour and no label-left grid, so a visitor going from the home page to a case study sees two designs. It says what each product does and how it is built, but not the owner's role, the problem or the outcome. NN/g's portfolio research asks for all three, and amlan.me and nickclement.com, two of the sites `docs/research/portfolio-look.md` studied, show them. Its "On a phone" row fills less than half the width at 1280 px.
 
 ## 2. Approaches
 
@@ -20,7 +20,7 @@ None adds a package.
 | B: Light: keep the layout | The home page's labels, text links instead of pills, screenshots on tinted backdrops | The two pages still differ in structure |
 | C: Skip | No work | The step from the home page stays |
 
-**Pick:** A, because the case study is where a visitor who clicked through spends the most time, and B leaves its structure unlike the page they came from. **The owner's choice:** A (2026-12-04), with the role, problem and outcome sections as editor fields the owner fills: each stays hidden until it has text, so nothing about the owner's work is invented.
+**Pick:** A, because B leaves the case study's structure unlike the home page the visitor came from. **The owner's choice:** A (2026-12-04), with the role, problem and outcome sections as editor fields the owner fills: each stays hidden until it has text, so nothing about the owner's work is invented.
 
 ## 3. Done when
 
@@ -45,3 +45,4 @@ None adds a package.
 | 2026-12-04 | Drafted with three approaches; approved as A, with the three new sections as editor fields the owner fills | The owner chose to build every idea of `docs/research/portfolio-look.md`, and picked the full grid |
 | 2026-12-04 | Built on `feature/f4-case-study`: the section and labels components moved out of the home page, the three fields added, the page rebuilt; its checks are the "case study in the home page's language" browser tests in `e2e/site.spec.ts` | Approach A |
 | 2026-12-06 | Related points at F-8 in `docs/archive/BACKLOG-DONE.md`, the row this brief was filed under, instead of F-4 in `docs/BACKLOG.md` | F-8 is archived, and F-4 is the type-scale row |
+| 2026-12-08 | The problem says a visitor sees two designs and names the sites that show a role, problem and outcome; the pick keeps only the reason the brief can show | "The older language" hid the problem, "it studied" had two readings, and the pick claimed where visitors spend their time, which the site cannot measure (audit EGM-ST-10, EGM-ST-12, T-27) |
