@@ -1072,6 +1072,20 @@ test("a click from a page scrolled less than the header's height also lands at t
   await expect(page.getByRole("banner")).toBeInViewport({ ratio: 1 });
 });
 
+test("Back from the home page returns a case study's reader to where they were", async ({ page }) => {
+  // The click must not scroll first: Playwright's click scrolls the header link into view, which is the top of a
+  // page whose header is not sticky, and then Back to the top is right. The audit's trip did that (audit QA-2).
+  test.skip(!pages[1], "no case study");
+  await page.goto(pages[1]);
+  await page.evaluate(() => window.scrollTo(0, 1500));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(1500);
+  await page.getByRole("contentinfo").locator('a[href="/#experience"]').evaluate((link: HTMLElement) => link.click());
+  await expect(page).toHaveURL(/\/#experience$/);
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`${pages[1]}$`));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(1500);
+});
+
 test("in Day, a case study opened from the home page has the plain header, not the home page's navy", async ({ page }) => {
   // React keeps the home page in the document after the click, hidden with display: none on its band, and the
   // header's :has(~ main .band) still matched that band, so the header stayed navy until a reload (T-30).
