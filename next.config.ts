@@ -45,12 +45,15 @@ const nextConfig: NextConfig = {
     imageSizes: [32, 48, 64, 96, 128, 256, 384, 480],
   },
   experimental: {
-    // The site's CSS (Tailwind, about 10 kB) arrives inside the HTML, not as two render-blocking files, so the
-    // first paint comes sooner on a slow phone (1,089 to 920 ms in Lighthouse, T-10). It suits a site of
-    // first-time visitors and small atomic CSS
-    // (node_modules/next/dist/docs/app/api-reference/config/next-config-js/inlineCss.md); style-src already
-    // allows inline styles.
+    // The site's CSS (Tailwind, 33 kB, under 7 kB with brotli) arrives inside the HTML, not as two render-blocking
+    // files, so the first paint comes sooner on a slow phone (T-10, measured again for audit DEV-6). Next also sends
+    // it once more in the page's data, for the site's layout (inlineCss.md in
+    // node_modules/next/dist/docs/app/api-reference/config/next-config-js/). style-src already allows inline styles.
     inlineCss: true,
+    // The 404 page is app/global-not-found.tsx, served only for a 404. A root not-found.tsx ships with every page,
+    // with its chrome and a third copy of the CSS, and that delayed the first paint (node_modules/next/dist/docs/
+    // app/api-reference/file-conventions/not-found.md, "Good to know"; audit DEV-6).
+    globalNotFound: true,
   },
   // Pages read content/*.json with fs (src/content/index.ts) and src/proxy.ts checks content/projects on
   // each case study request, so the JSON ships with the server functions.

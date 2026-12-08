@@ -4,9 +4,7 @@ import type { Tier } from "@/content";
 
 /**
  * A case study's "How it fits together", written for readers who do not program: numbered tiers from
- * top to bottom (who uses it, the website, what it relies on), joined by arrows. Each box says what a
- * part does in plain words, with its technical name small underneath for technical readers. Plain
- * boxes and text, so it follows Day and Night and reads as a list.
+ * top to bottom (who uses it, the website, what it relies on), joined by arrows.
  */
 export function Architecture({ tiers }: { tiers: Tier[] }) {
   return (

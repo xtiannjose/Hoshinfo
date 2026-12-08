@@ -1,5 +1,5 @@
 ---
-status: Active
+status: Replaced by ADR-0007
 date: 2026-12-03
 who: Owner, 2026-12-03 (review of PR #32, the editorial redesign)
 ---

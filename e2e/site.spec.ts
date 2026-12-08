@@ -227,6 +227,19 @@ test.describe("every page", () => {
       expect(footer.y - (cards.y + cards.height), "room between the cards and the footer").toBeGreaterThanOrEqual(56);
     });
   }
+
+  test("a page's HTML does not carry the 404 page, nor a third copy of the site's CSS", async ({ request }) => {
+    // A root not-found.tsx ships with every page, with its own chrome and its own copy of the stylesheet; the 404
+    // is global-not-found.tsx, which does not (audit DEV-6). Two copies stay: the inline <style> and the site
+    // layout's (experimental.inlineCss, next.config.ts). The words are the 404 page's own: Next's small built-in
+    // fallback, which does ship, also says "This page could not be found".
+    for (const path of ["/", `/projects/${projects[0].slug}`]) {
+      const html = await (await request.get(path)).text();
+      expect(html, path).not.toContain("These are the places to look");
+      // Each copy sets --star-soft twice, for Day and for Night.
+      expect(html.split("--star-soft:").length - 1, `${path}: the site's CSS, two copies at most`).toBeLessThanOrEqual(4);
+    }
+  });
 });
 
 test.describe("accessibility (WCAG 2.2 AA)", () => {
@@ -302,8 +315,6 @@ test.describe("header", () => {
     await expect(header.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "#contact");
   });
 
-  // The twitch is CSS, with no JavaScript (docs/specs/lighter-home-page-js.md), so the check is the animation the
-  // star's styles name: boop under a mouse, none at rest or with reduced motion.
   test("on a phone the header is two short rows: the name with the theme switch, then the links", async ({ page, isMobile }) => {
     test.skip(!isMobile, "the phone header");
     await page.goto("/");
@@ -331,6 +342,8 @@ test.describe("header", () => {
     await expect.poll(async () => (await footer.innerText()).replace(/\s+/g, " ")).toMatch(/\d{1,2}:\d{2} (AM|PM)/);
   });
 
+  // The twitch is CSS, with no JavaScript (docs/specs/lighter-home-page-js.md), so the check is the animation the
+  // star's styles name: boop under a mouse, none at rest or with reduced motion.
   test("the star twitches when a mouse reaches the brand link, and stays still with reduced motion", async ({ page, isMobile }) => {
     test.skip(isMobile, "a phone has no hover");
     const star = page.getByRole("banner").locator(".boop");
@@ -366,6 +379,41 @@ test.describe("header", () => {
     const group = page.getByRole("group", { name: "Theme" });
     await expect(group.getByRole("radio", { name: "Auto (follows your clock)" })).toBeVisible();
     await expect(group.getByTitle("Auto (follows your clock)")).toBeVisible();
+  });
+
+  // A private window can refuse localStorage, and a full one reads but refuses writes (here holding an older Night);
+  // the switch kept showing Auto or Night after Day was picked, and the page went back a minute later (audit DEV-2).
+  const refusals = {
+    blocked: () => Object.defineProperty(window, "localStorage", { get: () => { throw new Error("storage blocked"); } }),
+    full: () => {
+      localStorage.setItem("hoshinfo-theme", "night");
+      Storage.prototype.setItem = Storage.prototype.removeItem = () => { throw new DOMException("full", "QuotaExceededError"); };
+    },
+  };
+  for (const [kind, refuse] of Object.entries(refusals)) {
+    test(`with storage ${kind}, the theme switch shows the choice in force, past the minute check`, async ({ page }) => {
+      await page.addInitScript(refuse);
+      await page.clock.install({ time: new Date(2026, 10, 19, 21) });
+      await page.goto("/");
+      expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("night");
+      await page.getByTitle("Day").click();
+      await expect(page.getByRole("radio", { name: "Day" })).toBeChecked();
+      await page.clock.runFor(61_000);
+      expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("day");
+      await expect(page.getByRole("radio", { name: "Day" })).toBeChecked();
+    });
+  }
+
+  test("a theme picked in one tab turns the page in another tab at once, not at the next minute", async ({ context }) => {
+    // The other tab's switch followed the saved choice at once, but its page waited for the minute check (audit DEV-2).
+    const [a, b] = [await context.newPage(), await context.newPage()];
+    for (const tab of [a, b]) await tab.clock.install({ time: new Date(2026, 10, 19, 10) });
+    await a.goto("/");
+    await b.goto("/");
+    expect(await b.evaluate(() => document.documentElement.dataset.theme)).toBe("day");
+    await a.getByTitle("Night").click();
+    await expect.poll(() => b.evaluate(() => document.documentElement.dataset.theme)).toBe("night");
+    await expect(b.getByRole("radio", { name: "Night" })).toBeChecked();
   });
 
   test("the theme switch's choice still shows in Windows high contrast", async ({ page, browserName }) => {
@@ -409,7 +457,7 @@ test.describe("header", () => {
   });
 });
 
-test("fonts: Roboto Flex alone, served from the site itself (ADR-0002)", async ({ page }) => {
+test("fonts: Roboto Flex alone, served from the site itself (ADR-0007)", async ({ page }) => {
   const google: string[] = [];
   page.on("request", (r) => /fonts\.(googleapis|gstatic)\.com/.test(r.url()) && google.push(r.url()));
   await page.goto("/");
@@ -1019,6 +1067,45 @@ test("a click to another page lands at its top with the header in view, not part
   await next.click();
   expect(await landed(nextName)).toBe(0);
   await expect(page.getByRole("banner")).toBeInViewport();
+});
+
+test("a click from a page scrolled less than the header's height also lands at the new page's top", async ({ page }) => {
+  // Next scrolls only when the new page's first element starts above the window, so a page scrolled less than the
+  // header's height kept its scroll and the header landed partly out of view (T-30).
+  test.skip(!pages[1], "no case study");
+  await page.goto(pages[1]);
+  await page.evaluate(() => window.scrollTo(0, 100));
+  await page.locator('header a[href="/"]').click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${site.headline} ${site.headlineEmphasis}`);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(page.getByRole("banner")).toBeInViewport({ ratio: 1 });
+});
+
+test("Back from the home page returns a case study's reader to where they were", async ({ page }) => {
+  // The click must not scroll first: Playwright's click scrolls the header link into view, which is the top of a
+  // page whose header is not sticky, and then Back to the top is right. The audit's trip did that (audit QA-2).
+  test.skip(!pages[1], "no case study");
+  await page.goto(pages[1]);
+  await page.evaluate(() => window.scrollTo(0, 1500));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(1500);
+  await page.getByRole("contentinfo").locator('a[href="/#experience"]').evaluate((link: HTMLElement) => link.click());
+  await expect(page).toHaveURL(/\/#experience$/);
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`${pages[1]}$`));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(1500);
+});
+
+test("in Day, a case study opened from the home page has the plain header, not the home page's navy", async ({ page }) => {
+  // React keeps the home page in the document after the click, hidden with display: none on its band, and the
+  // header's :has(~ main .band) still matched that band, so the header stayed navy until a reload (T-30).
+  await page.addInitScript(() => localStorage.setItem("hoshinfo-theme", "day"));
+  await page.goto("/");
+  await page.getByRole("link", { name: /^Case study: / }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(`${site.headline} ${site.headlineEmphasis}`);
+  const header = () => page.getByRole("banner").evaluate((el) => getComputedStyle(el).backgroundColor);
+  const afterClick = await header();
+  await page.reload();
+  expect(afterClick, "the header after the click, against after a reload").toBe(await header());
 });
 
 test("every link that opens a new tab says so to a screen reader", async ({ page }) => {

@@ -257,7 +257,6 @@ export const getWork = (): WorkItem[] =>
     })),
   );
 
-/** The toolbox's groups and tool names. */
 export const getToolbox = (): { group: string; tools: string[] }[] =>
   named("toolbox.json", () =>
     (read<{ groups?: { name: string; tools?: { name: string }[] }[] }>("toolbox.json").groups ?? []).map((g) => ({

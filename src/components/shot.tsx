@@ -2,20 +2,17 @@ import Image, { getImageProps } from "next/image";
 
 import type { Shot as ShotData } from "@/content";
 
-/**
- * A screenshot at its own size. Without a className it is framed (full width, 12px corners, a border and
- * a shadow), as on the case studies; a className replaces that look, as on the home page's covers.
- */
+/** A screenshot at its own size, in the look its caller gives it. */
 export function Shot({
   shot,
   sizes,
   preload = false,
-  className = "w-full rounded-xl border border-line shadow-[0_12px_40px_-16px_rgb(24_24_27/0.25)]",
+  className,
 }: {
   shot: ShotData;
   sizes: string;
   preload?: boolean;
-  className?: string;
+  className: string;
 }) {
   const [width, height] = shot.size;
   return (
@@ -37,7 +34,7 @@ export function PhoneInset({ shot, sizes, className = "" }: { shot: ShotData; si
     <Shot
       shot={shot}
       sizes={sizes}
-      className={`pointer-events-none absolute right-[6%] bottom-[7%] w-[16%] rounded-[14px] border-3 border-rim shadow-[0_18px_40px_var(--shadow)] ${className}`}
+      className={`pointer-events-none absolute right-[6%] bottom-[7%] w-[16%] phone-frame ${className}`}
     />
   );
 }
@@ -61,8 +58,8 @@ export function PhoneFirst({
   sizes: string;
   phoneSizes: string;
   className: string;
-  /** The page's largest paint: fetched at once and first. getImageProps has no preload, as a <picture>'s source
-      depends on the width, so it is eager with a high fetch priority instead. */
+  /** Cover's priority: getImageProps has no preload, as a <picture>'s source depends on the width, so it is eager
+      with a high fetch priority instead. */
   priority?: boolean;
 }) {
   const first = priority ? ({ loading: "eager", fetchPriority: "high" } as const) : {};

@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { test } from "node:test";
 
 import { createReader } from "@keystatic/core/reader";
 import { imageSize } from "image-size";
 
 import config from "../../keystatic.config.ts";
+
+import { readProjects } from "./index.ts";
 
 /**
  * `npm run check:content`, part of the check command: the real files in content/, read on purpose, so a hand
@@ -73,6 +76,15 @@ test("every screenshot exists and has the size docs/CONTEXT.md section 8 asks fo
   });
   assert.ok(shots.length > 0, "no screenshots found");
   assert.deepEqual(wrong, []);
+});
+
+test("Lighthouse measures the home page and the site's own first case study", async () => {
+  // CI's budgets would otherwise score the 404 page after a case study is renamed or removed in the editor, or
+  // another case study if lighthouserc.mjs's copy of the content's sort drifted from the site's (T-31).
+  const rc = await import(pathToFileURL(path.join(process.cwd(), "lighthouserc.mjs")).href);
+  const measured = (rc.default.ci.collect.url as string[]).map((url) => new URL(url).pathname);
+  const first = readProjects()[0];
+  assert.deepEqual(measured, first ? ["/", `/projects/${first.slug}`] : ["/"]);
 });
 
 test("every project and work address is used once, and none is the name of one of the home page's own sections", () => {

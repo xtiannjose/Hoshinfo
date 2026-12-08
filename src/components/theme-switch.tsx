@@ -15,23 +15,34 @@ const choices = [
 /** The <head> script's palette pick (components/theme.ts), run again. */
 const repick = () => (window as { hoshinfoTheme?: () => void }).hoshinfoTheme?.();
 
+/**
+ * A choice made on this page that storage refused (blocked, or full): it wins over whatever storage holds, and the
+ * <head> script's minute check reads it too, so they agree (DEV-2).
+ */
+const pinned = () => window as { hoshinfoPinned?: ThemeChoice };
+
 const listeners = new Set<() => void>();
 
 function read(): ThemeChoice {
+  let saved: string | null = pinned().hoshinfoPinned ?? null;
   try {
-    const saved = localStorage.getItem(THEME_KEY);
-    return saved === "day" || saved === "night" ? saved : "auto";
+    saved ??= localStorage.getItem(THEME_KEY);
   } catch {
-    return "auto";
+    // Blocked, with nothing pinned: Auto.
   }
+  return saved === "day" || saved === "night" ? saved : "auto";
 }
 
 function choose(choice: ThemeChoice) {
   try {
     if (choice === "auto") localStorage.removeItem(THEME_KEY);
     else localStorage.setItem(THEME_KEY, choice);
+    // Saved: storage holds it, and a choice made in another tab counts again.
+    pinned().hoshinfoPinned = undefined;
   } catch {
-    // ponytail: with storage blocked a pinned choice lasts until the next minute's clock check; fine for private windows.
+    // ponytail: a refused choice lasts for this page, kept on window, and a reload goes back to what storage holds or
+    // the clock; fine for private windows and full storage.
+    pinned().hoshinfoPinned = choice;
   }
   const apply = () => (choice === "auto" ? repick() : (document.documentElement.dataset.theme = choice));
   // Day and Night crossfade where the browser can (reduced motion: at once, see globals.css).
@@ -41,11 +52,16 @@ function choose(choice: ThemeChoice) {
 }
 
 function subscribe(listener: () => void) {
+  // A choice saved in another tab: the page turns at once, not at its next minute check, and the switch follows (DEV-2).
+  const onStorage = () => {
+    repick();
+    listener();
+  };
   listeners.add(listener);
-  window.addEventListener("storage", listener);
+  window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("storage", listener);
+    window.removeEventListener("storage", onStorage);
   };
 }
 

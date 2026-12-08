@@ -7,6 +7,7 @@ import { Cover } from "@/components/cover";
 import { EditLink } from "@/components/edit-link";
 import { Labels } from "@/components/labels";
 import { NewTabNote, newTab } from "@/components/new-tab";
+import { PageTop } from "@/components/page-top";
 import { Section } from "@/components/section";
 import {
   careerSpan,
@@ -57,11 +58,12 @@ export default function Home() {
 
   return (
     <>
+      <PageTop />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Hero site={site} />
-      {/* .paper: the page's own ground, so the sections cover the band as they scroll up over it (F-4). */}
+      {/* .paper: the page's own ground, so the sections cover the band as they scroll up over it (F-6). */}
       <div className="paper relative z-10">
-        <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
+        <div className="page-column">
           {/* The old Projects section's anchor, so links to /#projects still land on Selected work. */}
           <div id="projects" />
           <Section id="work" label="Selected work" line={site.projectsIntro} edit={{ path: "collection/projects", label: "Edit or add personal projects" }}>
@@ -75,7 +77,7 @@ export default function Home() {
                       slug={item.slug}
                       name={item.name}
                       edit={`collection/work/item/${item.slug}`}
-                      kind={item.company}
+                      company={item.company}
                       stack={item.stack}
                       line={item.summary}
                       shot={item.shots[0]}
@@ -93,8 +95,6 @@ export default function Home() {
                       slug={project.slug}
                       name={project.name}
                       edit={`collection/projects/item/${project.slug}`}
-                      kind="Personal"
-                      own
                       stack={project.stack}
                       line={project.tagline}
                       shot={project.cover}
@@ -138,8 +138,8 @@ function Hero({ site }: { site: ReturnType<typeof getSite> }) {
         src={moon}
         alt=""
         // Eager, and fetched ahead of the fonts: on phones the headline is the page's largest paint (T-20), but on
-        // wide screens the moon can be, and a plain preload left it queued behind ~290 KB of fonts (LCP 4.4 s,
-        // Lighthouse 0.84 on PR #32). Next 16 advises fetchPriority over preload (node_modules/next/dist/docs/app/api-reference/components/image.md, line 290).
+        // wide screens the moon can be, and a plain preload left it queued behind the fonts (PR #32). Next 16 advises
+        // fetchPriority over preload (node_modules/next/dist/docs/app/api-reference/components/image.md, line 290).
         loading="eager"
         fetchPriority="high"
         // As the CSS below: 48vw, never under 200px or over 720px. From 1024 px the moon is as tall as the band less its
@@ -151,7 +151,7 @@ function Hero({ site }: { site: ReturnType<typeof getSite> }) {
         className="pointer-events-none absolute top-[clamp(8px,2vw,32px)] right-[clamp(-260px,-10vw,-60px)] w-[clamp(200px,48vw,720px)] opacity-85 brightness-[.6] lg:right-0 lg:h-[calc(100%_-_2*clamp(8px,2vw,32px))] lg:w-auto lg:max-w-[clamp(200px,48vw,720px)] lg:min-w-[200px] lg:translate-x-1/4 lg:object-contain lg:brightness-[.75]"
       />
       <div
-        className={`relative mx-auto flex w-full max-w-page flex-col gap-7 px-4 pt-[clamp(72px,9vw,140px)] pb-[clamp(80px,9vw,140px)] sm:px-6 lg:px-8 lg:pt-[min(clamp(72px,9vw,140px),7svh)] lg:pb-[min(clamp(80px,9vw,140px),7svh)] ${overMoon}`}
+        className={`page-column relative flex w-full flex-col gap-7 pt-[clamp(72px,9vw,140px)] pb-[clamp(80px,9vw,140px)] lg:pt-[min(clamp(72px,9vw,140px),7svh)] lg:pb-[min(clamp(80px,9vw,140px),7svh)] ${overMoon}`}
       >
         <div className="rise flex items-center gap-3" style={rise(0)}>
           <p className="text-small tracking-caps text-muted uppercase">
@@ -240,8 +240,7 @@ function Entry({
   slug,
   name,
   edit,
-  kind,
-  own = false,
+  company,
   stack,
   line,
   shot,
@@ -253,10 +252,8 @@ function Entry({
   slug: string;
   name: string;
   edit: string;
-  /** The company it was built for, or "Personal". */
-  kind: string;
-  /** The owner's own product (a star), not company work (a building). */
-  own?: boolean;
+  /** The company it was built for; none for the owner's own product. */
+  company?: string;
   stack: string[];
   line: string;
   shot?: ShotData;
@@ -273,7 +270,7 @@ function Entry({
           </h4>
           <EditLink path={edit} label={`Edit ${name}`} />
         </div>
-        <Labels kind={kind} own={own} stack={stack} live={Boolean(live)} />
+        <Labels company={company} stack={stack} live={Boolean(live)} />
       </div>
       {href ? (
         <Link href={href} aria-label={`${name} case study`} className="block transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 motion-reduce:transition-none">
@@ -293,7 +290,7 @@ function Entry({
             <Link
               href={href}
               aria-label={`Case study: ${name}`}
-              className="font-semibold whitespace-nowrap underline decoration-star decoration-2 underline-offset-[5px]"
+              className="gold-underline font-semibold whitespace-nowrap"
             >
               Case study <ArrowRightIcon className="inline size-3.5" aria-hidden />
             </Link>

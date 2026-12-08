@@ -14,7 +14,6 @@ export function generateImageMetadata({ params }: { params: { slug: string } }) 
   return project ? [{ id: "card", alt: `${project.name}: ${project.tagline}`, size: ogSize, contentType: "image/png" }] : [];
 }
 
-// A case study's link preview: the project's name and tagline.
 export default async function OpengraphImage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const project = readProjects().find((p) => p.slug === slug);

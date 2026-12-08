@@ -9,6 +9,7 @@ import { EditLink } from "@/components/edit-link";
 import { chip, Labels } from "@/components/labels";
 import { NewTabNote, newTab } from "@/components/new-tab";
 import { Section } from "@/components/section";
+import { PageTop } from "@/components/page-top";
 import { PhoneInset, Shot } from "@/components/shot";
 import { getProject, getProjects, getSite, readProjects } from "@/content";
 
@@ -36,15 +37,27 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
 }
 
 // A text link, as on the home page: underlined in gold, with an arrow for where it leads.
-const textLink = "font-semibold underline decoration-star decoration-2 underline-offset-[5px]";
+const textLink = "gold-underline font-semibold";
+
+/** The page: PageTop first, so a click from a page scrolled a little still lands at the top (T-30), then the case study. */
+export default function ProjectPage(props: PageProps<"/projects/[slug]">) {
+  return (
+    <>
+      <PageTop />
+      <CaseStudy {...props} />
+    </>
+  );
+}
 
 /**
  * A case study in the home page's language (docs/specs/case-study-redesign.md): the name with the home page's
  * labels and the first image on the project's tinted cover, then label-left sections, the owner's role, problem
  * and outcome among them once written, and the next project as its cover.
  */
-export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
+async function CaseStudy({ params }: PageProps<"/projects/[slug]">) {
   const project = getProject((await params).slug);
+  // A guard only: src/proxy.ts sends an unknown address to the 404 page before this runs. If it ever ran, the answer
+  // is still a 404, but Next's own plain page, as there is no not-found.tsx: one would ship with every page (DEV-6).
   if (!project) notFound();
 
   const desktops = project.gallery.filter((shot) => shot.kind === "desktop");
@@ -53,7 +66,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   const all = getProjects();
   const next = all[(all.findIndex((p) => p.slug === project.slug) + 1) % all.length];
   const edit = { path: `collection/projects/item/${project.slug}`, label: `Edit ${project.name}` };
-  // The owner's own words: each its own section once written in the editor, absent until then (F-4).
+  // The owner's own words: each its own section once written in the editor, absent until then (F-8).
   const story = [
     { id: "role", label: "My role", text: project.role },
     { id: "problem", label: "The problem", text: project.problem },
@@ -61,7 +74,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   ].filter((part) => part.text);
 
   return (
-    <article className="mx-auto max-w-page px-4 pt-8 sm:px-6 lg:px-8">
+    <article className="page-column pt-8">
       {/* Back to this project's entry on the home page, where the reader most likely came from, rather than the top
           of Selected work (audit UX-16; the owner's pick). */}
       <Link href={`/#${project.slug}`} className="inline-flex items-center gap-2 text-body text-muted hover:text-ink">
@@ -74,12 +87,11 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
             <h1 className="text-display font-extrabold wdth-125">{project.name}</h1>
             <EditLink {...edit} />
           </div>
-          <Labels kind="Personal" own stack={project.stack} live={Boolean(project.live)} />
+          <Labels stack={project.stack} live={Boolean(project.live)} />
         </div>
         <p className="max-w-[38em] text-lead leading-snug text-balance">{project.tagline}</p>
       </header>
 
-      {/* The page's largest paint: fetched at once and first. */}
       <figure className="rise mt-10">
         <Cover
           shot={project.cover}
@@ -196,7 +208,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           </Section>
         )}
 
-        {/* Each phone beside its caption, two across from 640 px, so the row is full (F-4). */}
+        {/* Each phone beside its caption, two across from 640 px, so the row is full (F-8). */}
         <Section id="phones" label="On a phone">
           <div className="grid gap-x-8 gap-y-group sm:grid-cols-2">
             {phones.map((shot) => (
@@ -205,7 +217,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                   <Shot
                     shot={shot}
                     sizes="(min-width: 1408px) 231px, (min-width: 956px) 16vw, (min-width: 640px) 20vw, 45vw"
-                    className="cover-shot w-full rounded-[14px] border-3 border-rim shadow-[0_18px_40px_var(--shadow)]"
+                    className="cover-shot phone-frame w-full"
                   />
                 </div>
                 <figcaption className="pt-2 text-body text-muted">{shot.caption}</figcaption>

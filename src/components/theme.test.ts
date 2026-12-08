@@ -19,6 +19,7 @@ function run(hour: number, stored: string | null | Error = null, page: Page = {}
     }
   }
   const dataset: { theme?: string } = {};
+  const window: { hoshinfoPinned?: string } = {};
   let tick = () => {};
   vm.runInNewContext(THEME_SCRIPT, {
     Date: FakeDate,
@@ -32,9 +33,10 @@ function run(hour: number, stored: string | null | Error = null, page: Page = {}
     setInterval: (fn: () => void) => {
       tick = fn;
     },
-    window: {},
+    window,
   });
   return {
+    window,
     theme: () => dataset.theme,
     at: (h: number) => {
       now = h;
@@ -92,4 +94,22 @@ test("the minute check leaves the page alone while the theme still holds", () =>
   page.at(13);
   assert.equal(page.theme(), "day");
   assert.equal(crossfades, 0);
+});
+
+test("with storage blocked, a choice pinned on this page holds at the minute check", () => {
+  // The switch keeps the pick on window when it cannot save it; the clock check must not undo it a minute later (DEV-2).
+  const page = run(20, new Error("storage blocked"));
+  page.window.hoshinfoPinned = "day";
+  page.at(21);
+  assert.equal(page.theme(), "day");
+});
+
+test("where storage reads but refuses writes (full), a choice pinned on this page wins over what it holds", () => {
+  // getItem works and returns nothing, or an older choice; the pick the switch could not save must still hold.
+  for (const stored of [null, "night"]) {
+    const page = run(20, stored);
+    page.window.hoshinfoPinned = "day";
+    page.at(21);
+    assert.equal(page.theme(), "day", `stored: ${stored}`);
+  }
 });

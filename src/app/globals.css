@@ -31,7 +31,7 @@
 }
 
 /* Night, and the home page's band in both themes (below). :is() keeps the rule in a browser without :has(). */
-:is([data-theme="night"], .band, header:has(~ main .band)) {
+:is([data-theme="night"], .band, header:has(~ main .band:not(:where([style*="display: none"])))) {
   --bg: #141b2e;
   --surface: #1c2540;
   --ink: #eef0f7;
@@ -47,7 +47,7 @@
   --tint-sky: #22304a;
   --shadow: rgb(4 7 16 / 0.55);
   /* Light text on navy looks heavier than dark text on cream, so Night takes a slightly lower grade, which
-     thins the strokes without changing any width or line break (F-4; Material's editorial treatments). The
+     thins the strokes without changing any width or line break (F-6; Material's editorial treatments). The
      wdth-* utility carries it too, since font-variation-settings replaces itself rather than merging. */
   --grad: -25;
   font-variation-settings: "GRAD" var(--grad);
@@ -56,9 +56,13 @@
 
 /* The home page's header and hero: one band in the Night palette in both themes (the tokens above), under
    a still field of small stars, set apart from the sections below. The hero is .band; the header joins it
-   on the page that has one. Its own background also keeps Day's paper grain off it. */
+   on the page that has one. Its own background also keeps Day's paper grain off it. After a click to a case
+   study React keeps the home page in the document, its band hidden with display: none, so a hidden band does
+   not count (T-30); :where() keeps the selector's specificity as it was. The same selector is in the palette
+   rules above and below: change all three. It relies on React writing "display: none" inline, and the browser
+   test of a case study's header after a click fails if a React or Next upgrade hides the page another way. */
 .band,
-header:has(~ main .band) {
+header:has(~ main .band:not(:where([style*="display: none"]))) {
   color: var(--ink);
   /* For the hero's text where it crosses the moon: a tight dark edge, then a soft dark glow, in the band's
      navy. Written out: the build's CSS minifier turns color-mix(var(--bg), transparent) into plain var(--bg). */
@@ -83,7 +87,7 @@ header:has(~ main .band) {
 /* The band's sky is a deeper navy than Night's page, so in Night it still stands apart from the sections
    below, as it does against Day's cream (F-2). Its own rule after the palette, at the same specificity, so it
    wins for the band alone. */
-:is(.band, header:has(~ main .band)) {
+:is(.band, header:has(~ main .band:not(:where([style*="display: none"])))) {
   --bg: #0b1020;
 }
 
@@ -142,7 +146,7 @@ html {
   --color-star-ink: var(--star-ink);
   --color-star-soft: var(--star-soft);
   --color-rim: var(--rim);
-  /* ADR-0002: Roboto Flex sets all the text. */
+  /* ADR-0007: Roboto Flex sets all the text. */
   --font-sans: var(--font-roboto-flex);
 }
 
@@ -151,12 +155,43 @@ html {
   font-variation-settings: "wdth" --value(integer), "GRAD" var(--grad, 0);
 }
 
+/* Design rules used in more than one place, written once (audit DEV-8). */
+
+/* The page's column: centred, at most the page's width, with a gutter of 16 px, 24 px from 640 px, 32 px from 1024 px. */
+@utility page-column {
+  margin-inline: auto;
+  max-width: var(--container-page);
+  padding-inline: --spacing(4);
+  @variant sm {
+    padding-inline: --spacing(6);
+  }
+  @variant lg {
+    padding-inline: --spacing(8);
+  }
+}
+
+/* The site's text link: a gold underline, 2 px thick and 5 px below the text; the weight is the caller's. */
+@utility gold-underline {
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-star);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+/* A phone screenshot's frame: rounded corners, a 3 px rim and a soft shadow. */
+@utility phone-frame {
+  border-radius: 14px;
+  border-width: 3px;
+  border-color: var(--color-rim);
+  box-shadow: 0 18px 40px var(--shadow);
+}
+
 body {
   background: var(--bg);
   color: var(--ink);
 }
 
-/* Paragraphs avoid a lone word on their last line (F-4). In the base layer, so a utility such as text-balance
+/* Paragraphs avoid a lone word on their last line (F-6). In the base layer, so a utility such as text-balance
    still wins; a browser without it wraps as before. */
 @layer base {
   p {
@@ -172,7 +207,7 @@ body {
   background-image: linear-gradient(var(--wash), var(--wash)), url("./grain.png");
 }
 
-/* The page's own ground for what scrolls over the band (F-4): the same colour, and by day the same grain, as
+/* The page's own ground for what scrolls over the band (F-6): the same colour, and by day the same grain, as
    the body. */
 .paper {
   background-color: var(--bg);
@@ -185,17 +220,6 @@ body {
   ::view-transition-new(*) {
     animation: none !important;
   }
-}
-
-/* A trailing arrow nudges toward where its link goes: right on this site, up and right for outside links. */
-a:hover .nudge > svg:last-child:not(:first-child),
-a.nudge:hover > svg:last-child:not(:first-child) {
-  translate: 3px 0;
-}
-
-a[data-out]:hover .nudge > svg:last-child:not(:first-child),
-a.nudge[data-out]:hover > svg:last-child:not(:first-child) {
-  translate: 2px -2px;
 }
 
 :focus-visible {
@@ -220,16 +244,12 @@ a.nudge[data-out]:hover > svg:last-child:not(:first-child) {
     }
   }
 
-  .nudge > svg:last-child:not(:first-child) {
-    transition: translate 180ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
   .rise {
     animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: calc(var(--i, 0) * 80ms);
   }
 
-  /* The band with the moon holds at the top while the sections scroll up over it (F-4). Off with reduced
+  /* The band with the moon holds at the top while the sections scroll up over it (F-6). Off with reduced
      motion, where the page scrolls as one piece. */
   .band-hold {
     position: sticky;

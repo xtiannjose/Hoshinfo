@@ -27,6 +27,15 @@ const paragraph = (label: string, description?: string) => fields.text({ label, 
 const httpsUrl = /https:\/\/[^\s/?#]+\S*/;
 const link = (label: string, description?: string, isRequired = true) =>
   fields.text({ label, description, validation: { isRequired, pattern: { regex: new RegExp(`^(${httpsUrl.source})?$`), message: "Starts with https://" } } });
+const tintOptions = [
+  { label: "Slate", value: "slate" },
+  { label: "Mint (teal by night)", value: "mint" },
+  { label: "Kopi (sand by day, navy by night)", value: "kopi" },
+  { label: "Leaf", value: "leaf" },
+  { label: "Sky", value: "sky" },
+];
+/** A cover's backdrop, one of the five --tint-<name> in src/app/globals.css (TINTS in src/content/index.ts). */
+const tint = (description: string) => fields.select({ label: "Cover colour", description, options: tintOptions, defaultValue: "slate" });
 const stack = fields.array(fields.text({ label: "Tool", ...requiredText }), {
   label: "Stack",
   description: "Tools as they should read, e.g. \"Next.js 16\". The first three show as labels beside the name, so put the main ones first. The Toolbox lists a project under a tool when a stack entry is the tool's name, with or without a version.",
@@ -72,25 +81,14 @@ export default config({
           validation: { isRequired: true, pattern: words, length: { max: 160 } },
         }),
         summary: paragraph("Summary", "The general idea, shown on the case study."),
-        // Optional: each shows as its own section on the case study only once it has text (F-4).
+        // Optional: each shows as its own section on the case study only once it has text (F-8).
         role: fields.text({ label: "My role", description: "Optional. What you did on it, and with whom.", multiline: true }),
         problem: fields.text({ label: "The problem", description: "Optional. What it set out to fix, and for whom.", multiline: true }),
         outcome: fields.text({ label: "Outcome and what I learned", description: "Optional. What it changed, and what you learned.", multiline: true }),
         live: link("Live site", "Optional.", false),
         code: link("Code", "The GitHub repository."),
         stack,
-        tint: fields.select({
-          label: "Cover colour",
-          description: "The backdrop behind its screenshots: on the home page, and on the case study's cover, A closer look and the Next project card. Pick the one nearest the product's own colours.",
-          options: [
-            { label: "Slate", value: "slate" },
-            { label: "Mint (teal by night)", value: "mint" },
-            { label: "Kopi (sand by day, navy by night)", value: "kopi" },
-            { label: "Leaf", value: "leaf" },
-            { label: "Sky", value: "sky" },
-          ],
-          defaultValue: "slate",
-        }),
+        tint: tint("The backdrop behind its screenshots: on the home page, and on the case study's cover, A closer look and the Next project card. Pick the one nearest the product's own colours."),
         cover: screen("Cover screenshot"),
         phone: fields.object(
           { image: fields.image({ label: "Screenshot", description: "Phone screens 780 or 824 px wide (390 or 412 at 2x).", ...shotFiles, ...required }), alt: screenFields.alt, caption: screenFields.caption },
@@ -162,18 +160,7 @@ export default config({
         summary: paragraph("Summary"),
         live: link("Live site", "Optional. The code stays private; only the site is linked.", false),
         stack,
-        tint: fields.select({
-          label: "Cover colour",
-          description: "The backdrop behind its screenshots on the home page: the one nearest the product's own colours.",
-          options: [
-            { label: "Slate", value: "slate" },
-            { label: "Mint (teal by night)", value: "mint" },
-            { label: "Kopi (sand by day, navy by night)", value: "kopi" },
-            { label: "Leaf", value: "leaf" },
-            { label: "Sky", value: "sky" },
-          ],
-          defaultValue: "slate",
-        }),
+        tint: tint("The backdrop behind its screenshots on the home page: the one nearest the product's own colours."),
         shots: fields.array(
           fields.object(
             { ...screenFields, caption: text("Caption", "Not shown on the site: it names the screenshot in this list."), phone: phoneImage },
