@@ -13,7 +13,7 @@ export function Labels({ company, stack, live }: { company?: string; stack: stri
     <ul aria-label="Labels" className="flex flex-wrap gap-1.5">
       <li className={`${chip} bg-ink text-bg`}>
         <Icon weight="fill" className="size-3 shrink-0" aria-hidden />
-        {company ?? "Personal"}
+        {company || "Personal"}
       </li>
       {stack.slice(0, 3).map((tool) => (
         <li key={tool} className={`${chip} border border-line text-ink`}>
