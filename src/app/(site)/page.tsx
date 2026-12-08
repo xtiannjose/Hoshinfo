@@ -138,8 +138,8 @@ function Hero({ site }: { site: ReturnType<typeof getSite> }) {
         src={moon}
         alt=""
         // Eager, and fetched ahead of the fonts: on phones the headline is the page's largest paint (T-20), but on
-        // wide screens the moon can be, and a plain preload left it queued behind ~290 KB of fonts (LCP 4.4 s,
-        // Lighthouse 0.84 on PR #32). Next 16 advises fetchPriority over preload (node_modules/next/dist/docs/app/api-reference/components/image.md, line 290).
+        // wide screens the moon can be, and a plain preload left it queued behind the fonts (PR #32). Next 16 advises
+        // fetchPriority over preload (node_modules/next/dist/docs/app/api-reference/components/image.md, line 290).
         loading="eager"
         fetchPriority="high"
         // As the CSS below: 48vw, never under 200px or over 720px. From 1024 px the moon is as tall as the band less its

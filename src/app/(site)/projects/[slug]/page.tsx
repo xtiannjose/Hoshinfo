@@ -90,7 +90,6 @@ async function CaseStudy({ params }: PageProps<"/projects/[slug]">) {
         <p className="max-w-[38em] text-lead leading-snug text-balance">{project.tagline}</p>
       </header>
 
-      {/* The page's largest paint: fetched at once and first. */}
       <figure className="rise mt-10">
         <Cover
           shot={project.cover}

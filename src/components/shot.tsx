@@ -58,8 +58,8 @@ export function PhoneFirst({
   sizes: string;
   phoneSizes: string;
   className: string;
-  /** The page's largest paint: fetched at once and first. getImageProps has no preload, as a <picture>'s source
-      depends on the width, so it is eager with a high fetch priority instead. */
+  /** Cover's priority: getImageProps has no preload, as a <picture>'s source depends on the width, so it is eager
+      with a high fetch priority instead. */
   priority?: boolean;
 }) {
   const first = priority ? ({ loading: "eager", fetchPriority: "high" } as const) : {};

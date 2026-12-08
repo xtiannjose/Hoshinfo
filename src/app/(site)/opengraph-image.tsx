@@ -5,7 +5,6 @@ export const alt = "Portfolio preview: name, role and projects";
 export const size = ogSize;
 export const contentType = "image/png";
 
-// The site's link preview: name, role and the projects.
 export default function OpengraphImage() {
   const site = getSite();
   return ogCard({
