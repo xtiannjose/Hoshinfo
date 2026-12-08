@@ -2,10 +2,10 @@
 
 The one status file: where the project stands, what is open in what order, and who acts. A finished row moves to `docs/archive/ROADMAP-DONE.md` in the pull request that finishes it (`docs/workflow/WORKFLOW.md` section 4, step 1).
 
-## Now (2026-12-07)
+## Now (2026-12-08)
 
-- **Done:** most recently, layout fixes: the 404 page's spacing, the Toolbox's names, the phone footer, and All projects back to the reader's project (UX-3, UX-15, UX-16 of T-25); accessibility fixes: the skip link, WCAG text spacing at 320 px, the theme switch in high contrast, link names and the figures' alt text (UX-4, UX-5, UX-8 to UX-10 of T-25); and a laptop's first screen reaches the work below the band (UX-1 of T-25, `docs/specs/band-height.md`). Every finished backlog row is in `docs/archive/BACKLOG-DONE.md`, and this block's earlier Done lists are in `docs/archive/ROADMAP-DONE.md`.
-- **Next:** the rest of the audit of 2026-12-05, batch by batch as T-19 and T-25 to T-29 in `docs/BACKLOG.md`: the owner steps in T-19, then batch 7 (T-25, the owner's calls, each its own small pull request); the owner picks which ideas of the developer-portfolio research to build (F-9, `docs/research/developer-portfolios.md`); the monthly check in early January 2027; meanwhile the owner fills each case study's "My role", "The problem" and "Outcome and what I learned" in the editor (the fields came with F-8, `docs/specs/case-study-redesign.md`). T-17, F-5 and T-32 to T-34 wait on the events in their rows (`docs/BACKLOG.md`).
+- **Done** (latest three): audit batch 8 with the docs fixes left from batch 1 (T-26, T-27): dead code and repeated rules gone, the theme switch shows the theme in force, the 404 page no longer ships with every page, ADR-0007 records the font's axes, and README and CONTEXT keep one home per fact; a click to another page lands at its top with the right header (T-30); Lighthouse measures the first case study in the content (T-31). Older work: finished backlog rows are in `docs/archive/BACKLOG-DONE.md`, and earlier Done lists of this block are in `docs/archive/ROADMAP-DONE.md`.
+- **Next:** the rest of the audit of 2026-12-05 in `docs/BACKLOG.md`: the owner steps in T-19, the owner's calls left in T-25 (each its own small pull request), the Hoshiflow changes in T-28 and the open choices of F-9's ideas in T-29; the owner picks which ideas of the developer-portfolio research to build (F-9, `docs/research/developer-portfolios.md`); the monthly check in early January 2027; meanwhile the owner fills each case study's "My role", "The problem" and "Outcome and what I learned" in the editor (the fields came with F-8, `docs/specs/case-study-redesign.md`). T-17, F-5 and T-32 to T-34 wait on the events in their rows (`docs/BACKLOG.md`).
 
 ## Always on
 
