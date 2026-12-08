@@ -302,8 +302,6 @@ test.describe("header", () => {
     await expect(header.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "#contact");
   });
 
-  // The twitch is CSS, with no JavaScript (docs/specs/lighter-home-page-js.md), so the check is the animation the
-  // star's styles name: boop under a mouse, none at rest or with reduced motion.
   test("on a phone the header is two short rows: the name with the theme switch, then the links", async ({ page, isMobile }) => {
     test.skip(!isMobile, "the phone header");
     await page.goto("/");
@@ -331,6 +329,8 @@ test.describe("header", () => {
     await expect.poll(async () => (await footer.innerText()).replace(/\s+/g, " ")).toMatch(/\d{1,2}:\d{2} (AM|PM)/);
   });
 
+  // The twitch is CSS, with no JavaScript (docs/specs/lighter-home-page-js.md), so the check is the animation the
+  // star's styles name: boop under a mouse, none at rest or with reduced motion.
   test("the star twitches when a mouse reaches the brand link, and stays still with reduced motion", async ({ page, isMobile }) => {
     test.skip(isMobile, "a phone has no hover");
     const star = page.getByRole("banner").locator(".boop");
