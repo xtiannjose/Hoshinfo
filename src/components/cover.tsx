@@ -27,7 +27,6 @@ export function Cover({
   priority?: boolean;
 }) {
   // Five backdrops per theme, --tint-<name> in globals.css; each project picks its own (F-3).
-  const desktopSizes = sizes;
   const screen = "cover-shot absolute shadow-[0_24px_60px_var(--shadow)]";
   return (
     <div
@@ -39,7 +38,7 @@ export function Cover({
           <PhoneFirst
             shot={shot}
             phone={shot.phone}
-            sizes={desktopSizes}
+            sizes={sizes}
             phoneSizes="56vw"
             priority={priority}
             className={`${screen} top-[8%] left-1/2 w-[56%] -translate-x-1/2 rounded-[14px] border-3 border-rim sm:top-[9%] sm:left-[6%] sm:w-[74%] sm:translate-x-0 sm:rounded-[6px] sm:border-0`}
@@ -47,7 +46,7 @@ export function Cover({
           <PhoneInset shot={shot.phone} sizes={insetSizes} className="cover-shot max-sm:hidden" />
         </>
       ) : shot ? (
-        <Shot shot={shot} sizes={desktopSizes} preload={priority} className={`${screen} top-[9%] left-[9%] w-[82%] rounded-[6px]`} />
+        <Shot shot={shot} sizes={sizes} preload={priority} className={`${screen} top-[9%] left-[9%] w-[82%] rounded-[6px]`} />
       ) : (
         <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
           <LockSimpleIcon className="size-6" aria-hidden />

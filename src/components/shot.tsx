@@ -2,20 +2,17 @@ import Image, { getImageProps } from "next/image";
 
 import type { Shot as ShotData } from "@/content";
 
-/**
- * A screenshot at its own size. Without a className it is framed (full width, 12px corners, a border and
- * a shadow), as on the case studies; a className replaces that look, as on the home page's covers.
- */
+/** A screenshot at its own size, in the look its caller gives it. */
 export function Shot({
   shot,
   sizes,
   preload = false,
-  className = "w-full rounded-xl border border-line shadow-[0_12px_40px_-16px_rgb(24_24_27/0.25)]",
+  className,
 }: {
   shot: ShotData;
   sizes: string;
   preload?: boolean;
-  className?: string;
+  className: string;
 }) {
   const [width, height] = shot.size;
   return (
