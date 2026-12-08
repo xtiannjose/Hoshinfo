@@ -227,6 +227,19 @@ test.describe("every page", () => {
       expect(footer.y - (cards.y + cards.height), "room between the cards and the footer").toBeGreaterThanOrEqual(56);
     });
   }
+
+  test("a page's HTML does not carry the 404 page, nor a third copy of the site's CSS", async ({ request }) => {
+    // A root not-found.tsx ships with every page, with its own chrome and its own copy of the stylesheet; the 404
+    // is global-not-found.tsx, which does not (audit DEV-6). Two copies stay: the inline <style> and the site
+    // layout's (experimental.inlineCss, next.config.ts). The words are the 404 page's own: Next's small built-in
+    // fallback, which does ship, also says "This page could not be found".
+    for (const path of ["/", `/projects/${projects[0].slug}`]) {
+      const html = await (await request.get(path)).text();
+      expect(html, path).not.toContain("These are the places to look");
+      // Each copy sets --star-soft twice, for Day and for Night.
+      expect(html.split("--star-soft:").length - 1, `${path}: the site's CSS, two copies at most`).toBeLessThanOrEqual(4);
+    }
+  });
 });
 
 test.describe("accessibility (WCAG 2.2 AA)", () => {

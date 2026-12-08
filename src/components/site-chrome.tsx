@@ -8,7 +8,7 @@ import "../app/globals.css";
 
 /**
  * The site around a page: its styles, the skip link, header and footer. Used by the site's layout and
- * by the root 404 page (which renders outside that layout); never by the editor.
+ * by the 404 page (app/global-not-found.tsx, which renders outside that layout); never by the editor.
  */
 export function SiteChrome({ children }: { children: ReactNode }) {
   return (
