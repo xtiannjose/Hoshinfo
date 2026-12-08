@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Status | Built |
-| Updated | 2026-12-06 |
+| Updated | 2026-12-08 |
 | Related | F-4 (`docs/archive/BACKLOG-DONE.md`), idea 15 of `docs/research/portfolio-look.md`, `src/app/globals.css`, every component in `src/components/` and `src/app/(site)/`, `eslint.config.mjs` |
 
 ## 1. Problem
@@ -62,7 +62,7 @@ Gaps inside one block (a heading to its text, a title to its cover, the 404 page
 - The two wordmarks: the header's brand and the footer's name are sized to their own space (the footer's to its container, in `cqi`), not read as text.
 - The social card (`src/components/og-card.tsx`), an image with its own sizes.
 - The hero band's padding and the moon's size and place, which are set to the band, not to the page's rhythm.
-- Colours, the typeface and its axes (ADR-0002), and the copy.
+- Colours, the typeface and its axes (ADR-0007), and the copy.
 
 ## Changes
 
@@ -72,3 +72,4 @@ Gaps inside one block (a heading to its text, a title to its cover, the 404 page
 | 2026-12-04 | Approved as A; the middle spacing token is `group`, not `block` | The owner's choice; `block` clashes with `inline-block` |
 | 2026-12-04 | Built on `feature/f4-type-scale`. `label` carries no tracking: caps take `tracking-caps` wherever they are, so the mixed-case chips stay unspaced. The footer's links are `small`, not `label`, so they stay larger than the captions over them. The lint rule is in `eslint.config.mjs`, refuses every bracketed or parenthesised text value (the review pass found sizes in `rem`, `min()` and `length:` that a narrower rule let through), and has a unit test; the docs give no sample class, since Tailwind builds CSS from any it finds | Butterick: letterspace caps only; the captions and links kept apart by size |
 | 2026-12-06 | Related points at F-4 in `docs/archive/BACKLOG-DONE.md` instead of `docs/BACKLOG.md` | F-4 is archived |
+| 2026-12-08 | The non-goals cite ADR-0007 for the typeface and its axes | ADR-0007 replaces ADR-0002 and records them (audit EGM-CD-9, T-27) |

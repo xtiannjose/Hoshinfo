@@ -144,7 +144,7 @@ html {
   --color-star-ink: var(--star-ink);
   --color-star-soft: var(--star-soft);
   --color-rim: var(--rim);
-  /* ADR-0002: Roboto Flex sets all the text. */
+  /* ADR-0007: Roboto Flex sets all the text. */
   --font-sans: var(--font-roboto-flex);
 }
 

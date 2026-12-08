@@ -435,7 +435,7 @@ test.describe("header", () => {
   });
 });
 
-test("fonts: Roboto Flex alone, served from the site itself (ADR-0002)", async ({ page }) => {
+test("fonts: Roboto Flex alone, served from the site itself (ADR-0007)", async ({ page }) => {
   const google: string[] = [];
   page.on("request", (r) => /fonts\.(googleapis|gstatic)\.com/.test(r.url()) && google.push(r.url()));
   await page.goto("/");

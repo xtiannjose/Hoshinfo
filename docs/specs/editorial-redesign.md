@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Status | Built |
-| Updated | 2026-12-06 |
-| Related | ADR-0002 (`docs/adr/0002-roboto-flex-alone.md`, replacing ADR-0001), T-9, T-10, T-12, F-2, F-3 and F-6 (done, `docs/archive/BACKLOG-DONE.md`), `docs/research/portfolio-look.md`, `src/app/(site)/page.tsx`, `src/components/site-header.tsx`, `src/components/clock.tsx`, `src/components/theme-switch.tsx`, `src/components/site-footer.tsx`, `src/components/back-to-top.tsx`, `src/components/shot.tsx`, `src/components/section.tsx`, `src/components/labels.tsx`, `src/components/cover.tsx`, `src/app/globals.css`, `e2e/site.spec.ts` |
+| Updated | 2026-12-08 |
+| Related | ADR-0007 (`docs/adr/0007-roboto-flex-width-and-grade.md`, replacing ADR-0002, which replaced ADR-0001), T-9, T-10, T-12, F-2, F-3 and F-6 (done, `docs/archive/BACKLOG-DONE.md`), `docs/research/portfolio-look.md`, `src/app/(site)/page.tsx`, `src/components/site-header.tsx`, `src/components/clock.tsx`, `src/components/theme-switch.tsx`, `src/components/site-footer.tsx`, `src/components/back-to-top.tsx`, `src/components/shot.tsx`, `src/components/section.tsx`, `src/components/labels.tsx`, `src/components/cover.tsx`, `src/app/globals.css`, `e2e/site.spec.ts` |
 
 ## 1. Problem
 
@@ -32,7 +32,7 @@ None of them adds a package. B replaces Geist (then the typeface in `docs/CONTEX
 - Each cover's backdrop is its project's own "Cover colour" (`tint` in its file), not its place on the page. Check: the covers-and-labels browser tests.
 - Each project is a large cover with its title and labels (its kind with an icon, up to three of its tools, and Live when it has a live site); the two iOne projects come first, at the same size as the owner's own, and each of the owner's links to its case study. Check: a browser test of the order, the labels and the links; axe passes in Day and Night with no exclusion left.
 - Below 640 px a cover with a phone screen shows that screen alone, large enough to read, and the browser fetches only that file; in Night the covers' screens are dimmed a little and edged in light. Check: the covers-and-labels browser tests; screenshots in the pull request.
-- Roboto Flex alone replaces Geist (ADR-0002), served from the site itself. Check: the security-headers test still passes, and a browser test finds only Roboto Flex and no request to `fonts.googleapis.com`.
+- Roboto Flex alone replaces Geist (ADR-0007), served from the site itself. Check: the security-headers test still passes, and a browser test finds only Roboto Flex and no request to `fonts.googleapis.com`.
 - The header and hero form one band in the Night palette with a field of stars, in both themes, set apart from the sections below; its sky is a deeper navy than Night's page, so it stands apart in Night too; it holds at the top while the sections scroll up over it, except with reduced motion. Check: the hero's browser tests (the band's navy with Day picked, and against Night's page); screenshots.
 - The hero shows the moon (NASA's Scientific Visualization Studio, public domain, credited in the footer) behind the headline, and the headline keeps at least 4.5:1 contrast where it crosses the moon in both themes. Check: contrast measured on screenshots, since axe cannot measure text over an image; the moon is a `next/image` of 200 KB at most, so the Lighthouse budget holds.
 - The footer has the name set very large (96% of its container, one line from 640 px, two on a phone), then the links on the left and, on the right, the page's one email link, the copyright and the moon's credit, right-aligned; where the two no longer fit side by side, that column sits under the links on their left edge; it replaces the contact section. A round Back to top button appears at the bottom right once the header is out of view, on every page, and keyboard focus never lands under it. Check: browser tests for the one `mailto:` link, the second column's alignment at 375, 600 and 1280 px, and the button (with its scroll padding); screenshots in the pull request.
@@ -69,3 +69,4 @@ None of them adds a package. B replaces Geist (then the typeface in `docs/CONTEX
 | 2026-12-07 | The footer's second column keeps the links' left edge when it sits under them, and is right-aligned beside them | On a phone the right-aligned column zig-zagged under the links (audit UX-16, T-25) |
 | 2026-12-08 | The Lighthouse criterion names `lighthouserc.mjs` | The config became JavaScript so it measures the first case study in the content's order (T-31) |
 | 2026-12-08 | The switch's criterion says it shows the chosen option, which holds with storage blocked and turns other tabs at once | It showed Auto after Day was picked with storage blocked, and another tab's page waited a minute (audit DEV-2, EGM-CD-15, T-26) |
+| 2026-12-08 | Related and the typeface's criterion cite ADR-0007 | ADR-0007 replaces ADR-0002 and records the width and grade axes (audit EGM-CD-9, T-27) |
