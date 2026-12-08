@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { test } from "node:test";
 
 import { createReader } from "@keystatic/core/reader";
@@ -73,6 +74,17 @@ test("every screenshot exists and has the size docs/CONTEXT.md section 8 asks fo
   });
   assert.ok(shots.length > 0, "no screenshots found");
   assert.deepEqual(wrong, []);
+});
+
+test("Lighthouse measures pages that exist: the home page and a case study in content/projects", async () => {
+  // CI's budgets would otherwise score the 404 page after a case study is renamed or removed in the editor (T-31).
+  const rc = await import(pathToFileURL(path.join(process.cwd(), "lighthouserc.mjs")).href);
+  const urls: string[] = rc.default.ci.collect.url;
+  const missing = urls
+    .map((url) => new URL(url).pathname)
+    .filter((p) => p !== "/" && !(p.startsWith("/projects/") && fs.existsSync(path.join("content/projects", `${p.slice("/projects/".length)}.json`))));
+  assert.ok(urls.some((url) => new URL(url).pathname.startsWith("/projects/")), "no case study is measured");
+  assert.deepEqual(missing, []);
 });
 
 test("every project and work address is used once, and none is the name of one of the home page's own sections", () => {
