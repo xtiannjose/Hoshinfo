@@ -1021,6 +1021,18 @@ test("a click to another page lands at its top with the header in view, not part
   await expect(page.getByRole("banner")).toBeInViewport();
 });
 
+test("a click from a page scrolled less than the header's height also lands at the new page's top", async ({ page }) => {
+  // Next scrolls only when the new page's first element starts above the window, so a page scrolled less than the
+  // header's height kept its scroll and the header landed partly out of view (T-30).
+  test.skip(!pages[1], "no case study");
+  await page.goto(pages[1]);
+  await page.evaluate(() => window.scrollTo(0, 100));
+  await page.locator('header a[href="/"]').click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${site.headline} ${site.headlineEmphasis}`);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(page.getByRole("banner")).toBeInViewport({ ratio: 1 });
+});
+
 test("in Day, a case study opened from the home page has the plain header, not the home page's navy", async ({ page }) => {
   // React keeps the home page in the document after the click, hidden with display: none on its band, and the
   // header's :has(~ main .band) still matched that band, so the header stayed navy until a reload (T-30).

@@ -9,6 +9,7 @@ import { EditLink } from "@/components/edit-link";
 import { chip, Labels } from "@/components/labels";
 import { NewTabNote, newTab } from "@/components/new-tab";
 import { Section } from "@/components/section";
+import { PageTop } from "@/components/page-top";
 import { PhoneInset, Shot } from "@/components/shot";
 import { getProject, getProjects, getSite, readProjects } from "@/content";
 
@@ -38,12 +39,22 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
 // A text link, as on the home page: underlined in gold, with an arrow for where it leads.
 const textLink = "font-semibold underline decoration-star decoration-2 underline-offset-[5px]";
 
+/** The page: PageTop first, so a click from a page scrolled a little still lands at the top (T-30), then the case study. */
+export default function ProjectPage(props: PageProps<"/projects/[slug]">) {
+  return (
+    <>
+      <PageTop />
+      <CaseStudy {...props} />
+    </>
+  );
+}
+
 /**
  * A case study in the home page's language (docs/specs/case-study-redesign.md): the name with the home page's
  * labels and the first image on the project's tinted cover, then label-left sections, the owner's role, problem
  * and outcome among them once written, and the next project as its cover.
  */
-export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
+async function CaseStudy({ params }: PageProps<"/projects/[slug]">) {
   const project = getProject((await params).slug);
   if (!project) notFound();
 

@@ -7,6 +7,7 @@ import { Cover } from "@/components/cover";
 import { EditLink } from "@/components/edit-link";
 import { Labels } from "@/components/labels";
 import { NewTabNote, newTab } from "@/components/new-tab";
+import { PageTop } from "@/components/page-top";
 import { Section } from "@/components/section";
 import {
   careerSpan,
@@ -57,6 +58,7 @@ export default function Home() {
 
   return (
     <>
+      <PageTop />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Hero site={site} />
       {/* .paper: the page's own ground, so the sections cover the band as they scroll up over it (F-4). */}
