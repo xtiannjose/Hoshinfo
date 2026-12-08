@@ -368,6 +368,32 @@ test.describe("header", () => {
     await expect(group.getByTitle("Auto (follows your clock)")).toBeVisible();
   });
 
+  test("with storage blocked, the theme switch shows the choice in force, past the minute check", async ({ page }) => {
+    // A private window can refuse localStorage; the switch kept showing Auto after Day was picked, and the page went
+    // back to the clock's theme a minute later (audit DEV-2).
+    await page.addInitScript(() => Object.defineProperty(window, "localStorage", { get: () => { throw new Error("storage blocked"); } }));
+    await page.clock.install({ time: new Date(2026, 10, 19, 21) });
+    await page.goto("/");
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("night");
+    await page.getByTitle("Day").click();
+    await expect(page.getByRole("radio", { name: "Day" })).toBeChecked();
+    await page.clock.runFor(61_000);
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("day");
+    await expect(page.getByRole("radio", { name: "Day" })).toBeChecked();
+  });
+
+  test("a theme picked in one tab turns the page in another tab at once, not at the next minute", async ({ context }) => {
+    // The other tab's switch followed the saved choice at once, but its page waited for the minute check (audit DEV-2).
+    const [a, b] = [await context.newPage(), await context.newPage()];
+    for (const tab of [a, b]) await tab.clock.install({ time: new Date(2026, 10, 19, 10) });
+    await a.goto("/");
+    await b.goto("/");
+    expect(await b.evaluate(() => document.documentElement.dataset.theme)).toBe("day");
+    await a.getByTitle("Night").click();
+    await expect.poll(() => b.evaluate(() => document.documentElement.dataset.theme)).toBe("night");
+    await expect(b.getByRole("radio", { name: "Night" })).toBeChecked();
+  });
+
   test("the theme switch's choice still shows in Windows high contrast", async ({ page, browserName }) => {
     // Forced colours turn the chosen option's fill, its only mark, into the page's own background; only Chromium
     // emulates them. The chosen option must still stand out: a fill unlike the page's, or an outline (audit UX-8).

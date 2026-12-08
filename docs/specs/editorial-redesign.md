@@ -26,7 +26,7 @@ None of them adds a package. B replaces Geist (then the typeface in `docs/CONTEX
 
 - Every section of the home page has its label on the left and its content on the right from 1280 px up, and stacks to one column at 375 px. Check: screenshots at 375, 768 and 1280 px in the pull request; the browser check for sideways scroll passes at its four widths.
 - On a phone the header is two short rows, the name with the theme switch and then the links, still with no menu; from 640 px each header and footer column has a small caps caption, and the footer repeats Manila's time. Check: the header and caption browser tests.
-- The header shows Manila's local time (on a phone, the footer does); the icon pill switch (Auto, Day, Night) shows the active theme, and a theme picked by hand still survives a reload. Check: the theme test in `e2e/site.spec.ts`, extended for the time and the switch.
+- The header shows Manila's local time (on a phone, the footer does); the icon pill switch (Auto, Day, Night) shows the chosen option, the one in force even where storage is blocked, and a theme picked by hand still survives a reload and turns other open tabs at once. Check: the theme test in `e2e/site.spec.ts`, extended for the time and the switch.
 - The opening is one line, the editor's Headline and Headline ending (today "From first sketch to production."), three lines at most from 1280 px up, with nothing under it. Check: a browser test.
 - From 1280 px each section's label stays in view while its content scrolls past, so the left column is never empty. Check: the covers-and-labels browser tests in `e2e/site.spec.ts`.
 - Each cover's backdrop is its project's own "Cover colour" (`tint` in its file), not its place on the page. Check: the covers-and-labels browser tests.
@@ -68,3 +68,4 @@ None of them adds a package. B replaces Geist (then the typeface in `docs/CONTEX
 | 2026-12-06 | The opening's criterion names the editor's Headline fields, with today's words as the example | Its browser test reads them from the content, so an editor save of the headline no longer turns CI red (T-22) |
 | 2026-12-07 | The footer's second column keeps the links' left edge when it sits under them, and is right-aligned beside them | On a phone the right-aligned column zig-zagged under the links (audit UX-16, T-25) |
 | 2026-12-08 | The Lighthouse criterion names `lighthouserc.mjs` | The config became JavaScript so it measures the first case study in the content's order (T-31) |
+| 2026-12-08 | The switch's criterion says it shows the chosen option, which holds with storage blocked and turns other tabs at once | It showed Auto after Day was picked with storage blocked, and another tab's page waited a minute (audit DEV-2, EGM-CD-15, T-26) |

@@ -15,6 +15,9 @@ const choices = [
 /** The <head> script's palette pick (components/theme.ts), run again. */
 const repick = () => (window as { hoshinfoTheme?: () => void }).hoshinfoTheme?.();
 
+/** Where storage is blocked, the choice made on this page; the <head> script's minute check reads it too (DEV-2). */
+const pinned = () => window as { hoshinfoPinned?: ThemeChoice };
+
 const listeners = new Set<() => void>();
 
 function read(): ThemeChoice {
@@ -22,7 +25,7 @@ function read(): ThemeChoice {
     const saved = localStorage.getItem(THEME_KEY);
     return saved === "day" || saved === "night" ? saved : "auto";
   } catch {
-    return "auto";
+    return pinned().hoshinfoPinned ?? "auto";
   }
 }
 
@@ -31,7 +34,9 @@ function choose(choice: ThemeChoice) {
     if (choice === "auto") localStorage.removeItem(THEME_KEY);
     else localStorage.setItem(THEME_KEY, choice);
   } catch {
-    // ponytail: with storage blocked a pinned choice lasts until the next minute's clock check; fine for private windows.
+    // ponytail: with storage blocked the choice lasts for this page, kept on window, and a reload goes back to the
+    // clock; fine for private windows. The switch and the minute check both read it, so they agree (DEV-2).
+    pinned().hoshinfoPinned = choice === "auto" ? undefined : choice;
   }
   const apply = () => (choice === "auto" ? repick() : (document.documentElement.dataset.theme = choice));
   // Day and Night crossfade where the browser can (reduced motion: at once, see globals.css).
@@ -41,11 +46,16 @@ function choose(choice: ThemeChoice) {
 }
 
 function subscribe(listener: () => void) {
+  // A choice saved in another tab: the page turns at once, not at its next minute check, and the switch follows (DEV-2).
+  const onStorage = () => {
+    repick();
+    listener();
+  };
   listeners.add(listener);
-  window.addEventListener("storage", listener);
+  window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("storage", listener);
+    window.removeEventListener("storage", onStorage);
   };
 }
 
