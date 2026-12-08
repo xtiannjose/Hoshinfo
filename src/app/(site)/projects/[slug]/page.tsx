@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
 }
 
 // A text link, as on the home page: underlined in gold, with an arrow for where it leads.
-const textLink = "font-semibold underline decoration-star decoration-2 underline-offset-[5px]";
+const textLink = "gold-underline font-semibold";
 
 /** The page: PageTop first, so a click from a page scrolled a little still lands at the top (T-30), then the case study. */
 export default function ProjectPage(props: PageProps<"/projects/[slug]">) {
@@ -72,7 +72,7 @@ async function CaseStudy({ params }: PageProps<"/projects/[slug]">) {
   ].filter((part) => part.text);
 
   return (
-    <article className="mx-auto max-w-page px-4 pt-8 sm:px-6 lg:px-8">
+    <article className="page-column pt-8">
       {/* Back to this project's entry on the home page, where the reader most likely came from, rather than the top
           of Selected work (audit UX-16; the owner's pick). */}
       <Link href={`/#${project.slug}`} className="inline-flex items-center gap-2 text-body text-muted hover:text-ink">
@@ -216,7 +216,7 @@ async function CaseStudy({ params }: PageProps<"/projects/[slug]">) {
                   <Shot
                     shot={shot}
                     sizes="(min-width: 1408px) 231px, (min-width: 956px) 16vw, (min-width: 640px) 20vw, 45vw"
-                    className="cover-shot w-full rounded-[14px] border-3 border-rim shadow-[0_18px_40px_var(--shadow)]"
+                    className="cover-shot phone-frame w-full"
                   />
                 </div>
                 <figcaption className="pt-2 text-body text-muted">{shot.caption}</figcaption>

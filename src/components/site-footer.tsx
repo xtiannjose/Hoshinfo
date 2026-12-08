@@ -18,7 +18,7 @@ export function SiteFooter() {
   const site = getSite();
   return (
     <footer id="contact" className="border-t border-line">
-      <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
+      <div className="page-column">
         {/* Sized to the container (cqi): one line 96% of its width, or on a phone two lines, "★ Christian" then
             "Jose", the first 96% wide; measured at 375 to 1920 px, with the margin left for other browsers' type
             (F-3). A different name needs new sizes. */}
@@ -67,7 +67,7 @@ export function SiteFooter() {
             <p className={caption}>Contact</p>
             <a
               href={`mailto:${site.email}`}
-              className="mb-2 text-lead font-medium break-all underline decoration-star decoration-2 underline-offset-[5px] transition-colors hover:text-star-ink"
+              className="mb-2 text-lead font-medium gold-underline break-all transition-colors hover:text-star-ink"
             >
               {site.email}
             </a>

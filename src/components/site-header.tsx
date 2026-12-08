@@ -29,7 +29,7 @@ export function SiteHeader() {
   const site = getSite();
   return (
     <header className="relative z-10">
-      <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
+      <div className="page-column">
         <div className="flex flex-wrap items-start gap-x-12 gap-y-6 border-b border-line pt-7 pb-6 max-sm:items-center max-sm:gap-x-4 max-sm:gap-y-3 max-sm:pt-5 max-sm:pb-4">
           {/* Its own row from 640 to 1023 px, so the three columns below it stay side by side; on a phone it
               shares the first row with the theme switch. */}

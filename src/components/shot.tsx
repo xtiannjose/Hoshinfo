@@ -34,7 +34,7 @@ export function PhoneInset({ shot, sizes, className = "" }: { shot: ShotData; si
     <Shot
       shot={shot}
       sizes={sizes}
-      className={`pointer-events-none absolute right-[6%] bottom-[7%] w-[16%] rounded-[14px] border-3 border-rim shadow-[0_18px_40px_var(--shadow)] ${className}`}
+      className={`pointer-events-none absolute right-[6%] bottom-[7%] w-[16%] phone-frame ${className}`}
     />
   );
 }

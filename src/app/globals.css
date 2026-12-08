@@ -153,6 +153,37 @@ html {
   font-variation-settings: "wdth" --value(integer), "GRAD" var(--grad, 0);
 }
 
+/* Design rules used in more than one place, written once (audit DEV-8). */
+
+/* The page's column: centred, at most the page's width, with a gutter of 16 px, 24 px from 640 px, 32 px from 1024 px. */
+@utility page-column {
+  margin-inline: auto;
+  max-width: var(--container-page);
+  padding-inline: --spacing(4);
+  @variant sm {
+    padding-inline: --spacing(6);
+  }
+  @variant lg {
+    padding-inline: --spacing(8);
+  }
+}
+
+/* The site's text link: a gold underline, 2 px thick and 5 px below the text; the weight is the caller's. */
+@utility gold-underline {
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-star);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+/* A phone screenshot's frame: rounded corners, a 3 px rim and a soft shadow. */
+@utility phone-frame {
+  border-radius: 14px;
+  border-width: 3px;
+  border-color: var(--color-rim);
+  box-shadow: 0 18px 40px var(--shadow);
+}
+
 body {
   background: var(--bg);
   color: var(--ink);

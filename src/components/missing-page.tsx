@@ -8,7 +8,7 @@ import { readProjects } from "@/content";
 export function MissingPage() {
   return (
     // pb-section: the room every page leaves above the footer, which the cards touched (audit UX-3).
-    <section className="mx-auto max-w-page px-4 pt-20 pb-section sm:px-6 md:pt-28 lg:px-8">
+    <section className="page-column pt-20 pb-section md:pt-28">
       <p className="text-small tabular-nums text-muted">404</p>
       <h1 className="mt-3 text-display font-semibold">This page could not be found</h1>
       <p className="mt-4 max-w-[52ch] text-lead text-muted">

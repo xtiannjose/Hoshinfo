@@ -63,7 +63,7 @@ export default function Home() {
       <Hero site={site} />
       {/* .paper: the page's own ground, so the sections cover the band as they scroll up over it (F-4). */}
       <div className="paper relative z-10">
-        <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
+        <div className="page-column">
           {/* The old Projects section's anchor, so links to /#projects still land on Selected work. */}
           <div id="projects" />
           <Section id="work" label="Selected work" line={site.projectsIntro} edit={{ path: "collection/projects", label: "Edit or add personal projects" }}>
@@ -153,7 +153,7 @@ function Hero({ site }: { site: ReturnType<typeof getSite> }) {
         className="pointer-events-none absolute top-[clamp(8px,2vw,32px)] right-[clamp(-260px,-10vw,-60px)] w-[clamp(200px,48vw,720px)] opacity-85 brightness-[.6] lg:right-0 lg:h-[calc(100%_-_2*clamp(8px,2vw,32px))] lg:w-auto lg:max-w-[clamp(200px,48vw,720px)] lg:min-w-[200px] lg:translate-x-1/4 lg:object-contain lg:brightness-[.75]"
       />
       <div
-        className={`relative mx-auto flex w-full max-w-page flex-col gap-7 px-4 pt-[clamp(72px,9vw,140px)] pb-[clamp(80px,9vw,140px)] sm:px-6 lg:px-8 lg:pt-[min(clamp(72px,9vw,140px),7svh)] lg:pb-[min(clamp(80px,9vw,140px),7svh)] ${overMoon}`}
+        className={`page-column relative flex w-full flex-col gap-7 pt-[clamp(72px,9vw,140px)] pb-[clamp(80px,9vw,140px)] lg:pt-[min(clamp(72px,9vw,140px),7svh)] lg:pb-[min(clamp(80px,9vw,140px),7svh)] ${overMoon}`}
       >
         <div className="rise flex items-center gap-3" style={rise(0)}>
           <p className="text-small tracking-caps text-muted uppercase">
@@ -295,7 +295,7 @@ function Entry({
             <Link
               href={href}
               aria-label={`Case study: ${name}`}
-              className="font-semibold whitespace-nowrap underline decoration-star decoration-2 underline-offset-[5px]"
+              className="gold-underline font-semibold whitespace-nowrap"
             >
               Case study <ArrowRightIcon className="inline size-3.5" aria-hidden />
             </Link>
