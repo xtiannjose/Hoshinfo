@@ -9,6 +9,8 @@ import { imageSize } from "image-size";
 
 import config from "../../keystatic.config.ts";
 
+import { readProjects } from "./index.ts";
+
 /**
  * `npm run check:content`, part of the check command: the real files in content/, read on purpose, so a hand
  * edit or a local editor save that the site cannot use fails in seconds instead of in CI (T-21,
@@ -76,15 +78,13 @@ test("every screenshot exists and has the size docs/CONTEXT.md section 8 asks fo
   assert.deepEqual(wrong, []);
 });
 
-test("Lighthouse measures pages that exist: the home page and a case study in content/projects", async () => {
-  // CI's budgets would otherwise score the 404 page after a case study is renamed or removed in the editor (T-31).
+test("Lighthouse measures the home page and the site's own first case study", async () => {
+  // CI's budgets would otherwise score the 404 page after a case study is renamed or removed in the editor, or
+  // another case study if lighthouserc.mjs's copy of the content's sort drifted from the site's (T-31).
   const rc = await import(pathToFileURL(path.join(process.cwd(), "lighthouserc.mjs")).href);
-  const urls: string[] = rc.default.ci.collect.url;
-  const missing = urls
-    .map((url) => new URL(url).pathname)
-    .filter((p) => p !== "/" && !(p.startsWith("/projects/") && fs.existsSync(path.join("content/projects", `${p.slice("/projects/".length)}.json`))));
-  assert.ok(urls.some((url) => new URL(url).pathname.startsWith("/projects/")), "no case study is measured");
-  assert.deepEqual(missing, []);
+  const measured = (rc.default.ci.collect.url as string[]).map((url) => new URL(url).pathname);
+  const first = readProjects()[0];
+  assert.deepEqual(measured, first ? ["/", `/projects/${first.slug}`] : ["/"]);
 });
 
 test("every project and work address is used once, and none is the name of one of the home page's own sections", () => {
