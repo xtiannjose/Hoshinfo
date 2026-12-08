@@ -31,7 +31,7 @@
 }
 
 /* Night, and the home page's band in both themes (below). :is() keeps the rule in a browser without :has(). */
-:is([data-theme="night"], .band, header:has(~ main .band)) {
+:is([data-theme="night"], .band, header:has(~ main .band:not(:where([style*="display: none"])))) {
   --bg: #141b2e;
   --surface: #1c2540;
   --ink: #eef0f7;
@@ -56,9 +56,11 @@
 
 /* The home page's header and hero: one band in the Night palette in both themes (the tokens above), under
    a still field of small stars, set apart from the sections below. The hero is .band; the header joins it
-   on the page that has one. Its own background also keeps Day's paper grain off it. */
+   on the page that has one. Its own background also keeps Day's paper grain off it. After a click to a case
+   study React keeps the home page in the document, its band hidden with display: none, so a hidden band does
+   not count (T-30); :where() keeps the selector's specificity as it was. */
 .band,
-header:has(~ main .band) {
+header:has(~ main .band:not(:where([style*="display: none"]))) {
   color: var(--ink);
   /* For the hero's text where it crosses the moon: a tight dark edge, then a soft dark glow, in the band's
      navy. Written out: the build's CSS minifier turns color-mix(var(--bg), transparent) into plain var(--bg). */
@@ -83,7 +85,7 @@ header:has(~ main .band) {
 /* The band's sky is a deeper navy than Night's page, so in Night it still stands apart from the sections
    below, as it does against Day's cream (F-2). Its own rule after the palette, at the same specificity, so it
    wins for the band alone. */
-:is(.band, header:has(~ main .band)) {
+:is(.band, header:has(~ main .band:not(:where([style*="display: none"])))) {
   --bg: #0b1020;
 }
 

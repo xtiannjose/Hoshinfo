@@ -1021,6 +1021,19 @@ test("a click to another page lands at its top with the header in view, not part
   await expect(page.getByRole("banner")).toBeInViewport();
 });
 
+test("in Day, a case study opened from the home page has the plain header, not the home page's navy", async ({ page }) => {
+  // React keeps the home page in the document after the click, hidden with display: none on its band, and the
+  // header's :has(~ main .band) still matched that band, so the header stayed navy until a reload (T-30).
+  await page.addInitScript(() => localStorage.setItem("hoshinfo-theme", "day"));
+  await page.goto("/");
+  await page.getByRole("link", { name: /^Case study: / }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(`${site.headline} ${site.headlineEmphasis}`);
+  const header = () => page.getByRole("banner").evaluate((el) => getComputedStyle(el).backgroundColor);
+  const afterClick = await header();
+  await page.reload();
+  expect(afterClick, "the header after the click, against after a reload").toBe(await header());
+});
+
 test("every link that opens a new tab says so to a screen reader", async ({ page }) => {
   // An arrow icon, hidden from screen readers, was the only sign (audit UX-9).
   for (const path of pages) {
