@@ -6,17 +6,7 @@ All screenshots come from a local run of `main` at commit 0152c00 (version 1.0.1
 
 ## Screenshots
 
-| File | Caption |
-|---|---|
-| sign-in.png | Sign in with a username or email, with a light and dark theme toggle. |
-| dashboard.png | The staff dashboard shows open, aging and Severity 1 tickets at a glance. |
-| dashboard-dark.png | The same staff dashboard in dark mode. |
-| tickets.png | The ticket list has tabs, saved views, filters by office and severity, and bulk actions. |
-| ticket.png | A ticket's conversation mixes public replies and internal notes the client never sees. |
-| reports.png | Monthly reports compare tickets received and completed over the last 12 months. |
-| client-ticket.png | The client sees the same ticket with only the public replies. |
-| client-phone.png | The client portal dashboard on a phone. |
-| ticket-phone.png | A client ticket and its conversation on a phone. |
+Each shot's alt text and caption are in `content/projects/hoshiask.json`, and its file is under `public/shots/hoshiask/`, named after its place in the editor's form. This sheet once listed the shots by their old names, which commit `a6c48d6` (2026-11-18) changed.
 
 ## Stack (exact versions from composer.lock and package-lock.json)
 

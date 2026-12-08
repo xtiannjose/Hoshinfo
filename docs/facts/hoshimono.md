@@ -2,30 +2,11 @@
 
 Hoshimono is an online supermarket for Metro Manila where shoppers fill a cart, choose a two-hour delivery slot and pay by GCash, card or cash on delivery, and Hub staff pick, dispatch and keep stock in the same Next.js app.
 
-Captured 2026-11-01 from a local production build (`next build` + `next start`) on seeded demo data. Product photos are not in the seed, so every Product shows the app's designed category-icon placeholder instead of a photo.
+Captured 2026-11-01 from a local production build (`next build` + `next start`) on seeded demo data. Product photos are not in the seed, so every Product shows the app's designed category-icon placeholder instead of a photo. The cover, desktop and phone, was retaken from the live site on 2026-12-04 at 1440 x 900 and 390 x 844, both at 2x, read-only and with fictional data only (commit `0883e2e`).
 
 ## Screenshots
 
-Desktop shots are 1440x900 at 2x (2880x1800) unless noted. Phone shots are 2x.
-
-| File | Caption |
-| --- | --- |
-| home.png | The storefront home with delivery promise, aisles, fresh picks and weekly sale. |
-| home-dark.png | The same home page in dark mode, which follows the system setting. |
-| category.png | An aisle page with sub-aisles, price and brand filters, and stock and by-weight tags. |
-| search.png | Searching the Filipino word "gatas" finds six kinds of milk. |
-| product.png | A Product sold by weight, with its unit price and a plain note on how the final price is set. |
-| recipe.png | A recipe that puts its ingredients in the cart, scaled to the servings (full page, 2880x3506). |
-| cart.png | The cart with per-item substitution choices, picker notes and an estimated total. |
-| checkout.png | Checkout with two-hour delivery slots (the chosen one held for the shopper), payment choices and the order summary. |
-| stock.png | The staff stock screen: on the shelf, reserved, free and a low-stock flag per Product. |
-| staff-home.png | The staff home, with every Hub tool grouped by job. |
-| home-phone.png | The storefront home on a 390 px wide phone (780x1688). |
-| product-phone.png | A Product page on a 390 px wide phone (780x1688). |
-| home-phone-412.png | The storefront home on a 412 px wide phone (824x1830). |
-| product-phone-412.png | A Product page on a 412 px wide phone (824x1830). |
-
-Note: at 390 px the header row is 399 px wide, so the search box and the theme button are clipped by 9 px on the right in the two 390 shots. The 412 px shots do not have this problem.
+Each shot's alt text and caption are in `content/projects/hoshimono.json`, and its file is under `public/shots/hoshimono/`, named after its place in the editor's form. This sheet once listed the shots by their old names, which commit `a6c48d6` (2026-11-18) changed. Desktop shots are 1440x900 at 2x (2880x1800); the cover's phone shot is 390 px wide and the others 412, all at 2x.
 
 ## Stack
 
