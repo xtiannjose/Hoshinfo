@@ -13,6 +13,6 @@ The one status file: where the project stands, what is open in what order, and w
   - Audit: nothing at high in production. Every Next.js advisory published so far is fixed in 16.4.5 or earlier, so 16.4.6 was safe.
   - Updates: Next.js and `eslint-config-next` to 16.5.0, and the other packages to the newest version their range allows. `@types/node` 26 came with Node 26 (T-11), and TypeScript 7 waits (T-17).
   - Tally since the first merge (2026-11-14): 35 merged pull requests; 1 sent back with corrections (PR #32, 6 problems; the "Owner's review" line started with PR #26); 0 reverts; 0 flaky tests filed.
-- **Docs check** (`docs/workflow/PROMPTS.md`, "Checking the docs"; the questions in `docs/PROMPTS.md`): last run 2026-12-06, by Claude Opus 5.5, a fresh agent on `feature/docs-after-t18`.
-  - Result: 12 full, 0 partial, 0 miss (2026-12-05: 12 full).
+- **Docs check** (`docs/workflow/PROMPTS.md`, "Checking the docs"; the questions in `docs/PROMPTS.md`): last run 2026-12-08, by Claude Opus 5.5, a fresh agent on `feature/hoshiflow-audit-fixes`, after the Hoshiflow sync at 776f6bb.
+  - Result: 12 full, 0 partial, 0 miss (2026-12-06: 12 full).
   - Its defects, each fixed or kept with a reason, are listed in that branch's pull request.
