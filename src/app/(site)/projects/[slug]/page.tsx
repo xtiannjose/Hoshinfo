@@ -56,6 +56,8 @@ export default function ProjectPage(props: PageProps<"/projects/[slug]">) {
  */
 async function CaseStudy({ params }: PageProps<"/projects/[slug]">) {
   const project = getProject((await params).slug);
+  // A guard only: src/proxy.ts sends an unknown address to the 404 page before this runs. If it ever ran, the answer
+  // is still a 404, but Next's own plain page, as there is no not-found.tsx: one would ship with every page (DEV-6).
   if (!project) notFound();
 
   const desktops = project.gallery.filter((shot) => shot.kind === "desktop");

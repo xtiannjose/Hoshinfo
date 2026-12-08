@@ -58,7 +58,9 @@
    a still field of small stars, set apart from the sections below. The hero is .band; the header joins it
    on the page that has one. Its own background also keeps Day's paper grain off it. After a click to a case
    study React keeps the home page in the document, its band hidden with display: none, so a hidden band does
-   not count (T-30); :where() keeps the selector's specificity as it was. */
+   not count (T-30); :where() keeps the selector's specificity as it was. The same selector is in the palette
+   rules above and below: change all three. It relies on React writing "display: none" inline, and the browser
+   test of a case study's header after a click fails if a React or Next upgrade hides the page another way. */
 .band,
 header:has(~ main .band:not(:where([style*="display: none"]))) {
   color: var(--ink);
