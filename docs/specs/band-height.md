@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Status | Built |
-| Updated | 2026-12-07 |
+| Updated | 2026-12-08 |
 | Related | T-25; audit F-07 (UX-1); `docs/specs/editorial-redesign.md` (the band and the moon); `src/app/(site)/page.tsx` (`Hero`); `src/app/globals.css` (`.band`, `.band-hold`) |
 
 ## 1. Problem
@@ -53,9 +53,9 @@ The table above measured whole screens. A browser window is shorter: about 128 p
 
 For C fixed:
 
-- From 1024 px, in windows of 1280×672, 1366×640, 1440×772 and 1536×736, the "Selected work" label starts above the fold, and from 1440×772 the first project's name does too. Check: the browser test "a laptop window's first screen reaches the work below the band", at those four windows; how far the name sits depends on the intro line's length, which the editor sets.
+- From 1024 px, in windows of 1280×672, 1366×640, 1440×772 and 1536×736, the "Selected work" label starts above the fold, and from 1440×772 the first project's name does too. Check: `e2e/site.spec.ts` > "a laptop window's first screen reaches the work below the band", at those four windows; how far the name sits depends on the intro line's length, which the editor sets.
 - In those windows the moon is at least 200 px wide, with at least 70% of its width on screen. Check: the same test. It stays whole inside the band by construction: from 1024 px its box is the band's height less its top offset above and below.
-- The moon's `sizes` stays within 0.9 to 1.3 of its drawn width. Check: the browser test "every image's sizes match the width it is drawn at" (seven widths at 900 px tall), and a one-off run at eight windows from 1024×600 to 3840×1000. It assumes a two-line headline: one edited to three lines grows the band, and the moon is then drawn larger than `sizes` says.
+- The moon's `sizes` stays within 0.9 to 1.3 of its drawn width. Check: `e2e/site.spec.ts` > "every image's sizes match the width it is drawn at" (seven widths at 900 px tall), and a one-off run at eight windows from 1024×600 to 3840×1000. It assumes a two-line headline: one edited to three lines grows the band, and the moon is then drawn larger than `sizes` says.
 - Below 1024 px nothing changes. Check: the browser tests at 360, 375, 390 and 768 px, and screenshots.
 - The headline keeps 4.5:1 contrast where it crosses the moon in both themes, and the band still holds while the sections slide over it, except with reduced motion. Check: screenshots in Day and Night and with reduced motion at 1280 and 1366 px.
 - The Lighthouse budgets hold. Check: CI's Lighthouse job.
@@ -74,3 +74,4 @@ For C fixed:
 | 2026-12-07 | Built as C with a 16rem peek in place of 15rem, the header's 190 px written into the rule | At 1536×864 the first project's name ended 3 px below the fold with 15rem; a taller header fails the browser test |
 | 2026-12-07 | Re-measured in browser windows; rebuilt as C fixed: a 320 px floor, the moon sized to the band and a quarter past the edge; Done when follows the tests | The code review found the moon all but gone in a 1366×640 window; the owner chose C fixed |
 | 2026-12-07 | The peek written as 256 px, and the moon's `sizes` in `svh` like the band; Done when says what the CSS guarantees and what the test checks | Second code review: `sizes` and the band disagreed under a larger root font or with Safari's toolbars, and the test's moon checks passed by construction |
+| 2026-12-08 | The Check lines name their tests as `` `file` > "title" ``, so the spec check finds a renamed or deleted one | T-28 (audit DOCS-7) |

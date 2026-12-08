@@ -24,13 +24,13 @@ None adds a package.
 
 ## 3. Done when
 
-- Every section of a case study has its label on the left and its content on the right when there is room, stacking on a phone, with the label staying in view from 1280 px, as on the home page. Check: a browser test of the label beside its content at 1280 px.
-- The top shows the name with the home page's labels (kind, up to three tools, Live), the tagline, and the first image on the project's tinted cover, still fetched first as the page's largest paint. Check: browser tests; CI's Lighthouse job.
-- "Live site" and "Code" are text links, and the full stack is one list in the Overview, not pills. Check: a browser test.
-- "My role", "The problem" and "Outcome and what I learned" come from editor fields, and each section shows only when its field has text. Check: a unit test of the reader; a browser test that empty ones are absent.
-- "A closer look" shows each desktop screen on the project's tint with its phone version in the corner, at every width. Check: the existing phone-inset test.
-- "On a phone" shows each phone screen beside its caption, two across from 640 px, so the row is full at 1280 px. Check: a browser test of the row's width.
-- axe passes in Day and Night, and the Lighthouse budgets hold. Check: the axe checks; CI.
+- Every section of a case study has its label on the left and its content on the right when there is room, stacking on a phone, with the label staying in view from 1280 px, as on the home page. Check: `e2e/site.spec.ts` > "from 1280 px each section's label sits left of its content, as on the home page".
+- The top shows the name with the home page's labels (kind, up to three tools, Live), the tagline, and the first image on the project's tinted cover, still fetched first as the page's largest paint. Check: `e2e/site.spec.ts` > "the top has the home page's labels and the cover on its tint; Live site and Code are text links"; CI's Lighthouse job.
+- "Live site" and "Code" are text links, and the full stack is one list in the Overview, not pills. Check: `e2e/site.spec.ts` > "the top has the home page's labels and the cover on its tint; Live site and Code are text links".
+- "My role", "The problem" and "Outcome and what I learned" come from editor fields, and each section shows only when its field has text. Check: `src/content/index.test.ts` > "written: an optional field counts only when it has words"; `e2e/site.spec.ts` > "My role, The problem and Outcome show only once written in the editor".
+- "A closer look" shows each desktop screen on the project's tint with its phone version in the corner, at every width. Check: `e2e/site.spec.ts` > "case studies: each screenshot in A closer look shows its phone version in the corner".
+- "On a phone" shows each phone screen beside its caption, two across from 640 px, so the row is full at 1280 px. Check: `e2e/site.spec.ts` > "On a phone: each phone beside its caption, two across from 640 px".
+- axe passes in Day and Night, and the Lighthouse budgets hold. Check: `e2e/site.spec.ts` > "accessibility (WCAG 2.2 AA)"; CI's Lighthouse job.
 
 ## 4. Non-goals
 
@@ -46,3 +46,4 @@ None adds a package.
 | 2026-12-04 | Built on `feature/f4-case-study`: the section and labels components moved out of the home page, the three fields added, the page rebuilt; its checks are the "case study in the home page's language" browser tests in `e2e/site.spec.ts` | Approach A |
 | 2026-12-06 | Related points at F-8 in `docs/archive/BACKLOG-DONE.md`, the row this brief was filed under, instead of F-4 in `docs/BACKLOG.md` | F-8 is archived, and F-4 is the type-scale row |
 | 2026-12-08 | The problem says a visitor sees two designs and names the sites that show a role, problem and outcome; the pick keeps only the reason the brief can show | "The older language" hid the problem, "it studied" had two readings, and the pick claimed where visitors spend their time, which the site cannot measure (audit EGM-ST-10, EGM-ST-12, T-27) |
+| 2026-12-08 | The Check lines name their tests as `` `file` > "title" ``, so the spec check finds a renamed or deleted one | T-28 (audit DOCS-7) |

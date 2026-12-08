@@ -30,7 +30,7 @@ Measured on this computer with `@lhci/cli` 0.16.1, five runs of the home page ea
 ## 3. Done when
 
 - The home page loads no Motion code, and its JavaScript is at most 190 kB gzipped. Check: the chunk sizes from the production build, in the pull request.
-- The star still twitches when a mouse reaches the brand link, and stays still with reduced motion on. Check: looked at in the browser, with reduced motion on and off.
+- The star still twitches when a mouse reaches the brand link, and stays still with reduced motion on. Check: looked at in the browser, with reduced motion on and off; since then also `e2e/site.spec.ts` > "the star twitches when a mouse reaches the brand link, and stays still with reduced motion".
 - `motion` is gone from `package.json`, and `docs/CONTEXT.md` section 2 no longer lists it. Check: `npm ls motion` finds nothing.
 - The Lighthouse budgets hold. Check: CI's Lighthouse job.
 
@@ -47,3 +47,4 @@ Measured on this computer with `@lhci/cli` 0.16.1, five runs of the home page ea
 | 2026-12-04 | Approved as A and built on `feature/t12-lighter-js`; the star's check is in `e2e/site.spec.ts` (the header tests) | The owner's choice |
 | 2026-12-06 | Related points at T-12 in `docs/archive/BACKLOG-DONE.md`, and `boop.tsx` and Motion's `mini.d.ts` are marked as removed | T-12 is archived, and both files went with it |
 | 2026-12-08 | Related names `lighthouserc.mjs` | The Lighthouse config became JavaScript (T-31) |
+| 2026-12-08 | The Check lines name their tests as `` `file` > "title" ``, so the spec check finds a renamed or deleted one | T-28 (audit DOCS-7) |
