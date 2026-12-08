@@ -85,7 +85,7 @@ async function CaseStudy({ params }: PageProps<"/projects/[slug]">) {
             <h1 className="text-display font-extrabold wdth-125">{project.name}</h1>
             <EditLink {...edit} />
           </div>
-          <Labels kind="Personal" own stack={project.stack} live={Boolean(project.live)} />
+          <Labels stack={project.stack} live={Boolean(project.live)} />
         </div>
         <p className="max-w-[38em] text-lead leading-snug text-balance">{project.tagline}</p>
       </header>

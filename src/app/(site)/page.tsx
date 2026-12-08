@@ -77,7 +77,7 @@ export default function Home() {
                       slug={item.slug}
                       name={item.name}
                       edit={`collection/work/item/${item.slug}`}
-                      kind={item.company}
+                      company={item.company}
                       stack={item.stack}
                       line={item.summary}
                       shot={item.shots[0]}
@@ -95,8 +95,6 @@ export default function Home() {
                       slug={project.slug}
                       name={project.name}
                       edit={`collection/projects/item/${project.slug}`}
-                      kind="Personal"
-                      own
                       stack={project.stack}
                       line={project.tagline}
                       shot={project.cover}
@@ -242,8 +240,7 @@ function Entry({
   slug,
   name,
   edit,
-  kind,
-  own = false,
+  company,
   stack,
   line,
   shot,
@@ -255,10 +252,8 @@ function Entry({
   slug: string;
   name: string;
   edit: string;
-  /** The company it was built for, or "Personal". */
-  kind: string;
-  /** The owner's own product (a star), not company work (a building). */
-  own?: boolean;
+  /** The company it was built for; none for the owner's own product. */
+  company?: string;
   stack: string[];
   line: string;
   shot?: ShotData;
@@ -275,7 +270,7 @@ function Entry({
           </h4>
           <EditLink path={edit} label={`Edit ${name}`} />
         </div>
-        <Labels kind={kind} own={own} stack={stack} live={Boolean(live)} />
+        <Labels company={company} stack={stack} live={Boolean(live)} />
       </div>
       {href ? (
         <Link href={href} aria-label={`${name} case study`} className="block transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 motion-reduce:transition-none">
