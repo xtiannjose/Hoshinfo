@@ -221,6 +221,10 @@ test.describe("every page", () => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page could not be found");
       await expect(page.getByRole("link", { name: "Home page" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Skip to content" })).toBeAttached(); // the site's chrome
+      // The case-study cards keep the room every page has above the footer, not touching its rule (audit UX-3).
+      const cards = (await page.locator("main ul").last().boundingBox())!;
+      const footer = (await page.locator("footer").boundingBox())!;
+      expect(footer.y - (cards.y + cards.height), "room between the cards and the footer").toBeGreaterThanOrEqual(56);
     });
   }
 });
@@ -423,10 +427,78 @@ test("fonts: Roboto Flex alone, served from the site itself (ADR-0002)", async (
   expect(google).toEqual([]);
 });
 
-test("case studies: the way back leads to Selected work, and the text is in Roboto Flex", async ({ page }) => {
+test("a case study's All projects lands on that project's entry on the home page", async ({ page }) => {
+  test.skip(!pages[1], "no case study");
+  const slug = pages[1].split("/").pop()!;
+  await page.goto(pages[1]);
+  await page.getByRole("link", { name: "All projects" }).click();
+  await expect(page).toHaveURL(new RegExp(`/#${slug}$`));
+  // The entry's name in view once the page settles, where the reader left off (audit UX-16).
+  await expect
+    .poll(async () => {
+      // 2 px of slack: WebKit can land a fraction of a pixel above the entry.
+      const name = (await page.locator(`[id="${slug}"] h4`).boundingBox())!;
+      return name.y >= -2 && name.y + name.height <= page.viewportSize()!.height;
+    })
+    .toBe(true);
+});
+
+test("the Toolbox keeps each project's name whole, wrapping one only when it is wider than its column", async ({ page }) => {
+  // "iOne website" broke after "iOne" and read as two items (audit UX-15); a name the editor allows to be long must
+  // still stay inside its column.
+  /** Each name in the Toolbox's lists: whether it runs past its column, or breaks though it would fit on one line. */
+  const check = () =>
+    page.locator("#toolbox").evaluate((toolbox) => {
+      const names = [...toolbox.querySelectorAll("li p + p > span > span")];
+      const problems = names.flatMap((name) => {
+        const column = name.closest("p")!.getBoundingClientRect();
+        const box = name.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(name);
+        const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+        return [
+          ...(box.right > column.right + 1 ? [`${name.textContent} runs past its column`] : []),
+          ...(lines > 1 && box.width < column.width - 1 ? [`${name.textContent} breaks though it fits`] : []),
+        ];
+      });
+      return { names: names.length, problems };
+    });
+  for (const width of [375, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const { names, problems } = await check();
+    expect(names, `at ${width} px: names found`).toBeGreaterThan(0);
+    expect(problems, `at ${width} px`).toEqual([]);
+  }
+  // A name wider than a phone's column, as the editor allows: it wraps inside its column, and the page does not scroll
+  // sideways (a name kept whole at any cost widened its column past the page).
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.goto("/");
+  await page.locator("#toolbox li p + p > span > span").first().evaluate((name) => (name.textContent = "A project name that is much, much wider than the column on any phone could ever be"));
+  expect((await check()).problems).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+test("the footer's second column is right-aligned beside the links, and under them keeps their left edge", async ({ page }) => {
+  // Under the links, a right-aligned column zig-zagged (audit UX-16); the columns share a row from about 540 px, below
+  // the sm breakpoint, so the alignment follows where the row wraps, not a breakpoint.
+  for (const width of [375, 600, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const nav = (await page.locator("footer nav").boundingBox())!;
+    const column = (await page.locator('footer div:has(> a[href^="mailto:"])').boundingBox())!;
+    const email = (await page.locator('footer a[href^="mailto:"]').boundingBox())!;
+    const link = (await page.locator("footer nav a").first().boundingBox())!;
+    if (column.x >= nav.x + nav.width) expect(Math.abs(email.x + email.width - (column.x + column.width)), `${width}: beside`).toBeLessThanOrEqual(1);
+    else expect(Math.abs(email.x - link.x), `${width}: under`).toBeLessThanOrEqual(1);
+  }
+});
+
+test("case studies: the way back leads to the project's entry on the home page, and the text is in Roboto Flex", async ({ page }) => {
   test.skip(!pages[1], "no case study");
   await page.goto(pages[1]);
-  await expect(page.getByRole("link", { name: "All projects" })).toHaveAttribute("href", "/#work");
+  // Back to the project the reader came from on the home page, not the top of Selected work (audit UX-16).
+  await expect(page.getByRole("link", { name: "All projects" })).toHaveAttribute("href", `/#${pages[1].split("/").pop()}`);
   const family = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontFamily);
   expect(await family("h1")).toContain("Roboto Flex");
   expect(await family("main header p")).toContain("Roboto Flex");

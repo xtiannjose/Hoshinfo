@@ -62,7 +62,9 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
   return (
     <article className="mx-auto max-w-page px-4 pt-8 sm:px-6 lg:px-8">
-      <Link href="/#work" className="inline-flex items-center gap-2 text-body text-muted hover:text-ink">
+      {/* Back to this project's entry on the home page, where the reader most likely came from, rather than the top
+          of Selected work (audit UX-16; the owner's pick). */}
+      <Link href={`/#${project.slug}`} className="inline-flex items-center gap-2 text-body text-muted hover:text-ink">
         <ArrowLeftIcon className="size-5" aria-hidden /> All projects
       </Link>
 
