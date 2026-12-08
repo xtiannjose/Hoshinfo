@@ -61,7 +61,7 @@ export default function Home() {
       <PageTop />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Hero site={site} />
-      {/* .paper: the page's own ground, so the sections cover the band as they scroll up over it (F-4). */}
+      {/* .paper: the page's own ground, so the sections cover the band as they scroll up over it (F-6). */}
       <div className="paper relative z-10">
         <div className="page-column">
           {/* The old Projects section's anchor, so links to /#projects still land on Selected work. */}

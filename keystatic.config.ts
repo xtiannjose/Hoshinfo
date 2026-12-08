@@ -81,7 +81,7 @@ export default config({
           validation: { isRequired: true, pattern: words, length: { max: 160 } },
         }),
         summary: paragraph("Summary", "The general idea, shown on the case study."),
-        // Optional: each shows as its own section on the case study only once it has text (F-4).
+        // Optional: each shows as its own section on the case study only once it has text (F-8).
         role: fields.text({ label: "My role", description: "Optional. What you did on it, and with whom.", multiline: true }),
         problem: fields.text({ label: "The problem", description: "Optional. What it set out to fix, and for whom.", multiline: true }),
         outcome: fields.text({ label: "Outcome and what I learned", description: "Optional. What it changed, and what you learned.", multiline: true }),

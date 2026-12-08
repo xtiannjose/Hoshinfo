@@ -47,7 +47,7 @@
   --tint-sky: #22304a;
   --shadow: rgb(4 7 16 / 0.55);
   /* Light text on navy looks heavier than dark text on cream, so Night takes a slightly lower grade, which
-     thins the strokes without changing any width or line break (F-4; Material's editorial treatments). The
+     thins the strokes without changing any width or line break (F-6; Material's editorial treatments). The
      wdth-* utility carries it too, since font-variation-settings replaces itself rather than merging. */
   --grad: -25;
   font-variation-settings: "GRAD" var(--grad);
@@ -189,7 +189,7 @@ body {
   color: var(--ink);
 }
 
-/* Paragraphs avoid a lone word on their last line (F-4). In the base layer, so a utility such as text-balance
+/* Paragraphs avoid a lone word on their last line (F-6). In the base layer, so a utility such as text-balance
    still wins; a browser without it wraps as before. */
 @layer base {
   p {
@@ -205,7 +205,7 @@ body {
   background-image: linear-gradient(var(--wash), var(--wash)), url("./grain.png");
 }
 
-/* The page's own ground for what scrolls over the band (F-4): the same colour, and by day the same grain, as
+/* The page's own ground for what scrolls over the band (F-6): the same colour, and by day the same grain, as
    the body. */
 .paper {
   background-color: var(--bg);
@@ -247,7 +247,7 @@ body {
     animation-delay: calc(var(--i, 0) * 80ms);
   }
 
-  /* The band with the moon holds at the top while the sections scroll up over it (F-4). Off with reduced
+  /* The band with the moon holds at the top while the sections scroll up over it (F-6). Off with reduced
      motion, where the page scrolls as one piece. */
   .band-hold {
     position: sticky;

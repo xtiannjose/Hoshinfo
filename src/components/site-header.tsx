@@ -13,16 +13,16 @@ const sections = [
   { label: "Toolbox", href: "/#toolbox" },
 ];
 
-// On a phone (below 640 px) the columns become rows: the links side by side, wrapping (F-4).
+// On a phone (below 640 px) the columns become rows: the links side by side, wrapping (F-6).
 const column = "flex flex-col items-start gap-2 text-body max-sm:flex-row max-sm:flex-wrap max-sm:gap-x-5 max-sm:gap-y-1";
 const link = "py-0.5 text-muted transition-colors hover:text-ink";
-// A small caps caption over each column from 640 px, as editorial sites title theirs (F-4).
+// A small caps caption over each column from 640 px, as editorial sites title theirs (F-6).
 const caption = "pb-1 text-label font-semibold tracking-caps text-muted uppercase max-sm:hidden";
 
 /**
  * Four columns, each under a small caption, so nothing hides behind a menu: the name, the sections, the
  * profiles and Contact, and Manila's time with the theme switch. On a phone it shortens to the name and the
- * switch on one row, then the links in wrapping rows; the time moves to the footer (F-4). Not sticky. On the
+ * switch on one row, then the links in wrapping rows; the time moves to the footer (F-6). Not sticky. On the
  * home page it joins the hero's Night band (`.band` in globals.css); z-10 keeps it above the hero's moon.
  */
 export function SiteHeader() {

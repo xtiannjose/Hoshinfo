@@ -64,7 +64,7 @@ async function CaseStudy({ params }: PageProps<"/projects/[slug]">) {
   const all = getProjects();
   const next = all[(all.findIndex((p) => p.slug === project.slug) + 1) % all.length];
   const edit = { path: `collection/projects/item/${project.slug}`, label: `Edit ${project.name}` };
-  // The owner's own words: each its own section once written in the editor, absent until then (F-4).
+  // The owner's own words: each its own section once written in the editor, absent until then (F-8).
   const story = [
     { id: "role", label: "My role", text: project.role },
     { id: "problem", label: "The problem", text: project.problem },
@@ -207,7 +207,7 @@ async function CaseStudy({ params }: PageProps<"/projects/[slug]">) {
           </Section>
         )}
 
-        {/* Each phone beside its caption, two across from 640 px, so the row is full (F-4). */}
+        {/* Each phone beside its caption, two across from 640 px, so the row is full (F-8). */}
         <Section id="phones" label="On a phone">
           <div className="grid gap-x-8 gap-y-group sm:grid-cols-2">
             {phones.map((shot) => (

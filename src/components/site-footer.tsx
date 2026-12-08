@@ -6,7 +6,7 @@ import { NewTabNote, newTab } from "@/components/new-tab";
 import { getSite } from "@/content";
 
 const small = "py-0.5 text-small font-semibold tracking-caps uppercase";
-// The small caps captions over the columns, as in the header (F-4).
+// The small caps captions over the columns, as in the header (F-6).
 const caption = "pb-1 text-label font-semibold tracking-caps text-muted uppercase";
 
 /**
