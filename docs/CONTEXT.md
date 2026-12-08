@@ -45,7 +45,7 @@ CI also runs Lighthouse (mobile) on the home page and the first case study in th
 
 ## 6. Guardrails
 
-CI (`.github/workflows/ci.yml`): lint, the docs checks, the content check, the unit tests, the build and the Playwright checks in one job, run in Playwright's own Docker image (ADR-0005), which Vercel's Deployment Checks wait on, on every pull request and every push to `main`, editor saves included; Lighthouse in a second job, against the budgets in `lighthouserc.mjs`, with its reports kept 7 days as the run's `lighthouse` artifact. Actions are pinned to commits; Dependabot proposes their updates monthly, and npm security fixes as advisories land (npm version updates come from the monthly check). A pre-push hook in `.githooks/` runs Gitleaks on the whole history, and the CI job runs the same scan first (ADR-0003).
+CI (`.github/workflows/ci.yml`): lint, the docs checks, the content check, the unit tests, the build and the Playwright checks in one job, run in Playwright's own Docker image (ADR-0005), which Vercel's Deployment Checks wait on, on every pull request and every push to `main`, editor saves included; Lighthouse in a second job, against the budgets in `lighthouserc.mjs`, with its reports kept 7 days as the run's `lighthouse` artifact. Actions are pinned to commits, and GitHub refuses a workflow whose actions are not; a ruleset on `main` blocks force pushes and deletion (GitHub settings, 2026-12-08, T-19). Dependabot proposes their updates monthly, and npm security fixes as advisories land (npm version updates come from the monthly check). A pre-push hook in `.githooks/` runs Gitleaks on the whole history, and the CI job runs the same scan first (ADR-0003).
 
 ## 7. Coding conventions
 
