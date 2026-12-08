@@ -19,8 +19,9 @@ const PATH = new RegExp(
   "g",
 );
 // A replaced decision is never edited again (WORKFLOW.md section 4, step 7), so the paths it
-// named stay as they were.
-const REPLACED = /^---\r?\n(?:.*\r?\n)*?status: Replaced by /;
+// named stay as they were. Only the front matter's status counts, not a line quoted in the body.
+const replaced = (text) =>
+  /^status: Replaced by /m.test(/^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? "");
 const skip = new Set(config.skipDirs);
 const elsewhere = (file) =>
   Object.keys(config.linksSkip).some((known) => file === known || file.startsWith(`${known}/`));
@@ -43,7 +44,7 @@ test("every path named in the repository under its pathRoots exists", () => {
     const rel = posix(path.relative(root, file));
     if (elsewhere(rel)) continue;
     const text = fs.readFileSync(file, "utf8");
-    if (rel.startsWith("docs/adr/") && REPLACED.test(text)) continue;
+    if (rel.startsWith("docs/adr/") && replaced(text)) continue;
     for (const [match] of text.matchAll(PATH)) {
       const named = match.replace(/\.+$/, "").replace(/\/$/, "");
       if (!planned(named) && !fs.existsSync(path.join(root, named))) missing.push(`${rel}: ${named}`);
