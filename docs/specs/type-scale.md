@@ -50,10 +50,10 @@ Gaps inside one block (a heading to its text, a title to its cover, the 404 page
 ## 3. Done when
 
 - `src/app/globals.css` defines the six `--text-*` steps, each with its line height, the three `--spacing-*` tokens and `--tracking-caps`, and clears Tailwind's own sizes with `--text-*: initial`. Check: the build.
-- No class in `src/` sets a text value of its own (a size or colour in brackets or parentheses) or uses one of Tailwind's own size names, except the two wordmarks (non-goals). Check: a `no-restricted-syntax` rule in `eslint.config.mjs`, run by `npm run lint`, with its own unit test (`src/app/type-scale.test.ts`). Inline styles are not checked; only the social card has them.
+- No class in `src/` sets a text value of its own (a size or colour in brackets or parentheses) or uses one of Tailwind's own size names, except the two wordmarks (non-goals). Check: a `no-restricted-syntax` rule in `eslint.config.mjs`, run by `npm run lint`, with its own unit test (`src/app/type-scale.test.ts` > "a text value of its own, or Tailwind's own size, is refused", "the scale's steps, the colour tokens and other text- utilities pass"). Inline styles are not checked; only the social card has them.
 - No section, group or block gap is a clamp of its own; each uses `section`, `group` or `row`. Check: a search for `-[clamp(` in `src/` finds only the hero band and its moon.
-- The hero headline still fits in three lines at 1280 px, and every other browser check passes. Check: `npm run test:e2e`.
-- axe passes in Day and Night, and the Lighthouse budgets hold. Check: the axe checks; CI.
+- The hero headline still fits in three lines at 1280 px, and every other browser check passes. Check: `npm run test:e2e`, with `e2e/site.spec.ts` > "one headline, three lines at most from 1280 px, and nothing under it".
+- axe passes in Day and Night, and the Lighthouse budgets hold. Check: `e2e/site.spec.ts` > "accessibility (WCAG 2.2 AA)"; CI's Lighthouse job.
 - Home, a case study and the 404 page look right at 375, 768 and 1280 px, in Day and Night. Check: before and after screenshots in the pull request.
 - The comment on `--muted` in `globals.css` names the new small sizes (12 to 18 px), and `docs/CONTEXT.md` section 7 says the type scale and spacing live in `globals.css`. Check: read in review.
 
@@ -74,3 +74,4 @@ Gaps inside one block (a heading to its text, a title to its cover, the 404 page
 | 2026-12-06 | Related points at F-4 in `docs/archive/BACKLOG-DONE.md` instead of `docs/BACKLOG.md` | F-4 is archived |
 | 2026-12-08 | The non-goals cite ADR-0007 for the typeface and its axes | ADR-0007 replaces ADR-0002 and records them (audit EGM-CD-9, T-27) |
 | 2026-12-08 | `clearNamespace` is cited at line 3 of Tailwind's `lib.js`; the `--muted` criterion says 12 to 18 px | Line 12 does not hold it, and the comment and its test say 12 to 18 px (audit EGM-CD-6, EGM-CD-10, DOCS-6, T-27) |
+| 2026-12-08 | The Check lines name their tests as `` `file` > "title" ``, so the spec check finds a renamed or deleted one | T-28 (audit DOCS-7) |
