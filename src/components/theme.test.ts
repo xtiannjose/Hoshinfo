@@ -103,3 +103,13 @@ test("with storage blocked, a choice pinned on this page holds at the minute che
   page.at(21);
   assert.equal(page.theme(), "day");
 });
+
+test("where storage reads but refuses writes (full), a choice pinned on this page wins over what it holds", () => {
+  // getItem works and returns nothing, or an older choice; the pick the switch could not save must still hold.
+  for (const stored of [null, "night"]) {
+    const page = run(20, stored);
+    page.window.hoshinfoPinned = "day";
+    page.at(21);
+    assert.equal(page.theme(), "day", `stored: ${stored}`);
+  }
+});

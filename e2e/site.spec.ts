@@ -381,19 +381,28 @@ test.describe("header", () => {
     await expect(group.getByTitle("Auto (follows your clock)")).toBeVisible();
   });
 
-  test("with storage blocked, the theme switch shows the choice in force, past the minute check", async ({ page }) => {
-    // A private window can refuse localStorage; the switch kept showing Auto after Day was picked, and the page went
-    // back to the clock's theme a minute later (audit DEV-2).
-    await page.addInitScript(() => Object.defineProperty(window, "localStorage", { get: () => { throw new Error("storage blocked"); } }));
-    await page.clock.install({ time: new Date(2026, 10, 19, 21) });
-    await page.goto("/");
-    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("night");
-    await page.getByTitle("Day").click();
-    await expect(page.getByRole("radio", { name: "Day" })).toBeChecked();
-    await page.clock.runFor(61_000);
-    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("day");
-    await expect(page.getByRole("radio", { name: "Day" })).toBeChecked();
-  });
+  // A private window can refuse localStorage, and a full one reads but refuses writes (here holding an older Night);
+  // the switch kept showing Auto or Night after Day was picked, and the page went back a minute later (audit DEV-2).
+  const refusals = {
+    blocked: () => Object.defineProperty(window, "localStorage", { get: () => { throw new Error("storage blocked"); } }),
+    full: () => {
+      localStorage.setItem("hoshinfo-theme", "night");
+      Storage.prototype.setItem = Storage.prototype.removeItem = () => { throw new DOMException("full", "QuotaExceededError"); };
+    },
+  };
+  for (const [kind, refuse] of Object.entries(refusals)) {
+    test(`with storage ${kind}, the theme switch shows the choice in force, past the minute check`, async ({ page }) => {
+      await page.addInitScript(refuse);
+      await page.clock.install({ time: new Date(2026, 10, 19, 21) });
+      await page.goto("/");
+      expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("night");
+      await page.getByTitle("Day").click();
+      await expect(page.getByRole("radio", { name: "Day" })).toBeChecked();
+      await page.clock.runFor(61_000);
+      expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("day");
+      await expect(page.getByRole("radio", { name: "Day" })).toBeChecked();
+    });
+  }
 
   test("a theme picked in one tab turns the page in another tab at once, not at the next minute", async ({ context }) => {
     // The other tab's switch followed the saved choice at once, but its page waited for the minute check (audit DEV-2).
