@@ -228,9 +228,10 @@ body {
 }
 
 /* Selected text in the star's gold with Day's ink, in both themes: 8.8:1, over WCAG's 4.5:1
-   (docs/specs/portfolio-ideas.md, idea 15). */
+   (docs/specs/portfolio-ideas.md, idea 15). At 99%, as WebKit paints an opaque selection ground see-through
+   (Color::blendWithWhite), which over Night's navy gave 4.2:1; it leaves a ground with alpha as it is. */
 ::selection {
-  background-color: var(--star);
+  background-color: color-mix(in srgb, var(--star) 99%, transparent);
   color: #2b1d14;
 }
 

@@ -862,24 +862,51 @@ test("Day's muted text reaches 7:1 on the cream page", async ({ page }) => {
   expect(ratio).toBeGreaterThanOrEqual(7);
 });
 
-// Selected text in the site's gold rather than the browser's colours (docs/specs/portfolio-ideas.md, idea 15).
-test("selected text reaches 4.5:1 in Day and Night", async ({ page }) => {
+// Selected text in the site's gold rather than the browser's colours (docs/specs/portfolio-ideas.md, idea 15). Measured
+// on the painted pixels: WebKit paints an opaque ::selection ground see-through, which getComputedStyle does not show.
+test("selected text reaches 4.5:1 in Day and Night", async ({ page, isMobile }) => {
+  test.skip(isMobile, "iOS draws its own selection, which a screenshot of the page does not show");
+  /** The commonest colour in a screenshot: a line's ground, as its glyphs cover far less of it. */
+  const commonest = (png: Buffer) =>
+    page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${src}`;
+      await img.decode();
+      const canvas = Object.assign(document.createElement("canvas"), { width: img.naturalWidth, height: img.naturalHeight });
+      const context = canvas.getContext("2d")!;
+      context.drawImage(img, 0, 0);
+      const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      const counts = new Map<string, number>();
+      for (let i = 0; i < data.length; i += 4) {
+        const key = `${data[i]},${data[i + 1]},${data[i + 2]}`;
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+      return [...counts].sort((a, b) => b[1] - a[1])[0][0];
+    }, png.toString("base64"));
+  const lum = (rgb: string) => {
+    const [R, G, B] = rgb.split(",").map((v) => (+v / 255 <= 0.04045 ? +v / 255 / 12.92 : ((+v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+  };
   await page.goto("/");
   for (const theme of ["day", "night"]) {
     await page.evaluate((t) => localStorage.setItem("hoshinfo-theme", t), theme);
     await page.reload();
-    const { ground, ratio } = await page.evaluate(() => {
-      const selection = getComputedStyle(document.querySelector("#work > div > p")!, "::selection");
-      const rgb = (value: string) => value.match(/\d+/g)!.slice(0, 3).map(Number);
-      const lum = ([r, g, b]: number[]) => {
-        const [R, G, B] = [r, g, b].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
-        return 0.2126 * R + 0.7152 * G + 0.0722 * B;
-      };
-      const [text, back] = [lum(rgb(selection.color)), lum(rgb(selection.backgroundColor))];
-      return { ground: selection.backgroundColor, ratio: (Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05) };
+    const line = page.locator("#work > div > p");
+    await line.scrollIntoViewIfNeeded();
+    // The text's first line, in the viewport's coordinates, shot before and after the text is selected.
+    const clip = await line.evaluate((p) => {
+      const range = document.createRange();
+      range.selectNodeContents(p);
+      const { x, y, width, height } = range.getClientRects()[0];
+      return { x, y, width, height };
     });
-    expect(ground, `${theme}: the selection has its own colour`).not.toMatch(/rgba\(.*, 0\)$/);
-    expect(ratio, theme).toBeGreaterThanOrEqual(4.5);
+    const before = await commonest(await page.screenshot({ clip }));
+    await line.evaluate((p) => getSelection()!.selectAllChildren(p));
+    const ground = await commonest(await page.screenshot({ clip }));
+    const text = await line.evaluate((p) => getComputedStyle(p, "::selection").color.match(/\d+/g)!.slice(0, 3).join(","));
+    const [t, g] = [lum(text), lum(ground)];
+    expect(ground, `${theme}: the selection paints a ground of its own`).not.toBe(before);
+    expect((Math.max(t, g) + 0.05) / (Math.min(t, g) + 0.05), `${theme}: text ${text} on a painted ground of ${ground}`).toBeGreaterThanOrEqual(4.5);
   }
 });
 
