@@ -3,6 +3,20 @@
   "order": 20,
   "tagline": "A concept online supermarket with same-day delivery slots.",
   "summary": "Groceries from browsing to the doorstep: a searchable catalogue, a cart, delivery slots, cash on delivery or online payment, and the staff screens that pick, pack and send every order from one hub.",
+  "facts": [
+    {
+      "value": "396",
+      "label": "Vitest tests"
+    },
+    {
+      "value": "83",
+      "label": "Playwright tests"
+    },
+    {
+      "value": "23",
+      "label": "decision records"
+    }
+  ],
   "live": "https://hoshishimono.vercel.app",
   "code": "https://github.com/xtiannjose/Hoshimono",
   "stack": [

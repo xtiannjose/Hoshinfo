@@ -81,6 +81,12 @@ export default config({
           validation: { isRequired: true, pattern: words, length: { max: 160 } },
         }),
         summary: paragraph("Summary", "The general idea, shown on the case study."),
+        // The proof first, under the tagline (docs/specs/portfolio-ideas.md, idea 1).
+        facts: fields.array(fields.object({ value: text("Number", "As it should read, e.g. 1,182."), label: text("What it counts", "e.g. PHPUnit tests.") }), {
+          label: "Facts",
+          description: "Optional. A few numbers under the tagline on the case study. Each must appear in the project's sheet in docs/facts/, or the browser tests fail.",
+          itemLabel: (props) => `${props.fields.value.value} ${props.fields.label.value}`,
+        }),
         // Optional: each shows as its own section on the case study only once it has text (F-8).
         role: fields.text({ label: "My role", description: "Optional. What you did on it, and with whom.", multiline: true }),
         problem: fields.text({ label: "The problem", description: "Optional. What it set out to fix, and for whom.", multiline: true }),

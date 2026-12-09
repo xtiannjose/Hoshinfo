@@ -3,6 +3,20 @@
   "order": 10,
   "tagline": "A concept cafe with order-ahead pickup and a Stars loyalty card.",
   "summary": "The full website of an invented cafe: the menu, ordering ahead for a pickup time, Stars, events and a Bar Screen for the baristas. It is a portfolio piece, so the cafe is labelled as a concept and payments run in PayMongo test mode.",
+  "facts": [
+    {
+      "value": "575",
+      "label": "Vitest tests"
+    },
+    {
+      "value": "335",
+      "label": "Playwright tests"
+    },
+    {
+      "value": "15",
+      "label": "decision records"
+    }
+  ],
   "live": "https://hoshikopi.vercel.app",
   "code": "https://github.com/xtiannjose/Hoshikopi",
   "stack": [

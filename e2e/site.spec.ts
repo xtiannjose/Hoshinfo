@@ -30,6 +30,7 @@ type ProjectFile = {
   stack?: string[];
   cover: Screen;
   gallery?: Screen[];
+  facts?: { value: string; label: string }[];
   architecture?: { label: string; nodes?: { name: string; tech?: string }[] }[];
 };
 const projects: ProjectFile[] = caseStudies.map((f) => ({ ...json(`content/projects/${f}`), slug: f.slice(0, -".json".length) }));
@@ -611,6 +612,28 @@ test.describe("case study in the home page's language", () => {
       expect(await link.evaluate((el) => getComputedStyle(el).borderRadius)).toBe("0px"); // not a pill
     }
     await expect(overview.getByRole("list", { name: "Built with" }).getByRole("listitem")).toHaveText(project!.stack ?? []);
+  });
+
+  test("a case study shows its facts under the tagline, each number found in its fact sheet", async ({ page }) => {
+    // The proof first (docs/specs/portfolio-ideas.md, idea 1). Every number on the site has its source in docs/facts/
+    // (docs/CONTEXT.md section 8), so a fact whose number its project's sheet never mentions fails here.
+    for (const { slug, facts = [] } of projects) {
+      // Read only when the project lists facts: a project added in the live editor may not have a sheet yet.
+      const sheet = facts.length > 0 ? fs.readFileSync(`docs/facts/${slug}.md`, "utf8").replaceAll(",", "") : "";
+      for (const { value, label } of facts) {
+        expect(sheet, `content/projects/${slug}.json: "${value} ${label}" is not in docs/facts/${slug}.md`).toMatch(
+          new RegExp(`(?<![\\d.])${value.replaceAll(",", "")}(?![\\d.])`),
+        );
+      }
+      await page.goto(`/projects/${slug}`);
+      const list = page.locator("main header dl");
+      if (facts.length === 0) {
+        await expect(list, slug).toHaveCount(0);
+        continue;
+      }
+      await expect(list.locator("dd"), slug).toHaveText(facts.map((f) => f.value));
+      await expect(list.locator("dt"), slug).toHaveText(facts.map((f) => f.label));
+    }
   });
 
   test("every case study links its live site, if it has one, and its code, as its file says", async ({ page }) => {

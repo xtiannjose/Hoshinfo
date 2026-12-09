@@ -3,6 +3,24 @@
   "order": 30,
   "tagline": "A help desk for organisations with field offices: a client portal and a staff console.",
   "summary": "Clients file tickets in their own portal. Staff assign, answer, escalate, merge and close them, with SLA reminders, a knowledge base, reports and a full audit trail.",
+  "facts": [
+    {
+      "value": "1,182",
+      "label": "PHPUnit tests"
+    },
+    {
+      "value": "105",
+      "label": "Vitest tests"
+    },
+    {
+      "value": "20",
+      "label": "Playwright tests"
+    },
+    {
+      "value": "3",
+      "label": "decision records"
+    }
+  ],
   "code": "https://github.com/xtiannjose/Hoshiask",
   "stack": [
     "Laravel 13",
