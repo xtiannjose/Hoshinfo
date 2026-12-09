@@ -521,7 +521,7 @@ test("the Toolbox keeps each project's name whole, wrapping one only when it is 
       });
       return { names: names.length, problems };
     });
-  for (const width of [375, 1280, 1440]) {
+  for (const width of [360, 375, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     const { names, problems } = await check();
@@ -535,6 +535,18 @@ test("the Toolbox keeps each project's name whole, wrapping one only when it is 
   await page.locator("#toolbox li p + p > span > span").first().evaluate((name) => (name.textContent = "A project name that is much, much wider than the column on any phone could ever be"));
   expect((await check()).problems).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+test("on a phone the Toolbox sets its groups two to a row", async ({ page }) => {
+  // One group to a row made the Toolbox 1,406 px tall at 375 px (docs/specs/portfolio-ideas.md, idea 10); 360 px is
+  // the narrowest page the tests load.
+  for (const width of [360, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const tops = await page.locator("#toolbox h3").evaluateAll((groups) => groups.map((g) => Math.round(g.getBoundingClientRect().top)));
+    expect(tops.length, `at ${width} px: groups found`).toBeGreaterThan(1);
+    expect(tops[1], `at ${width} px: the second group beside the first`).toBe(tops[0]);
+  }
 });
 
 test("the footer's second column is right-aligned beside the links, and under them keeps their left edge", async ({ page }) => {
