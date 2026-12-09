@@ -227,6 +227,14 @@ body {
   outline-offset: 3px;
 }
 
+/* Selected text in the star's gold with Day's ink, in both themes: 8.8:1, over WCAG's 4.5:1
+   (docs/specs/portfolio-ideas.md, idea 15). At 99%, as WebKit paints an opaque selection ground see-through
+   (Color::blendWithWhite), which over Night's navy gave 4.2:1; it leaves a ground with alpha as it is. */
+::selection {
+  background-color: color-mix(in srgb, var(--star) 99%, transparent);
+  color: #2b1d14;
+}
+
 /* Motion: one ease-out curve, cubic-bezier(0.22, 1, 0.36, 1), with no overshoot anywhere on the site.
    The hero settles in on load and holds while the sections scroll up over it; the sections themselves
    never animate. Nothing moves for people who ask for reduced motion. */

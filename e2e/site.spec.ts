@@ -30,6 +30,7 @@ type ProjectFile = {
   stack?: string[];
   cover: Screen;
   gallery?: Screen[];
+  facts?: { value: string; label: string }[];
   architecture?: { label: string; nodes?: { name: string; tech?: string }[] }[];
 };
 const projects: ProjectFile[] = caseStudies.map((f) => ({ ...json(`content/projects/${f}`), slug: f.slice(0, -".json".length) }));
@@ -203,6 +204,28 @@ test.describe("every page", () => {
     expect(response.headers()["content-type"]).toMatch(/^image\//);
   });
 
+  test("the Apple touch icon is the star at 180 px, square to the edges", async ({ page }) => {
+    // iOS rounds a Home Screen icon's corners itself and fills transparent ones black (docs/specs/portfolio-ideas.md,
+    // idea 11), so the icon reaches every corner.
+    for (const path of [...pages, "/foo"]) {
+      await page.goto(path);
+      await expect(page.locator('link[rel="apple-touch-icon"]'), path).toHaveCount(1);
+    }
+    const href = (await page.locator('link[rel="apple-touch-icon"]').getAttribute("href"))!;
+    const icon = await page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const canvas = Object.assign(document.createElement("canvas"), { width: img.naturalWidth, height: img.naturalHeight });
+      const context = canvas.getContext("2d")!;
+      context.drawImage(img, 0, 0);
+      const [x, y] = [img.naturalWidth - 1, img.naturalHeight - 1];
+      const corners = [[0, 0], [x, 0], [0, y], [x, y]].map(([cx, cy]) => context.getImageData(cx, cy, 1, 1).data[3]);
+      return { size: [img.naturalWidth, img.naturalHeight], corners };
+    }, href);
+    expect(icon).toEqual({ size: [180, 180], corners: [255, 255, 255, 255] });
+  });
+
   test("a case study's link preview is described by its name and tagline", async ({ page }) => {
     // Not by the template ("Case study preview: ..."), which tells a screen reader nothing (audit PERF-SEO-5).
     for (const project of projects) {
@@ -219,12 +242,21 @@ test.describe("every page", () => {
       await expect(page).toHaveTitle(`Page not found | ${site.brand}`);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page could not be found");
-      await expect(page.getByRole("link", { name: "Home page" })).toBeVisible();
+      const home = page.getByRole("link", { name: "Home page" });
+      await expect(home).toBeVisible();
+      expect(await home.evaluate((el) => getComputedStyle(el).borderRadius)).toBe("0px"); // a text link, not a pill
       await expect(page.getByRole("link", { name: "Skip to content" })).toBeAttached(); // the site's chrome
-      // The case-study cards keep the room every page has above the footer, not touching its rule (audit UX-3).
-      const cards = (await page.locator("main ul").last().boundingBox())!;
+      // Each case study as its name, with the case study's labels and its tagline (docs/specs/portfolio-ideas.md, idea 3).
+      const studies = page.locator("#case-studies");
+      for (const project of projects) {
+        await expect(studies.getByRole("link", { name: project.name, exact: true }), project.slug).toHaveAttribute("href", `/projects/${project.slug}`);
+        await expect(studies.getByText(project.tagline, { exact: true }), project.slug).toBeVisible();
+      }
+      await expect(studies.getByRole("list", { name: "Labels" })).toHaveCount(projects.length);
+      // The list keeps the room every page has above the footer, not touching its rule (audit UX-3).
+      const last = (await studies.locator("li > p").last().boundingBox())!;
       const footer = (await page.locator("footer").boundingBox())!;
-      expect(footer.y - (cards.y + cards.height), "room between the cards and the footer").toBeGreaterThanOrEqual(56);
+      expect(footer.y - (last.y + last.height), "room between the list and the footer").toBeGreaterThanOrEqual(56);
     });
   }
 
@@ -235,7 +267,7 @@ test.describe("every page", () => {
     // fallback, which does ship, also says "This page could not be found".
     for (const path of ["/", `/projects/${projects[0].slug}`]) {
       const html = await (await request.get(path)).text();
-      expect(html, path).not.toContain("These are the places to look");
+      expect(html, path).not.toContain("The address may be mistyped");
       // Each copy sets --star-soft twice, for Day and for Night.
       expect(html.split("--star-soft:").length - 1, `${path}: the site's CSS, two copies at most`).toBeLessThanOrEqual(4);
     }
@@ -511,7 +543,7 @@ test("the Toolbox keeps each project's name whole, wrapping one only when it is 
       });
       return { names: names.length, problems };
     });
-  for (const width of [375, 1280, 1440]) {
+  for (const width of [360, 375, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     const { names, problems } = await check();
@@ -525,6 +557,18 @@ test("the Toolbox keeps each project's name whole, wrapping one only when it is 
   await page.locator("#toolbox li p + p > span > span").first().evaluate((name) => (name.textContent = "A project name that is much, much wider than the column on any phone could ever be"));
   expect((await check()).problems).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+test("on a phone the Toolbox sets its groups two to a row", async ({ page }) => {
+  // One group to a row made the Toolbox 1,406 px tall at 375 px (docs/specs/portfolio-ideas.md, idea 10); 360 px is
+  // the narrowest phone the page checks load. Below about 336 px, such as 320 px, each group takes a row again.
+  for (const width of [360, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const tops = await page.locator("#toolbox h3").evaluateAll((groups) => groups.map((g) => Math.round(g.getBoundingClientRect().top)));
+    expect(tops.length, `at ${width} px: groups found`).toBeGreaterThan(1);
+    expect(tops[1], `at ${width} px: the second group beside the first`).toBe(tops[0]);
+  }
 });
 
 test("the footer's second column is right-aligned beside the links, and under them keeps their left edge", async ({ page }) => {
@@ -611,6 +655,27 @@ test.describe("case study in the home page's language", () => {
       expect(await link.evaluate((el) => getComputedStyle(el).borderRadius)).toBe("0px"); // not a pill
     }
     await expect(overview.getByRole("list", { name: "Built with" }).getByRole("listitem")).toHaveText(project!.stack ?? []);
+  });
+
+  test("a case study shows its facts under the tagline, each number found in its fact sheet", async ({ page }) => {
+    // The proof first (docs/specs/portfolio-ideas.md, idea 1). Every number on the site has its source in docs/facts/
+    // (docs/CONTEXT.md section 8), so a fact whose number its project's sheet never mentions fails here.
+    for (const { slug, facts = [] } of projects) {
+      // Read only when the project lists facts: a project added in the live editor may not have a sheet yet.
+      // Its numbers as written, commas aside; a value is compared whole, so "1.5" does not pass on "105".
+      const sheet = new Set(facts.length > 0 ? fs.readFileSync(`docs/facts/${slug}.md`, "utf8").replaceAll(",", "").match(/\d+(?:\.\d+)?/g) : []);
+      for (const { value, label } of facts) {
+        expect(sheet.has(value.replaceAll(",", "")), `content/projects/${slug}.json: "${value} ${label}" is not in docs/facts/${slug}.md`).toBe(true);
+      }
+      await page.goto(`/projects/${slug}`);
+      const list = page.locator("main header dl");
+      if (facts.length === 0) {
+        await expect(list, slug).toHaveCount(0);
+        continue;
+      }
+      await expect(list.locator("dd"), slug).toHaveText(facts.map((f) => f.value));
+      await expect(list.locator("dt"), slug).toHaveText(facts.map((f) => f.label));
+    }
   });
 
   test("every case study links its live site, if it has one, and its code, as its file says", async ({ page }) => {
@@ -794,6 +859,58 @@ test("Day's muted text reaches 7:1 on the cream page", async ({ page }) => {
     return (Math.max(text, ground) + 0.05) / (Math.min(text, ground) + 0.05);
   });
   expect(ratio).toBeGreaterThanOrEqual(7);
+});
+
+// Selected text in the site's gold rather than the browser's colours (docs/specs/portfolio-ideas.md, idea 15). Measured
+// on the painted pixels: WebKit paints an opaque ::selection ground see-through, which getComputedStyle does not show.
+test("selected text reaches 4.5:1 in Day and Night", async ({ page, isMobile }) => {
+  test.skip(isMobile, "iOS draws its own selection, which a screenshot of the page does not show");
+  /** The commonest colour in a screenshot: a line's ground, as its glyphs cover far less of it. */
+  const commonest = (png: Buffer) =>
+    page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${src}`;
+      await img.decode();
+      const canvas = Object.assign(document.createElement("canvas"), { width: img.naturalWidth, height: img.naturalHeight });
+      const context = canvas.getContext("2d")!;
+      context.drawImage(img, 0, 0);
+      const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      const counts = new Map<string, number>();
+      for (let i = 0; i < data.length; i += 4) {
+        const key = `${data[i]},${data[i + 1]},${data[i + 2]}`;
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+      return [...counts].sort((a, b) => b[1] - a[1])[0][0];
+    }, png.toString("base64"));
+  const lum = (rgb: string) => {
+    const [R, G, B] = rgb.split(",").map((v) => (+v / 255 <= 0.04045 ? +v / 255 / 12.92 : ((+v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+  };
+  await page.goto("/");
+  for (const theme of ["day", "night"]) {
+    await page.evaluate((t) => localStorage.setItem("hoshinfo-theme", t), theme);
+    await page.reload();
+    const line = page.locator("#work > div > p");
+    await line.scrollIntoViewIfNeeded();
+    // The text's first line, in the viewport's coordinates, shot before and after the text is selected.
+    const clip = await line.evaluate((p) => {
+      const range = document.createRange();
+      range.selectNodeContents(p);
+      const { x, y, width, height } = range.getClientRects()[0];
+      return { x, y, width, height };
+    });
+    const before = await commonest(await page.screenshot({ clip }));
+    await line.evaluate((p) => getSelection()!.selectAllChildren(p));
+    // Shot again until the selection is painted: under load WebKit's first shot can come before its repaint (6 of 12
+    // runs at six workers, 2026-12-09).
+    let ground = before;
+    await expect
+      .poll(async () => (ground = await commonest(await page.screenshot({ clip }))), { message: `${theme}: the selection paints a ground of its own` })
+      .not.toBe(before);
+    const text = await line.evaluate((p) => getComputedStyle(p, "::selection").color.match(/\d+/g)!.slice(0, 3).join(","));
+    const [t, g] = [lum(text), lum(ground)];
+    expect((Math.max(t, g) + 0.05) / (Math.min(t, g) + 0.05), `${theme}: text ${text} on a painted ground of ${ground}`).toBeGreaterThanOrEqual(4.5);
+  }
 });
 
 test("the footer's name runs nearly edge to edge: one line from 640 px, two on a phone, never past its container", async ({ page }) => {

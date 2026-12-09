@@ -53,6 +53,8 @@ export type Project = {
   phone: Shot;
   gallery: Shot[];
   features: string[];
+  /** The numbers under the tagline, e.g. 575 Vitest tests, each found in docs/facts/. Empty when none. */
+  facts: { value: string; label: string }[];
   build: { title: string; body: string }[];
   /** "How it fits together": tiers from top to bottom. Empty when the project has no diagram. */
   architecture: Tier[];
@@ -92,7 +94,7 @@ export type Role = {
 type RawScreen = { kind?: "desktop" | "phone"; image: string; alt: string; caption: string; phone?: string | null };
 type RawProject = Omit<
   Project,
-  "slug" | "tint" | "role" | "problem" | "outcome" | "live" | "cover" | "phone" | "gallery" | "architecture" | "stack" | "features" | "build"
+  "slug" | "tint" | "role" | "problem" | "outcome" | "live" | "cover" | "phone" | "gallery" | "architecture" | "stack" | "features" | "facts" | "build"
 > & {
   role?: string | null;
   problem?: string | null;
@@ -107,6 +109,7 @@ type RawProject = Omit<
   gallery?: RawScreen[];
   stack?: string[];
   features?: string[];
+  facts?: Project["facts"];
   build?: Project["build"];
 };
 type RawWork = Omit<WorkItem, "slug" | "tint" | "live" | "shots" | "stack"> & {
@@ -229,6 +232,7 @@ function project(raw: RawProject & { slug: string }): Project {
     phone: shot(raw.phone, "phone"),
     gallery: (raw.gallery ?? []).map((s) => shot(s)),
     features: raw.features ?? [],
+    facts: raw.facts ?? [],
     build: raw.build ?? [],
     architecture: (raw.architecture ?? []).map((tier) => ({ ...tier, nodes: tier.nodes ?? [] })),
   };

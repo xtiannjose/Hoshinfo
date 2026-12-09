@@ -114,7 +114,10 @@ test("an entry written by hand without its lists reads them as empty, as the edi
     "toolbox.json": { groups: [{ name: "Group" }] },
   });
   const [project] = getProjects();
-  assert.deepEqual([project.stack, project.gallery, project.features, project.build, project.architecture[0].nodes], [[], [], [], [], []]);
+  assert.deepEqual(
+    [project.stack, project.gallery, project.features, project.facts, project.build, project.architecture[0].nodes],
+    [[], [], [], [], [], []],
+  );
   const [work] = getWork();
   assert.deepEqual([work.stack, work.shots], [[], []]);
   assert.deepEqual(getExperience(), []);
