@@ -551,10 +551,11 @@ test("the Toolbox keeps each project's name whole, wrapping one only when it is 
     expect(problems, `at ${width} px`).toEqual([]);
   }
   // A name wider than a phone's column, as the editor allows: it wraps inside its column, and the page does not scroll
-  // sideways (a name kept whole at any cost widened its column past the page).
+  // sideways (a name kept whole at any cost widened its column past the page). The first name is not its list's last,
+  // so its box ends with the comma (T-35).
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto("/");
-  await page.locator("#toolbox li p + p > span > span").first().evaluate((name) => (name.textContent = "A project name that is much, much wider than the column on any phone could ever be"));
+  await page.locator("#toolbox li p + p > span > span").first().evaluate((name) => (name.textContent = "A project name that is much, much wider than the column on any phone could ever be,"));
   expect((await check()).problems).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
