@@ -220,12 +220,21 @@ test.describe("every page", () => {
       await expect(page).toHaveTitle(`Page not found | ${site.brand}`);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page could not be found");
-      await expect(page.getByRole("link", { name: "Home page" })).toBeVisible();
+      const home = page.getByRole("link", { name: "Home page" });
+      await expect(home).toBeVisible();
+      expect(await home.evaluate((el) => getComputedStyle(el).borderRadius)).toBe("0px"); // a text link, not a pill
       await expect(page.getByRole("link", { name: "Skip to content" })).toBeAttached(); // the site's chrome
-      // The case-study cards keep the room every page has above the footer, not touching its rule (audit UX-3).
-      const cards = (await page.locator("main ul").last().boundingBox())!;
+      // Each case study as its name, with the case study's labels and its tagline (docs/specs/portfolio-ideas.md, idea 3).
+      const studies = page.locator("#case-studies");
+      for (const project of projects) {
+        await expect(studies.getByRole("link", { name: project.name, exact: true }), project.slug).toHaveAttribute("href", `/projects/${project.slug}`);
+        await expect(studies.getByText(project.tagline, { exact: true }), project.slug).toBeVisible();
+      }
+      await expect(studies.getByRole("list", { name: "Labels" })).toHaveCount(projects.length);
+      // The list keeps the room every page has above the footer, not touching its rule (audit UX-3).
+      const last = (await studies.locator("li > p").last().boundingBox())!;
       const footer = (await page.locator("footer").boundingBox())!;
-      expect(footer.y - (cards.y + cards.height), "room between the cards and the footer").toBeGreaterThanOrEqual(56);
+      expect(footer.y - (last.y + last.height), "room between the list and the footer").toBeGreaterThanOrEqual(56);
     });
   }
 
@@ -236,7 +245,7 @@ test.describe("every page", () => {
     // fallback, which does ship, also says "This page could not be found".
     for (const path of ["/", `/projects/${projects[0].slug}`]) {
       const html = await (await request.get(path)).text();
-      expect(html, path).not.toContain("These are the places to look");
+      expect(html, path).not.toContain("The address may be mistyped");
       // Each copy sets --star-soft twice, for Day and for Night.
       expect(html.split("--star-soft:").length - 1, `${path}: the site's CSS, two copies at most`).toBeLessThanOrEqual(4);
     }

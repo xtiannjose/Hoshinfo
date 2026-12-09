@@ -5,7 +5,8 @@
     "content/site": "Keystatic names a singleton's file without its .json",
     "content/toolbox": "Keystatic names a singleton's file without its .json",
     "src/components/boop.tsx": "removed with Motion by T-12; the brief and the archive name it as history",
-    "node_modules/framer-motion": "removed with Motion by T-12; the brief cites its old source as history"
+    "node_modules/framer-motion": "removed with Motion by T-12; the brief cites its old source as history",
+    "src/components/link-button.tsx": "removed with the 404 rebuild (docs/specs/portfolio-ideas.md, idea 3); the research notes name it as history"
   },
   "linksSkip": {
     "docs/facts": "proof pointers into the Hoshi projects' own repositories"

@@ -77,7 +77,7 @@ export default config({
         // At most 160 characters: a longer line pushed the footer off the link-preview card (T-21).
         tagline: fields.text({
           label: "Tagline",
-          description: "One line: under the project's cover on the home page, under its name on the case study, on its card on the 404 page, and as the case study's search description and link-preview line.",
+          description: "One line: under the project's cover on the home page, under its name on the case study, under its name on the 404 page, and as the case study's search description and link-preview line.",
           validation: { isRequired: true, pattern: words, length: { max: 160 } },
         }),
         summary: paragraph("Summary", "The general idea, shown on the case study."),
