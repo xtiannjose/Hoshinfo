@@ -204,6 +204,28 @@ test.describe("every page", () => {
     expect(response.headers()["content-type"]).toMatch(/^image\//);
   });
 
+  test("the Apple touch icon is the star at 180 px, square to the edges", async ({ page }) => {
+    // iOS rounds a Home Screen icon's corners itself and fills transparent ones black (docs/specs/portfolio-ideas.md,
+    // idea 11), so the icon reaches every corner.
+    for (const path of pages) {
+      await page.goto(path);
+      await expect(page.locator('link[rel="apple-touch-icon"]'), path).toHaveCount(1);
+    }
+    const href = (await page.locator('link[rel="apple-touch-icon"]').getAttribute("href"))!;
+    const icon = await page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const canvas = Object.assign(document.createElement("canvas"), { width: img.naturalWidth, height: img.naturalHeight });
+      const context = canvas.getContext("2d")!;
+      context.drawImage(img, 0, 0);
+      const [x, y] = [img.naturalWidth - 1, img.naturalHeight - 1];
+      const corners = [[0, 0], [x, 0], [0, y], [x, y]].map(([cx, cy]) => context.getImageData(cx, cy, 1, 1).data[3]);
+      return { size: [img.naturalWidth, img.naturalHeight], corners };
+    }, href);
+    expect(icon).toEqual({ size: [180, 180], corners: [255, 255, 255, 255] });
+  });
+
   test("a case study's link preview is described by its name and tagline", async ({ page }) => {
     // Not by the template ("Case study preview: ..."), which tells a screen reader nothing (audit PERF-SEO-5).
     for (const project of projects) {
