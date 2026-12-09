@@ -93,8 +93,9 @@ async function CaseStudy({ params }: PageProps<"/projects/[slug]">) {
         {/* The proof first, each number over what it counts (docs/specs/portfolio-ideas.md, idea 1). */}
         {project.facts.length > 0 && (
           <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-4 sm:gap-x-10">
-            {project.facts.map((fact) => (
-              <div key={fact.label} className="flex flex-col-reverse">
+            {/* Keyed by place: two facts may share a label, such as two PHPUnit runs. */}
+            {project.facts.map((fact, i) => (
+              <div key={i} className="flex flex-col-reverse">
                 <dt className="text-small text-muted">{fact.label}</dt>
                 <dd className="text-title font-extrabold tabular-nums wdth-125">{fact.value}</dd>
               </div>

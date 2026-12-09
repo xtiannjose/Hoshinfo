@@ -662,11 +662,10 @@ test.describe("case study in the home page's language", () => {
     // (docs/CONTEXT.md section 8), so a fact whose number its project's sheet never mentions fails here.
     for (const { slug, facts = [] } of projects) {
       // Read only when the project lists facts: a project added in the live editor may not have a sheet yet.
-      const sheet = facts.length > 0 ? fs.readFileSync(`docs/facts/${slug}.md`, "utf8").replaceAll(",", "") : "";
+      // Its numbers as written, commas aside; a value is compared whole, so "1.5" does not pass on "105".
+      const sheet = new Set(facts.length > 0 ? fs.readFileSync(`docs/facts/${slug}.md`, "utf8").replaceAll(",", "").match(/\d+(?:\.\d+)?/g) : []);
       for (const { value, label } of facts) {
-        expect(sheet, `content/projects/${slug}.json: "${value} ${label}" is not in docs/facts/${slug}.md`).toMatch(
-          new RegExp(`(?<![\\d.])${value.replaceAll(",", "")}(?![\\d.])`),
-        );
+        expect(sheet.has(value.replaceAll(",", "")), `content/projects/${slug}.json: "${value} ${label}" is not in docs/facts/${slug}.md`).toBe(true);
       }
       await page.goto(`/projects/${slug}`);
       const list = page.locator("main header dl");
