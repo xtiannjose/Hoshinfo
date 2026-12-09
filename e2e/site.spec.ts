@@ -901,10 +901,14 @@ test("selected text reaches 4.5:1 in Day and Night", async ({ page, isMobile }) 
     });
     const before = await commonest(await page.screenshot({ clip }));
     await line.evaluate((p) => getSelection()!.selectAllChildren(p));
-    const ground = await commonest(await page.screenshot({ clip }));
+    // Shot again until the selection is painted: under load WebKit's first shot can come before its repaint (6 of 12
+    // runs at six workers, 2026-12-09).
+    let ground = before;
+    await expect
+      .poll(async () => (ground = await commonest(await page.screenshot({ clip }))), { message: `${theme}: the selection paints a ground of its own` })
+      .not.toBe(before);
     const text = await line.evaluate((p) => getComputedStyle(p, "::selection").color.match(/\d+/g)!.slice(0, 3).join(","));
     const [t, g] = [lum(text), lum(ground)];
-    expect(ground, `${theme}: the selection paints a ground of its own`).not.toBe(before);
     expect((Math.max(t, g) + 0.05) / (Math.min(t, g) + 0.05), `${theme}: text ${text} on a painted ground of ${ground}`).toBeGreaterThanOrEqual(4.5);
   }
 });
