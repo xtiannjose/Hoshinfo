@@ -316,7 +316,7 @@ function Toolbox({ groups, items }: { groups: { group: string; tools: string[] }
   return (
     <Section id="toolbox" label="Toolbox" line="What I build with, and where each tool is used." edit={{ path: "singleton/toolbox", label: "Edit the toolbox" }}>
       {/* Two groups to a row on a phone, not one long column: two 140 px groups and a 24 px gap need 304 px, and a
-          360 px page leaves 328 (docs/specs/portfolio-ideas.md, idea 10). */}
+          360 px page leaves 328; below about 336 px each group takes a row again (docs/specs/portfolio-ideas.md, idea 10). */}
       <div className="flex flex-wrap gap-x-6 gap-y-row sm:gap-x-12">
         {groups.map(({ group, tools }) => (
           <div key={group} className="flex-[1_1_140px] sm:flex-[1_1_180px]">

@@ -207,7 +207,7 @@ test.describe("every page", () => {
   test("the Apple touch icon is the star at 180 px, square to the edges", async ({ page }) => {
     // iOS rounds a Home Screen icon's corners itself and fills transparent ones black (docs/specs/portfolio-ideas.md,
     // idea 11), so the icon reaches every corner.
-    for (const path of pages) {
+    for (const path of [...pages, "/foo"]) {
       await page.goto(path);
       await expect(page.locator('link[rel="apple-touch-icon"]'), path).toHaveCount(1);
     }
@@ -561,7 +561,7 @@ test("the Toolbox keeps each project's name whole, wrapping one only when it is 
 
 test("on a phone the Toolbox sets its groups two to a row", async ({ page }) => {
   // One group to a row made the Toolbox 1,406 px tall at 375 px (docs/specs/portfolio-ideas.md, idea 10); 360 px is
-  // the narrowest page the tests load.
+  // the narrowest phone the page checks load. Below about 336 px, such as 320 px, each group takes a row again.
   for (const width of [360, 375]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
