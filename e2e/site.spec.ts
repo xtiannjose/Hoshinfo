@@ -559,6 +559,36 @@ test("the Toolbox keeps each project's name whole, wrapping one only when it is 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
 
+test("no line of the Toolbox's lists starts with a comma", async ({ page }) => {
+  // ", iOne Helpdesk" opened a line at 375 and 768 px: the line broke between a name's box and the comma after it
+  // (T-35).
+  for (const width of [360, 375, 768, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const { commas, problems } = await page.locator("#toolbox").evaluate((toolbox) => {
+      const lists = [...toolbox.querySelectorAll("li p + p")];
+      const problems = lists.flatMap((list) => {
+        // Every character but spaces, where it sits; a comma below the one before it opened a new line.
+        const chars: { char: string; rect: DOMRect }[] = [];
+        const walker = document.createTreeWalker(list, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          for (let i = 0; i < node.textContent!.length; i++) {
+            const range = document.createRange();
+            range.setStart(node, i);
+            range.setEnd(node, i + 1);
+            const rect = range.getClientRects()[0];
+            if (rect && node.textContent![i].trim()) chars.push({ char: node.textContent![i], rect });
+          }
+        }
+        return chars.some((c, i) => c.char === "," && i > 0 && c.rect.top >= chars[i - 1].rect.bottom - 1) ? [`"${list.textContent}" has a line that starts with a comma`] : [];
+      });
+      return { commas: lists.filter((list) => list.textContent!.includes(",")).length, problems };
+    });
+    expect(commas, `at ${width} px: lists with commas found`).toBeGreaterThan(0);
+    expect(problems, `at ${width} px`).toEqual([]);
+  }
+});
+
 test("on a phone the Toolbox sets its groups two to a row", async ({ page }) => {
   // One group to a row made the Toolbox 1,406 px tall at 375 px (docs/specs/portfolio-ideas.md, idea 10); 360 px is
   // the narrowest phone the page checks load. Below about 336 px, such as 320 px, each group takes a row again.
