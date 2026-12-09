@@ -227,6 +227,13 @@ body {
   outline-offset: 3px;
 }
 
+/* Selected text in the star's gold with Day's ink, in both themes: 8.8:1, over WCAG's 4.5:1
+   (docs/specs/portfolio-ideas.md, idea 15). */
+::selection {
+  background-color: var(--star);
+  color: #2b1d14;
+}
+
 /* Motion: one ease-out curve, cubic-bezier(0.22, 1, 0.36, 1), with no overshoot anywhere on the site.
    The hero settles in on load and holds while the sections scroll up over it; the sections themselves
    never animate. Nothing moves for people who ask for reduced motion. */

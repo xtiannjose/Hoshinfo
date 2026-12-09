@@ -862,6 +862,27 @@ test("Day's muted text reaches 7:1 on the cream page", async ({ page }) => {
   expect(ratio).toBeGreaterThanOrEqual(7);
 });
 
+// Selected text in the site's gold rather than the browser's colours (docs/specs/portfolio-ideas.md, idea 15).
+test("selected text reaches 4.5:1 in Day and Night", async ({ page }) => {
+  await page.goto("/");
+  for (const theme of ["day", "night"]) {
+    await page.evaluate((t) => localStorage.setItem("hoshinfo-theme", t), theme);
+    await page.reload();
+    const { ground, ratio } = await page.evaluate(() => {
+      const selection = getComputedStyle(document.querySelector("#work > div > p")!, "::selection");
+      const rgb = (value: string) => value.match(/\d+/g)!.slice(0, 3).map(Number);
+      const lum = ([r, g, b]: number[]) => {
+        const [R, G, B] = [r, g, b].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+      };
+      const [text, back] = [lum(rgb(selection.color)), lum(rgb(selection.backgroundColor))];
+      return { ground: selection.backgroundColor, ratio: (Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05) };
+    });
+    expect(ground, `${theme}: the selection has its own colour`).not.toMatch(/rgba\(.*, 0\)$/);
+    expect(ratio, theme).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
 test("the footer's name runs nearly edge to edge: one line from 640 px, two on a phone, never past its container", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
