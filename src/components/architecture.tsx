@@ -1,5 +1,4 @@
 import type { Tier } from "@/content";
-import { chip } from "@/components/labels";
 
 /**
  * A case study's "How it fits together", written for readers who do not program: numbered tiers from top to bottom
@@ -29,8 +28,10 @@ export function Architecture({ tiers }: { tiers: Tier[] }) {
                 <li key={node.name} className="only:col-span-full">
                   <p className="font-medium">{node.name}</p>
                   {node.detail && <p className="mt-1 text-small text-muted">{node.detail}</p>}
+                  {/* The site's chip (labels.tsx), but at least 24 px tall rather than exactly, as a tool line set in the
+                      editor can wrap in its column. */}
                   {node.tech && (
-                    <p className={`mt-3 ${chip} border border-line text-ink tabular-nums`}>
+                    <p className="mt-3 inline-flex min-h-6 items-center rounded-[3px] border border-line px-2 py-1 text-label leading-none font-medium text-ink tabular-nums">
                       <span className="sr-only">Built with </span>
                       {node.tech}
                     </p>
