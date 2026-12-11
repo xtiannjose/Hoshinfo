@@ -1185,6 +1185,21 @@ test("contact: the footer holds the page's one email link, the year and the moon
   }
 });
 
+test("text links take the gold ink under a mouse, and the footer's links are in sentence case, as in the header", async ({ page, isMobile }) => {
+  test.skip(isMobile, "a phone has no hover");
+  await page.goto("/");
+  // Every link with the gold underline changes on hover, as its neighbours do (audit UX-7); Case study is the first.
+  const link = page.getByRole("link", { name: /^Case study:/ }).first();
+  const color = () => link.evaluate((el) => getComputedStyle(el).color);
+  const still = await color();
+  await link.hover();
+  await expect.poll(color).not.toBe(still);
+  // Only the captions over the footer's columns are caps (audit UX-14).
+  const links = page.getByRole("contentinfo").getByRole("navigation").getByRole("link");
+  await expect(links.first()).toBeVisible();
+  for (const each of await links.all()) expect(await each.evaluate((el) => getComputedStyle(el).textTransform)).toBe("none");
+});
+
 test("back to top: a round button once the header is out of view, which brings the header back", async ({ page }) => {
   for (const path of pages.slice(0, 2)) {
     await page.goto(path);

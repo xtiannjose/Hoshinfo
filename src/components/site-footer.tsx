@@ -5,7 +5,8 @@ import { ManilaTime, Year } from "@/components/clock";
 import { NewTabNote, newTab } from "@/components/new-tab";
 import { getSite } from "@/content";
 
-const small = "py-0.5 text-small font-semibold tracking-caps uppercase";
+// In sentence case, as the same links are in the header; only the captions are caps (audit UX-14).
+const small = "py-0.5 text-small font-medium transition-colors hover:text-star-ink";
 // The small caps captions over the columns, as in the header (F-6).
 const caption = "pb-1 text-label font-semibold tracking-caps text-muted uppercase";
 
@@ -68,7 +69,7 @@ export function SiteFooter() {
             <p className={caption}>Contact</p>
             <a
               href={`mailto:${site.email}`}
-              className="mb-2 text-lead font-medium gold-underline break-all transition-colors hover:text-star-ink"
+              className="mb-2 text-lead font-medium gold-underline break-all"
             >
               {site.email}
             </a>

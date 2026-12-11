@@ -170,12 +170,17 @@ html {
   }
 }
 
-/* The site's text link: a gold underline, 2 px thick and 5 px below the text; the weight is the caller's. */
+/* The site's text link: a gold underline, 2 px thick and 5 px below the text, and the gold ink on hover, as the
+   site's other links change on hover (audit UX-7); the weight is the caller's. */
 @utility gold-underline {
   text-decoration-line: underline;
   text-decoration-color: var(--color-star);
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
+  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  &:hover {
+    color: var(--color-star-ink);
+  }
 }
 
 /* A phone screenshot's frame: rounded corners, a 3 px rim and a soft shadow. */

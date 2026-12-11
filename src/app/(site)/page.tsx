@@ -115,8 +115,9 @@ export default function Home() {
 }
 
 // Keeps the text legible where it crosses the moon on narrow screens (--over-moon in globals.css). With the
-// moon dimmed to 60%, the text measured at least 6.5:1 on screenshots at 375 and 768 px.
-const overMoon = "[text-shadow:var(--over-moon)]";
+// moon dimmed to 60%, the text measured at least 6.5:1 on screenshots at 375 and 768 px. From 1024 px the moon sits
+// beside the text, where the halo would only show as a faint dark box (audit UX-14).
+const overMoon = "max-lg:[text-shadow:var(--over-moon)]";
 
 /**
  * The opening: the role and location, then one headline (thin, then heavy and wide), over NASA's moon
