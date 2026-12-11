@@ -59,29 +59,50 @@
    on the page that has one. Its own background also keeps Day's paper grain off it. After a click to a case
    study React keeps the home page in the document, its band hidden with display: none, so a hidden band does
    not count (T-30); :where() keeps the selector's specificity as it was. The same selector is in the palette
-   rules above and below: change all three. It relies on React writing "display: none" inline, and the browser
-   test of a case study's header after a click fails if a React or Next upgrade hides the page another way. */
+   rules above and below and in the header's stars: change all four. It relies on React writing "display: none"
+   inline, and the browser test of a case study's header after a click fails if a React or Next upgrade hides the
+   page another way. */
 .band,
 header:has(~ main .band:not(:where([style*="display: none"]))) {
   color: var(--ink);
   /* For the hero's text where it crosses the moon: a tight dark edge, then a soft dark glow, in the band's
      navy. Written out: the build's CSS minifier turns color-mix(var(--bg), transparent) into plain var(--bg). */
   --over-moon: 0 0 2px rgb(11 16 32 / 0.9), 0 0 12px rgb(11 16 32 / 0.8), 0 2px 28px rgb(11 16 32 / 0.85);
-  background:
-    radial-gradient(1.2px 1.2px at 8% 18%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
-    radial-gradient(1.2px 1.2px at 17% 64%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
-    radial-gradient(1.2px 1.2px at 26% 30%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
-    radial-gradient(1.2px 1.2px at 33% 82%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
-    radial-gradient(1.2px 1.2px at 41% 12%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
-    radial-gradient(1.2px 1.2px at 47% 52%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
-    radial-gradient(1.2px 1.2px at 55% 90%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
-    radial-gradient(1.2px 1.2px at 61% 24%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
-    radial-gradient(1.2px 1.2px at 68% 70%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
-    radial-gradient(1.2px 1.2px at 74% 40%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
-    radial-gradient(1.2px 1.2px at 81% 86%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
-    radial-gradient(1.2px 1.2px at 88% 16%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
-    radial-gradient(1.2px 1.2px at 93% 58%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
-    var(--bg);
+  background: var(--stars), var(--bg);
+}
+
+/* The stars, at percentages of each box. Each set is placed only where no line of text falls, at any of 24 window
+   sizes from 320 to 2560 px (the header's top and bottom and the gap between its rows; the hero's top, bottom
+   and right), since a dot beside a word reads as punctuation (audit UX-12).
+   ponytail: placed by hand for today's header and headline; an edited role, headline or link can bring a star beside
+   a word again, and no test notices. Upgrade: a browser check that no star sits on a line of text at those sizes. */
+.band {
+  --stars:
+    radial-gradient(1.2px 1.2px at 6% 10%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 24% 15%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 43% 4%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 58% 12%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 90% 8%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 70% 24%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 84% 31%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 66% 40%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 94% 56%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 95% 72%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 52% 85%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 12% 92%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 30% 96%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 78% 93%, rgb(238 240 247 / 0.75) 50%, transparent 52%);
+}
+header:has(~ main .band:not(:where([style*="display: none"]))) {
+  --stars:
+    radial-gradient(1.2px 1.2px at 8% 5%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 36% 8%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 66% 5%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 47% 44%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 93% 60%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 14% 92%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 52% 96%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 88% 95%, rgb(238 240 247 / 0.75) 50%, transparent 52%);
 }
 
 /* The band's sky is a deeper navy than Night's page, so in Night it still stands apart from the sections
@@ -170,12 +191,20 @@ html {
   }
 }
 
-/* The site's text link: a gold underline, 2 px thick and 5 px below the text; the weight is the caller's. */
+/* The site's text link: a gold underline, 2 px thick and 5 px below the text, and the gold ink on hover, as the
+   site's other links change on hover (audit UX-7); the weight is the caller's. */
 @utility gold-underline {
   text-decoration-line: underline;
   text-decoration-color: var(--color-star);
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
+  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* Only where a pointer can hover, as Tailwind's hover: does, so a tapped link does not stay gold on a phone. */
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-star-ink);
+    }
+  }
 }
 
 /* A phone screenshot's frame: rounded corners, a 3 px rim and a soft shadow. */

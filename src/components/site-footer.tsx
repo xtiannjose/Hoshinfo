@@ -5,7 +5,8 @@ import { ManilaTime, Year } from "@/components/clock";
 import { NewTabNote, newTab } from "@/components/new-tab";
 import { getSite } from "@/content";
 
-const small = "py-0.5 text-small font-semibold tracking-caps uppercase";
+// In sentence case, as the same links are in the header; only the captions are caps (audit UX-14).
+const small = "py-0.5 text-small font-medium transition-colors hover:text-star-ink";
 // The small caps captions over the columns, as in the header (F-6).
 const caption = "pb-1 text-label font-semibold tracking-caps text-muted uppercase";
 
@@ -17,12 +18,13 @@ const caption = "pb-1 text-label font-semibold tracking-caps text-muted uppercas
 export function SiteFooter() {
   const site = getSite();
   return (
-    <footer id="contact" className="border-t border-line">
+    <footer id="contact">
       <div className="page-column">
         {/* Sized to the container (cqi): one line 96% of its width, or on a phone two lines, "★ Christian" then
             "Jose", the first 96% wide; measured at 375 to 1920 px, with the margin left for other browsers' type
-            (F-3). A different name needs new sizes. */}
-        <div className="@container">
+            (F-3). A different name needs new sizes. The rule above it stops at the column, as every other rule
+            does (audit UX-6). */}
+        <div className="@container border-t border-line">
           <p
             aria-hidden
             // A wordmark sized to its container, outside the type scale (docs/specs/type-scale.md, non-goals).
@@ -67,7 +69,7 @@ export function SiteFooter() {
             <p className={caption}>Contact</p>
             <a
               href={`mailto:${site.email}`}
-              className="mb-2 text-lead font-medium gold-underline break-all transition-colors hover:text-star-ink"
+              className="mb-2 text-lead font-medium gold-underline break-all"
             >
               {site.email}
             </a>

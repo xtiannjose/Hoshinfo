@@ -115,8 +115,9 @@ export default function Home() {
 }
 
 // Keeps the text legible where it crosses the moon on narrow screens (--over-moon in globals.css). With the
-// moon dimmed to 60%, the text measured at least 6.5:1 on screenshots at 375 and 768 px.
-const overMoon = "[text-shadow:var(--over-moon)]";
+// moon dimmed to 60%, the text measured at least 6.5:1 on screenshots at 375 and 768 px. From 1024 px the moon sits
+// beside the text, where the halo would only show as a faint dark box (audit UX-14).
+const overMoon = "max-lg:[text-shadow:var(--over-moon)]";
 
 /**
  * The opening: the role and location, then one headline (thin, then heavy and wide), over NASA's moon
@@ -148,7 +149,9 @@ function Hero({ site }: { site: ReturnType<typeof getSite> }) {
         // places so they agree. It assumes the band at its min-height: a headline edited to three lines grows the band,
         // and the moon is then drawn larger than sizes says.
         sizes="(min-width: 1024px) min(720px, 48vw, calc(max(320px, 100svh - 446px) - min(64px, 4vw))), max(200px, 48vw)"
-        className="pointer-events-none absolute top-[clamp(8px,2vw,32px)] right-[clamp(-260px,-10vw,-60px)] w-[clamp(200px,48vw,720px)] opacity-85 brightness-[.6] lg:right-0 lg:h-[calc(100%_-_2*clamp(8px,2vw,32px))] lg:w-auto lg:max-w-[clamp(200px,48vw,720px)] lg:min-w-[200px] lg:translate-x-1/4 lg:object-contain lg:brightness-[.75]"
+        // From 1024 px its right edge follows the page's column, not the window, so on a monitor wider than the column
+        // (88rem) it stays beside the headline rather than drifting to the window's edge (audit UX-6).
+        className="pointer-events-none absolute top-[clamp(8px,2vw,32px)] right-[clamp(-260px,-10vw,-60px)] w-[clamp(200px,48vw,720px)] opacity-85 brightness-[.6] lg:right-[max(0px,calc((100%_-_var(--container-page))/2))] lg:h-[calc(100%_-_2*clamp(8px,2vw,32px))] lg:w-auto lg:max-w-[clamp(200px,48vw,720px)] lg:min-w-[200px] lg:translate-x-1/4 lg:object-contain lg:brightness-[.75]"
       />
       <div
         className={`page-column relative flex w-full flex-col gap-7 pt-[clamp(72px,9vw,140px)] pb-[clamp(80px,9vw,140px)] lg:pt-[min(clamp(72px,9vw,140px),7svh)] lg:pb-[min(clamp(80px,9vw,140px),7svh)] ${overMoon}`}

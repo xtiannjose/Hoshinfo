@@ -812,6 +812,30 @@ test.describe("hero", () => {
     }
   });
 
+  test("on a monitor wider than the page the moon stays beside the headline, and the footer's rule stops at the column", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the test sets its own sizes");
+    // The moon follows the page's column (88rem), not the window: before audit UX-6 the gap from the headline's last
+    // letter to the moon grew from about 210 px at 1280 to 870 px at 2560.
+    for (const width of [1280, 1920, 2560]) {
+      await page.setViewportSize({ width, height: 1080 });
+      await page.goto("/");
+      const textEnd = await page.locator("h1").evaluate((h1) => {
+        const range = document.createRange();
+        range.selectNodeContents(h1);
+        return Math.max(...[...range.getClientRects()].map((rect) => rect.right));
+      });
+      const moon = (await page.locator("section:has(h1) img").boundingBox())!;
+      expect(moon.x - textEnd, `${width} px: from the headline to the moon`).toBeLessThan(400);
+      // The footer's top rule is drawn by the box above its name, inside the column, not by the footer itself.
+      const footer = page.getByRole("contentinfo");
+      expect(await footer.evaluate((el) => getComputedStyle(el).borderTopWidth), `${width} px: the footer's own border`).toBe("0px");
+      const rule = (await footer.locator(".border-t").first().boundingBox())!;
+      const name = (await footer.locator("p[aria-hidden]").first().boundingBox())!;
+      expect(rule.y, `${width} px: the rule above the name`).toBeLessThanOrEqual(name.y);
+      expect(rule.width, `${width} px: the footer's top rule`).toBeLessThanOrEqual(88 * 16);
+    }
+  });
+
   test("the headline and a case study's top settle in by moving, never hidden, so they count as painted at once", async ({ page }) => {
     // Chrome counts an element towards the largest paint only once it is visible: a fade from transparent
     // delayed the home page's by about 0.85 s on a slow phone (T-20, audit F-02). Every animation is held at
@@ -1164,6 +1188,21 @@ test("contact: the footer holds the page's one email link, the year and the moon
     await expect(footer).toContainText(`© 2026 ${site.name}`); // filled in after hydration, never at build time
     await expect(footer).toContainText("Moon: NASA's Scientific Visualization Studio");
   }
+});
+
+test("text links take the gold ink under a mouse, and the footer's links are in sentence case, as in the header", async ({ page, isMobile }) => {
+  test.skip(isMobile, "a phone has no hover");
+  await page.goto("/");
+  // Every link with the gold underline changes on hover, as its neighbours do (audit UX-7); Case study is the first.
+  const link = page.getByRole("link", { name: /^Case study:/ }).first();
+  const color = () => link.evaluate((el) => getComputedStyle(el).color);
+  const still = await color();
+  await link.hover();
+  await expect.poll(color).not.toBe(still);
+  // Only the captions over the footer's columns are caps (audit UX-14).
+  const links = page.getByRole("contentinfo").getByRole("navigation").getByRole("link");
+  await expect(links.first()).toBeVisible();
+  for (const each of await links.all()) expect(await each.evaluate((el) => getComputedStyle(el).textTransform)).toBe("none");
 });
 
 test("back to top: a round button once the header is out of view, which brings the header back", async ({ page }) => {
