@@ -2,7 +2,7 @@
   "name": "Hoshiask",
   "order": 30,
   "tagline": "A help desk for organisations with field offices: a client portal and a staff console.",
-  "summary": "Clients file tickets in their own portal. Staff assign, answer, escalate, merge and close them, with SLA reminders, a knowledge base, reports and a full audit trail.",
+  "summary": "Clients file tickets in their own portal. Staff assign, answer, escalate, merge and close them, with SLA reminders, a knowledge base, reports and a full audit trail. I built the iOne Helpdesk at work first, then Hoshiask on my own time: a separate, open version of the same idea.",
   "facts": [
     {
       "value": "1,182",
@@ -28,9 +28,6 @@
     "PostgreSQL",
     "Alpine.js",
     "Tailwind CSS 4",
-    "HTML",
-    "CSS",
-    "JavaScript",
     "PHPUnit",
     "Vitest",
     "Playwright"
@@ -44,7 +41,7 @@
   "phone": {
     "image": "/shots/hoshiask/phone/image.png",
     "alt": "Hoshiask client portal on a phone",
-    "caption": "The client portal on a phone"
+    "caption": "The client portal"
   },
   "gallery": [
     {
@@ -76,17 +73,16 @@
       "kind": "desktop",
       "image": "/shots/hoshiask/gallery/4/image.png",
       "alt": "Hoshiask staff dashboard in dark mode",
-      "caption": "The staff dashboard in dark mode"
+      "caption": "The staff dashboard in dark mode, which follows the system setting unless staff pick light or dark"
     },
     {
       "kind": "phone",
       "image": "/shots/hoshiask/gallery/5/image.png",
       "alt": "A client ticket on a phone",
-      "caption": "A ticket and its conversation on a phone"
+      "caption": "A ticket and its conversation"
     }
   ],
   "features": [
-    "Clients file and follow tickets in their own portal; staff work them in a separate console.",
     "Tickets move from Open to Closed or Cancelled, with several assignees, escalation and merging of duplicates.",
     "Public replies and internal notes share one thread, and clients only ever see the public side.",
     "SLA reminders, and stale tickets close or cancel themselves after a warning.",
@@ -112,7 +108,7 @@
     },
     {
       "title": "Tested on two databases",
-      "body": "1,182 PHPUnit tests run on SQLite and again on PostgreSQL 16, with 105 Vitest tests and 20 Playwright tests that include axe accessibility checks."
+      "body": "1,182 PHPUnit tests pass on SQLite and 1,183 on PostgreSQL 16, with 105 Vitest tests and 20 Playwright tests that include axe accessibility checks."
     }
   ],
   "architecture": [
@@ -138,7 +134,7 @@
       "nodes": [
         {
           "name": "The Hoshiask website",
-          "detail": "One website with two sides: one for clients and one for staff. A single clock decides when each reply is due, counting office hours only or the whole day.",
+          "detail": "Serves the client side and the staff side. A single clock decides when each reply is due, counting office hours only or the whole day.",
           "tech": "Laravel 13 · PHP 8.3"
         },
         {
@@ -148,7 +144,7 @@
         },
         {
           "name": "Email sender",
-          "detail": "Sends the emails in the background, so no page ever waits for them.",
+          "detail": "Sends the emails from a queue in the background, outside the page's request.",
           "tech": "Laravel queue"
         }
       ]
@@ -159,7 +155,7 @@
       "nodes": [
         {
           "name": "Database",
-          "detail": "Keeps every ticket, every office and a record of every change.",
+          "detail": "Keeps the tickets, the offices and a record of each change.",
           "tech": "PostgreSQL 16"
         },
         {

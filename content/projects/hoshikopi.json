@@ -1,7 +1,7 @@
 {
   "name": "Hoshikopi",
   "order": 10,
-  "tagline": "A concept cafe with order-ahead pickup and a Stars loyalty card.",
+  "tagline": "Order-ahead pickup for an invented cafe, in 15-minute windows, with Stars rewards.",
   "summary": "The full website of an invented cafe: the menu, ordering ahead for a pickup time, Stars, events and a Bar Screen for the baristas. It is a portfolio piece, so the cafe is labelled as a concept and payments run in PayMongo test mode.",
   "facts": [
     {
@@ -41,7 +41,7 @@
   "phone": {
     "image": "/shots/hoshikopi/phone/image.png",
     "alt": "Hoshi Latte page on a phone",
-    "caption": "A drink page on a phone"
+    "caption": "A drink page"
   },
   "gallery": [
     {
@@ -83,12 +83,12 @@
       "kind": "phone",
       "image": "/shots/hoshikopi/gallery/5/image.png",
       "alt": "Hoshikopi home page on a phone",
-      "caption": "Home on a phone"
+      "caption": "Home"
     }
   ],
   "features": [
     "Order ahead: pick a size, milk and add-ons, then a 15-minute pickup window.",
-    "Pickup windows fill up, and two people can never book the last slot.",
+    "Pickup windows with a limit, so a full window stops taking orders.",
     "Stars loyalty: a Star for every drink, rewards to spend, and a birthday treat.",
     "Events with seat sign-ups and an add-to-calendar file.",
     "A Bar Screen for baristas that refreshes on its own as orders move.",
@@ -144,7 +144,7 @@
       "nodes": [
         {
           "name": "The Hoshikopi website",
-          "detail": "One website that shows the menu, takes the orders and keeps everyone's Stars. Its pages are prepared ahead of time, so they open fast.",
+          "detail": "Shows the menu, takes the orders and keeps everyone's Stars. Its public pages are prepared ahead of time and refresh when the menu or hours change.",
           "tech": "Next.js 16 · Vercel"
         }
       ]
