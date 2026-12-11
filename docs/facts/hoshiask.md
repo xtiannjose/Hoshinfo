@@ -2,7 +2,7 @@
 
 Hoshiask is a Laravel help desk for an organisation with field offices: clients file and follow tickets in a client portal, and staff assign, answer, escalate, close and report on them in a staff console.
 
-All screenshots come from a local run of `main` at commit 0152c00 (version 1.0.1) on SQLite, with the project's seeders plus extra fictional demo tickets, clients and technicians. Desktop shots are 1440x900 at 2x (2880x1800 px); phone shots are 390x844 at 2x (780x1688 px).
+All screenshots come from a local run of `main` at commit 0152c00 (version 1.0.1) on SQLite, with the project's seeders plus extra fictional demo tickets, clients and technicians. Desktop shots are 1440x900 at 2x (2880x1800 px); phone shots are 390x844 at 2x (780x1688 px). On 2026-12-11 the client's view of a ticket, desktop and phone, became the cover, so the cover has its phone screen, and the staff dashboard moved into the gallery (audit SYNC-19, SYNC-20); the new-ticket form on a phone was taken from a local run of `main` at 385c7e2 on a fresh SQLite database with the project's seeders only, signed in as the seeded client.
 
 ## Screenshots
 

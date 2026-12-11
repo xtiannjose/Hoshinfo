@@ -4,6 +4,8 @@ Where the numbers on Hoshikopi's case study (`content/projects/hoshikopi.json`) 
 
 Checked 2026-12-03 against Hoshikopi's `main` at commit 3eb0d48 (2026-11-23).
 
+The screenshots were taken from the live site, read-only, at 1440 x 900 and 390 x 844, both at 2x: the cover on 2026-12-04, the rest on 2026-12-11, choosing pages whose pictures exist (the coffee and non-coffee menus, a drink, a pastry) or that have none (Stars, the concept page); the Night palette was picked with the site's own switch. The live site is deployed from `main`, which was at c3ba19b (2026-12-08) on 2026-12-11, though the deployed commit itself is not recorded. The pastry menu was not used: one of its photos, the Ube Pandesal, carries another site's watermark. The home, events and visit pages still show stand-in panels on the live site, so none of them is shown (the owner's pick, audit F-08).
+
 ## Stack
 
 From `package.json` at that commit (Next and React pinned exactly, the rest caret ranges):

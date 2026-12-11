@@ -40,50 +40,43 @@
   },
   "phone": {
     "image": "/shots/hoshikopi/phone/image.png",
-    "alt": "Hoshi Latte page on a phone",
+    "alt": "Ube Latte page on a phone",
     "caption": "A drink page"
   },
   "gallery": [
     {
       "kind": "desktop",
       "image": "/shots/hoshikopi/gallery/0/image.png",
-      "alt": "Hoshikopi home page in the Night palette",
-      "caption": "Home after 6 PM Manila time, in the Night palette",
+      "alt": "Coffee section of the Hoshikopi menu in the Night palette",
+      "caption": "The menu in the Night palette, which the site turns on at 6 PM Manila time",
       "phone": "/shots/hoshikopi/gallery/0/phone.png"
     },
     {
       "kind": "desktop",
       "image": "/shots/hoshikopi/gallery/1/image.png",
-      "alt": "Hoshikopi home page in the Day palette",
-      "caption": "The same home page by day: the palette follows the cafe's clock",
+      "alt": "Non-coffee section of the Hoshikopi menu",
+      "caption": "Non-coffee drinks, with prices from the server, a promo price, a Barista Pick and a drink for a season",
       "phone": "/shots/hoshikopi/gallery/1/phone.png"
     },
     {
       "kind": "desktop",
       "image": "/shots/hoshikopi/gallery/2/image.png",
-      "alt": "Coffee section of the Hoshikopi menu",
-      "caption": "The menu, with prices from the server and Barista Pick badges",
+      "alt": "Hoshikopi Stars page with an empty Star Card",
+      "caption": "Stars: every drink picked up lights one, and a full card makes a free drink",
       "phone": "/shots/hoshikopi/gallery/2/phone.png"
     },
     {
       "kind": "desktop",
       "image": "/shots/hoshikopi/gallery/3/image.png",
-      "alt": "Hoshikopi events page",
-      "caption": "Events with sign-ups, plus the weekly ones that need no booking",
+      "alt": "Hoshikopi concept page listing what is made up and what is real",
+      "caption": "The concept page says what is invented about the cafe and what works for real",
       "phone": "/shots/hoshikopi/gallery/3/phone.png"
     },
     {
-      "kind": "desktop",
-      "image": "/shots/hoshikopi/gallery/4/image.png",
-      "alt": "Hoshikopi visit page with hours and amenities",
-      "caption": "Hours, directions and amenities for planning a visit",
-      "phone": "/shots/hoshikopi/gallery/4/phone.png"
-    },
-    {
       "kind": "phone",
-      "image": "/shots/hoshikopi/gallery/5/image.png",
-      "alt": "Hoshikopi home page on a phone",
-      "caption": "Home"
+      "image": "/shots/hoshikopi/gallery/4/image.png",
+      "alt": "Ensaymada page on a phone",
+      "caption": "A pastry page, with its allergens"
     }
   ],
   "features": [

@@ -33,7 +33,7 @@ test("every entry passes the editor's own rules: https links, addresses, no blan
   assert.deepEqual(errors, []);
 });
 
-// ponytail: the iOne Helpdesk shot is 1120 × 700 until the owner recaptures it (T-25); the check fails once it fits, so this goes then.
+// ponytail: the iOne Helpdesk shot is 1120 × 700 until the owner recaptures it (T-37); the check fails once it fits, so this goes then.
 const knownOff = new Set(["/shots/ione-helpdesk/shots/0/image.png"]);
 
 test("every screenshot exists and has the size docs/CONTEXT.md section 8 asks for", () => {
@@ -71,7 +71,7 @@ test("every screenshot exists and has the size docs/CONTEXT.md section 8 asks fo
     }
     const { width, height } = size;
     const fits = kind === "phone" ? width === 780 || width === 824 : width === 2880 && height === 1800;
-    if (knownOff.has(src)) return fits ? [`${file}: ${src} has the right size now; remove it from knownOff (T-25)`] : [];
+    if (knownOff.has(src)) return fits ? [`${file}: ${src} has the right size now; remove it from knownOff (T-37)`] : [];
     return fits ? [] : [`${file}: ${kind} ${src} is ${width} × ${height}, not ${kind === "phone" ? "780 or 824 wide" : "2880 × 1800"}`];
   });
   assert.ok(shots.length > 0, "no screenshots found");

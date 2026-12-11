@@ -2,11 +2,11 @@
 
 Hoshimono is an online supermarket for Metro Manila where shoppers fill a cart, choose a two-hour delivery slot and pay by GCash, card or cash on delivery, and Hub staff pick, dispatch and keep stock in the same Next.js app.
 
-Captured 2026-11-01 from a local production build (`next build` + `next start`) on seeded demo data. Product photos are not in the seed, so every Product shows the app's designed category-icon placeholder instead of a photo. The cover, desktop and phone, was retaken from the live site on 2026-12-04 at 1440 x 900 and 390 x 844, both at 2x, read-only and with fictional data only (commit `0883e2e`).
+Captured 2026-11-01 from a local production build (`next build` + `next start`) on seeded demo data. Product photos are not in the seed, so every Product shows the app's designed category-icon placeholder instead of a photo. The cover, desktop and phone, was retaken from the live site on 2026-12-04 at 1440 x 900 and 390 x 844, both at 2x, read-only and with fictional data only (commit `0883e2e`). On 2026-12-11 the screens showing that placeholder were dropped, not retaken, as no product has a photo yet (the owner's pick, audit F-08): the cart, checkout and stock screens stay from the 2026-11-01 capture, and "Where we deliver" and "Help" (in dark mode by the system setting, and on a phone) were taken from the live site the same way, at the same sizes; the live site is deployed from `main`, which was at 72c5d4d (2026-11-14) that day, though the deployed commit itself is not recorded. The cover (the Pantry aisle, picked in F-7) and the cart's small item icons still show the placeholder.
 
 ## Screenshots
 
-Each shot's alt text and caption are in `content/projects/hoshimono.json`, and its file is under `public/shots/hoshimono/`, named after its place in the editor's form. This sheet once listed the shots by their old names, which commit `a6c48d6` (2026-11-18) changed. Desktop shots are 1440x900 at 2x (2880x1800); the cover's phone shot is 390 px wide and the others 412, all at 2x.
+Each shot's alt text and caption are in `content/projects/hoshimono.json`, and its file is under `public/shots/hoshimono/`, named after its place in the editor's form. This sheet once listed the shots by their old names, which commit `a6c48d6` (2026-11-18) changed. Desktop shots are 1440x900 at 2x (2880x1800); every phone shot is 390 px wide at 2x (780 px).
 
 ## Stack
 
