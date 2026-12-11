@@ -73,8 +73,9 @@ header:has(~ main .band:not(:where([style*="display: none"]))) {
 
 /* The stars, at percentages of each box. Each set is placed only where no line of text falls, at any of 24 window
    sizes from 320 to 2560 px (the header's top and bottom and the gap between its rows; the hero's top, bottom
-   and right), since a dot beside a word reads as punctuation (audit UX-12). Moving text, or a star, means
-   measuring again. */
+   and right), since a dot beside a word reads as punctuation (audit UX-12).
+   ponytail: placed by hand for today's header and headline; an edited role, headline or link can bring a star beside
+   a word again, and no test notices. Upgrade: a browser check that no star sits on a line of text at those sizes. */
 .band {
   --stars:
     radial-gradient(1.2px 1.2px at 6% 10%, rgb(238 240 247 / 0.75) 50%, transparent 52%),
