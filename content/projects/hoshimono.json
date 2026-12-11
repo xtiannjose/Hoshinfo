@@ -172,8 +172,8 @@
         },
         {
           "name": "Emails and text messages",
-          "detail": "Ready to plug in: for now the messages are only written to a log, until real accounts are set up.",
-          "tech": "Resend"
+          "detail": "Ready to plug in: for now emails and text messages are only written to a log, until real accounts are set up.",
+          "tech": "Resend for email"
         }
       ]
     }
