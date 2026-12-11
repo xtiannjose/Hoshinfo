@@ -17,12 +17,13 @@ const caption = "pb-1 text-label font-semibold tracking-caps text-muted uppercas
 export function SiteFooter() {
   const site = getSite();
   return (
-    <footer id="contact" className="border-t border-line">
+    <footer id="contact">
       <div className="page-column">
         {/* Sized to the container (cqi): one line 96% of its width, or on a phone two lines, "★ Christian" then
             "Jose", the first 96% wide; measured at 375 to 1920 px, with the margin left for other browsers' type
-            (F-3). A different name needs new sizes. */}
-        <div className="@container">
+            (F-3). A different name needs new sizes. The rule above it stops at the column, as every other rule
+            does (audit UX-6). */}
+        <div className="@container border-t border-line">
           <p
             aria-hidden
             // A wordmark sized to its container, outside the type scale (docs/specs/type-scale.md, non-goals).

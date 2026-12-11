@@ -812,6 +812,25 @@ test.describe("hero", () => {
     }
   });
 
+  test("on a monitor wider than the page the moon stays beside the headline, and the footer's rule stops at the column", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the test sets its own sizes");
+    // The moon follows the page's column (88rem), not the window: before audit UX-6 the gap from the headline's last
+    // letter to the moon grew from about 210 px at 1280 to 870 px at 2560.
+    for (const width of [1280, 1920, 2560]) {
+      await page.setViewportSize({ width, height: 1080 });
+      await page.goto("/");
+      const textEnd = await page.locator("h1").evaluate((h1) => {
+        const range = document.createRange();
+        range.selectNodeContents(h1);
+        return Math.max(...[...range.getClientRects()].map((rect) => rect.right));
+      });
+      const moon = (await page.locator("section:has(h1) img").boundingBox())!;
+      expect(moon.x - textEnd, `${width} px: from the headline to the moon`).toBeLessThan(400);
+      const rule = (await page.getByRole("contentinfo").locator(".border-t").first().boundingBox())!;
+      expect(rule.width, `${width} px: the footer's top rule`).toBeLessThanOrEqual(88 * 16);
+    }
+  });
+
   test("the headline and a case study's top settle in by moving, never hidden, so they count as painted at once", async ({ page }) => {
     // Chrome counts an element towards the largest paint only once it is visible: a fade from transparent
     // delayed the home page's by about 0.85 s on a slow phone (T-20, audit F-02). Every animation is held at
