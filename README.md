@@ -70,7 +70,7 @@ Until the variables are on Vercel, the live editor's API answers 404 and the res
 
 ## Screenshots
 
-The screenshots are taken with Playwright from the live Hoshikopi site, Hoshimono's cover from the live Hoshimono site, and the rest from local runs of Hoshimono and Hoshiask, all on fictional demo data. Their sizes, and what a shot may show, are content rules: `docs/CONTEXT.md` section 8. The site reads each file's pixel size itself.
+The screenshots are taken with Playwright from the live Hoshikopi site, Hoshimono's cover, delivery and help screens from the live Hoshimono site, and the rest from local runs of Hoshimono and Hoshiask, all on fictional demo data. A page that shows stand-in panels where its photos will go is not shown; each project's sheet in `docs/facts/` says which pages were taken and when. Their sizes, and what a shot may show, are content rules: `docs/CONTEXT.md` section 8. The site reads each file's pixel size itself.
 
 ## Deploy
 
