@@ -47,3 +47,4 @@ Checked again 2026-12-11 against `main` at commit 385c7e2 (2026-12-03), CI run 4
 5. Every SLA cut-off goes through one clock that can count round the clock or only working hours. Proof: `app/Support/BusinessHours.php` and `docs/report-metrics.md`.
 6. CI runs a secret scan, PHPStan, Pint, the full PHP suite on SQLite and again on real PostgreSQL, then Playwright on Windows. Proof: `.github/workflows/ci.yml` and `docs/testing.md`.
 7. Ticket lifecycle automation: resolved tickets close after a warning email, and Pending tickets nobody touches for 14 days are cancelled. Proof: `docs/ticket-system-workflow.md`.
+8. The theme is light, dark or the system's setting (the default), kept per browser, so dark mode follows the system unless staff pick. Proof: `resources/js/lib/theme-state.js` (checked 2026-12-11 for the dark-mode caption).

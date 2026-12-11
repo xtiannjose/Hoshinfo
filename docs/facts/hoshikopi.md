@@ -23,3 +23,4 @@ From `package.json` at that commit (Next and React pinned exactly, the rest care
 
 - Pickup in 15-minute windows. Proof: `docs/adr/0007-pickup-windows-and-capacity.md`.
 - The palette turns to Night at 18:00 (6 PM) Manila time. Proof: `docs/adr/0010-theme-follows-manila-time.md`.
+- Public pages are prerendered (made ahead of time) and refresh by cache tag when Staff change the menu, hours or content. Proof: `docs/03-ARCHITECTURE.md` (rule 5, and "Prerendered" in its terms), `src/lib/refresh.ts` (checked 2026-12-11 for the case study's diagram).
