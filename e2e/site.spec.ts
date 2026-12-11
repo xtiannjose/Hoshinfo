@@ -24,6 +24,7 @@ type Screen = { kind?: string; image: string; phone?: string | null };
 type ProjectFile = {
   slug: string;
   name: string;
+  order: number;
   tagline: string;
   live?: string | null;
   code: string;
@@ -233,6 +234,17 @@ test.describe("every page", () => {
       for (const tag of ['meta[property="og:image:alt"]', 'meta[name="twitter:image:alt"]']) {
         await expect(page.locator(tag), `${project.slug}: ${tag}`).toHaveAttribute("content", `${project.name}: ${project.tagline}`);
       }
+    }
+  });
+
+  test("the home page's link preview is described by the name, role, place and case studies", async ({ page }) => {
+    // Not by the template ("Portfolio preview: ..."), and from the editor's fields (audit SLOP-1).
+    await page.goto("/");
+    const role = site.role.replace(/^[A-Z][a-z]*\b/, (word: string) => word.toLowerCase());
+    const names = [...projects].sort((a, b) => a.order - b.order).map((p) => p.name); // the home page's order
+    const expected = `${site.name}, ${role} in ${site.location}: ${names.join(", ")}`;
+    for (const tag of ['meta[property="og:image:alt"]', 'meta[name="twitter:image:alt"]']) {
+      await expect(page.locator(tag), tag).toHaveAttribute("content", expected);
     }
   });
 
