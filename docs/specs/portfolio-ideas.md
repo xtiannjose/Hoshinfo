@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Status | Built |
-| Updated | 2026-12-09 |
+| Updated | 2026-12-11 |
 | Related | F-9 and T-29 (`docs/BACKLOG.md`); `docs/research/developer-portfolios.md`, ideas 1, 3, 10, 11 and 15; audit EGM-IR-8, EGM-IR-10, EGM-IR-12 and EGM-IR-13; `docs/specs/case-study-redesign.md`; `src/app/(site)/projects/[slug]/page.tsx`, `src/components/missing-page.tsx`, `src/app/(site)/page.tsx` (`Toolbox`), `src/app/apple-icon.tsx`, `src/app/globals.css`, `keystatic.config.ts`, `src/content/index.ts` |
 
 ## 1. Problem
@@ -59,3 +59,4 @@ Each item answers yes or no; once built, these bind like a spec's criteria (`doc
 | --- | --- | --- |
 | 2026-12-09 | Brief written and built: ideas 1, 3, 10, 11 and 15 rebuilt from `main` after the owner's preview; T-29's choices for ideas 1, 3, 10 and 11 settled here | F-9, T-29; the owner kept these five of the six previewed |
 | 2026-12-09 | Selected text at 99% gold, measured on painted pixels; the facts check compares whole numbers; the phone Toolbox's limit under 336 px, the library sources and every check named | The review pass: WebKit painted the Night selection at 4.2:1, which the computed style hid, and a fact such as "1.5" passed on "105" |
+| 2026-12-11 | "How it is built" is now "Decisions" in the proof and non-goal lines | The case study renamed the section so it no longer starts "How it ..." beside "How it fits together" (audit SLOP-12, T-25) |
