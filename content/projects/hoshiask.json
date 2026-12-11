@@ -35,8 +35,9 @@
   "tint": "sky",
   "cover": {
     "image": "/shots/hoshiask/cover/image.png",
-    "alt": "Hoshiask staff dashboard",
-    "caption": "The staff dashboard: open, aging and Severity 1 tickets at a glance"
+    "alt": "A ticket in the Hoshiask client portal",
+    "caption": "What the client sees: the ticket and its public replies, never staff's internal notes",
+    "phone": "/shots/hoshiask/cover/phone.png"
   },
   "phone": {
     "image": "/shots/hoshiask/phone/image.png",
@@ -59,9 +60,8 @@
     {
       "kind": "desktop",
       "image": "/shots/hoshiask/gallery/2/image.png",
-      "alt": "The same ticket in the client portal",
-      "caption": "What the client sees: the same ticket, public replies only",
-      "phone": "/shots/hoshiask/gallery/2/phone.png"
+      "alt": "Hoshiask staff dashboard",
+      "caption": "The staff dashboard: open, aging and Severity 1 tickets at a glance"
     },
     {
       "kind": "desktop",
@@ -78,8 +78,8 @@
     {
       "kind": "phone",
       "image": "/shots/hoshiask/gallery/5/image.png",
-      "alt": "A client ticket on a phone",
-      "caption": "A ticket and its conversation"
+      "alt": "Hoshiask's new-ticket form on a phone",
+      "caption": "A client files a ticket: contact, place, subject and category"
     }
   ],
   "features": [
