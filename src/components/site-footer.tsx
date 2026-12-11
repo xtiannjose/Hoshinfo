@@ -13,7 +13,7 @@ const caption = "pb-1 text-label font-semibold tracking-caps text-muted uppercas
 /**
  * The name set as wide as the page (decoration, hidden from screen readers), then the site's links on the
  * left and, on the right, the page's one email link, the copyright and the moon's credit. id="contact": the
- * header's Contact leads here.
+ * header's Email leads here.
  */
 export function SiteFooter() {
   const site = getSite();

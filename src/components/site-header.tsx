@@ -21,7 +21,7 @@ const caption = "pb-1 text-label font-semibold tracking-caps text-muted uppercas
 
 /**
  * Four columns, each under a small caption, so nothing hides behind a menu: the name, the sections, the
- * profiles and Contact, and Manila's time with the theme switch. On a phone it shortens to the name and the
+ * profiles and Email under Contact, and Manila's time with the theme switch. On a phone it shortens to the name and the
  * switch on one row, then the links in wrapping rows; the time moves to the footer (F-6). Not sticky. On the
  * home page it joins the hero's Night band (`.band` in globals.css); z-10 keeps it above the hero's moon.
  */
