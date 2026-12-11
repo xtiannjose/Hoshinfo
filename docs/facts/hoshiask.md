@@ -10,8 +10,10 @@ Each shot's alt text and caption are in `content/projects/hoshiask.json`, and it
 
 ## Stack (exact versions from composer.lock and package-lock.json)
 
+Read again 2026-12-11 from the lockfiles at `main`, commit 385c7e2 (2026-12-03). Two versions moved since 0152c00, as marked; the rest are the same.
+
 - PHP: constraint `^8.3`
-- Laravel framework: 13.36.0
+- Laravel framework: 13.43.0 (13.36.0 at 0152c00)
 - PDF export: barryvdh/laravel-dompdf 3.1.2
 - Alpine.js: @alpinejs/csp 3.17.4 (the CSP build)
 - Tailwind CSS: 4.3.3 (with @tailwindcss/postcss 4.3.3 and @tailwindcss/forms 0.5.11)
@@ -20,7 +22,7 @@ Each shot's alt text and caption are in `content/projects/hoshiask.json`, and it
 - PHP quality: PHPStan 2.3.1 with Larastan 3.13.0, Laravel Pint 1.32.1
 - JavaScript tests: Vitest 5.0.5
 - Browser tests: Playwright (@playwright/test) 1.64.1 with @axe-core/playwright 4.14.0
-- Lint: ESLint 10.12.0
+- Lint: ESLint 10.15.0 (10.12.0 at 0152c00)
 - Databases: PostgreSQL 16 in production and CI; SQLite and MySQL also work
 - Node: 22.12 or newer (`engines` in package.json)
 
@@ -33,6 +35,8 @@ From the latest green CI run on `main` (GitHub Actions run 41312501909, 2026-11-
 - Vitest: 105 tests in 19 files, all passed
 - Playwright: 20 tests passed, from 9 e2e spec files in `tests/e2e/`
 - 3 architecture decision records in `docs/adr/`
+
+Checked again 2026-12-11 against `main` at commit 385c7e2 (2026-12-03), CI run 47034126898, the latest on `main`: the same counts (PHPUnit 1182 passed and 2 skipped on SQLite, 1183 passed and 1 skipped on PostgreSQL 16, Vitest 105 in 19 files, Playwright 20) and the same 3 decision records. The site's test sentence gives both PHPUnit counts (audit SYNC-12).
 
 ## Standout features and decisions
 

@@ -189,12 +189,13 @@ export default config({
       schema: {
         brand: text("Brand", "The name in the header, and the end of every page's title (\"Hoshikopi | Christian Jose\"), e.g. Christian Jose. Also the site's name for search engines."),
         name: text("Your name", "The start of the home page's title, the link-preview cards, the footer, and the person search engines are told the site belongs to."),
-        role: text("Role", "Sentence case, e.g. Software developer. Opens the hero, before your location; also the home page's title, with a plain first word in lower case (\"software developer\"), the line on the link-preview cards, and your job title for search engines."),
-        location: text("Location", "Where you work, e.g. Manila, Philippines. Shown in the header above Manila's time, after your role in the hero, in the footer, and to search engines."),
+        role: text("Role", "Sentence case, e.g. Software developer. Opens the hero, before your location; also the home page's title, with a plain first word in lower case (\"software developer\"), on the link-preview cards, and your job title for search engines."),
+        location: text("Location", "Where you work, e.g. Manila, Philippines. Shown in the header above Manila's time, after your role in the hero (\"Software developer in Manila, Philippines\"), in the footer, on the home page's link-preview card, and to search engines. The clock always shows Manila's time, whatever this says."),
         headline: text("Headline", "The home page's opening line, set thin, e.g. From first sketch."),
         headlineEmphasis: text("Headline ending", "Set heavy and wide after the headline, e.g. to production."),
-        description: paragraph("Search description", "The summary search engines and link previews show."),
-        projectsIntro: paragraph("Selected work line", "The line under the Selected work label on the home page."),
+        // Both lines count the projects, so they need an edit when a project is added or removed (audit SYNC-9).
+        description: paragraph("Search description", "The summary search engines and link previews show. It counts the case studies: update it when one is added or removed."),
+        projectsIntro: paragraph("Selected work line", "The line under the Selected work label on the home page, and the line on the home page's link-preview card. It counts the projects: update it when one is added or removed."),
         email: fields.text({
           label: "Contact email",
           description: "The footer's email link, the only one on the site.",
