@@ -24,7 +24,6 @@ type Screen = { kind?: string; image: string; phone?: string | null };
 type ProjectFile = {
   slug: string;
   name: string;
-  order: number;
   tagline: string;
   live?: string | null;
   code: string;
@@ -237,11 +236,19 @@ test.describe("every page", () => {
     }
   });
 
-  test("the home page's link preview is described by the name, role, place and case studies", async ({ page }) => {
-    // Not by the template ("Portfolio preview: ..."), and from the editor's fields (audit SLOP-1).
+  test("the home page's link preview is described by the name, role, place and every project", async ({ page }) => {
+    // Not by the template ("Portfolio preview: ..."), and from the editor's fields (audit SLOP-1). The projects in the
+    // home page's order: the iOne work, then the owner's own, each by its order and then its name.
     await page.goto("/");
     const role = site.role.replace(/^[A-Z][a-z]*\b/, (word: string) => word.toLowerCase());
-    const names = [...projects].sort((a, b) => a.order - b.order).map((p) => p.name); // the home page's order
+    const ordered = (dir: string) =>
+      fs
+        .readdirSync(dir)
+        .filter((f) => f.endsWith(".json"))
+        .map((f) => json(`${dir}/${f}`) as { name: string; order: number })
+        .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))
+        .map((p) => p.name);
+    const names = [...ordered("content/work"), ...ordered("content/projects")];
     const expected = `${site.name}, ${role} in ${site.location}: ${names.join(", ")}`;
     for (const tag of ['meta[property="og:image:alt"]', 'meta[name="twitter:image:alt"]']) {
       await expect(page.locator(tag), tag).toHaveAttribute("content", expected);
