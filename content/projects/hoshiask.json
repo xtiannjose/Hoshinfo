@@ -2,7 +2,7 @@
   "name": "Hoshiask",
   "order": 30,
   "tagline": "A help desk for organisations with field offices: a client portal and a staff console.",
-  "summary": "Clients file tickets in their own portal. Staff assign, answer, escalate, merge and close them, with SLA reminders, a knowledge base, reports and a full audit trail. I built the iOne Helpdesk at work first, then Hoshiask on my own time: a separate, open version of the same idea.",
+  "summary": "Clients file tickets in their own portal. Staff assign, answer, escalate, merge and close them, with SLA reminders, a knowledge base, reports and a full audit trail. I started the iOne Helpdesk at work first; Hoshiask is a separate, open version of the same idea, built on my own time.",
   "facts": [
     {
       "value": "1,182",
