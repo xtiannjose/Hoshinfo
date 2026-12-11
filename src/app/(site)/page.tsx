@@ -77,7 +77,6 @@ export default function Home() {
                       slug={item.slug}
                       name={item.name}
                       edit={`collection/work/item/${item.slug}`}
-                      company={item.company}
                       stack={item.stack}
                       line={item.summary}
                       shot={item.shots[0]}
@@ -158,7 +157,7 @@ function Hero({ site }: { site: ReturnType<typeof getSite> }) {
       >
         <div className="rise flex items-center gap-3" style={rise(0)}>
           <p className="text-small tracking-caps text-muted uppercase">
-            {site.role}, {site.location}
+            {site.role} in {site.location}
           </p>
           <EditLink path="singleton/site" label="Edit site details: name, role, links and intro lines" />
         </div>
@@ -243,7 +242,6 @@ function Entry({
   slug,
   name,
   edit,
-  company,
   stack,
   line,
   shot,
@@ -255,8 +253,6 @@ function Entry({
   slug: string;
   name: string;
   edit: string;
-  /** The company it was built for; none for the owner's own product. */
-  company?: string;
   stack: string[];
   line: string;
   shot?: ShotData;
@@ -273,7 +269,7 @@ function Entry({
           </h4>
           <EditLink path={edit} label={`Edit ${name}`} />
         </div>
-        <Labels company={company} stack={stack} live={Boolean(live)} />
+        <Labels stack={stack} toolsOnly />
       </div>
       {href ? (
         <Link href={href} aria-label={`${name} case study`} className="block transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 motion-reduce:transition-none">
@@ -302,10 +298,11 @@ function Entry({
             <a
               href={live}
               {...newTab}
-              aria-label={`Live: ${name} (opens in a new tab)`}
+              aria-label={`Live site: ${name} (opens in a new tab)`}
               className="whitespace-nowrap text-muted transition-colors hover:text-ink"
             >
-              Live <ArrowUpRightIcon className="inline size-3.5" aria-hidden />
+              {/* "Live site", as the case study calls the same link (audit SLOP-4). */}
+              Live site <ArrowUpRightIcon className="inline size-3.5" aria-hidden />
             </a>
           )}
           {!href && <span className="text-muted">Company code, kept private</span>}

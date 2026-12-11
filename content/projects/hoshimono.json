@@ -1,8 +1,8 @@
 {
   "name": "Hoshimono",
   "order": 20,
-  "tagline": "A concept online supermarket with same-day delivery slots.",
-  "summary": "Groceries from browsing to the doorstep: a searchable catalogue, a cart, delivery slots, cash on delivery or online payment, and the staff screens that pick, pack and send every order from one hub.",
+  "tagline": "A concept supermarket for Metro Manila: two-hour delivery slots, search in Filipino.",
+  "summary": "Groceries from browsing to the doorstep, with the staff screens that pick, pack and send every order from one hub.",
   "facts": [
     {
       "value": "396",
@@ -35,13 +35,13 @@
   "cover": {
     "image": "/shots/hoshimono/cover/image.png",
     "alt": "Hoshimono Pantry aisle with filters, in the light palette",
-    "caption": "The Pantry aisle with its filters, sale prices and unit prices, in the light palette",
+    "caption": "The Pantry aisle with its filters, sale prices and unit prices",
     "phone": "/shots/hoshimono/cover/phone.png"
   },
   "phone": {
     "image": "/shots/hoshimono/phone/image.png",
     "alt": "Hoshimono storefront on a phone",
-    "caption": "The storefront on a phone"
+    "caption": "The storefront"
   },
   "gallery": [
     {
@@ -60,7 +60,7 @@
       "kind": "desktop",
       "image": "/shots/hoshimono/gallery/2/image.png",
       "alt": "Carabao Mangoes product page, sold by weight",
-      "caption": "A Product sold by weight, with a plain note on how the final price is set",
+      "caption": "A product sold by weight, with a plain note on how the final price is set",
       "phone": "/shots/hoshimono/gallery/2/phone.png"
     },
     {
@@ -91,7 +91,7 @@
       "kind": "phone",
       "image": "/shots/hoshimono/gallery/7/image.png",
       "alt": "A product page on a phone",
-      "caption": "A Product page on a phone"
+      "caption": "A product page"
     }
   ],
   "features": [
@@ -113,7 +113,7 @@
     },
     {
       "title": "Payments behind one interface",
-      "body": "PayMongo and a stand-in provider share one interface, and every webhook is deduplicated before it touches an Order."
+      "body": "PayMongo and a stand-in provider share one interface, and every webhook is deduplicated before it touches an order."
     },
     {
       "title": "A modular monolith",
@@ -151,7 +151,7 @@
       "nodes": [
         {
           "name": "The Hoshimono shop",
-          "detail": "One website for shoppers and staff, made of 13 parts that each look after one job: the catalogue, the cart, prices, orders, payments, stock, delivery and more.",
+          "detail": "Shoppers and staff share one site, made of 13 parts that each look after one job: the catalogue, the cart, prices, orders, payments, stock, delivery and more.",
           "tech": "Next.js 16 · Vercel"
         }
       ]
@@ -172,8 +172,8 @@
         },
         {
           "name": "Emails and text messages",
-          "detail": "Ready to plug in: for now the messages are only written to a log, until real accounts are set up.",
-          "tech": "Resend · SMS, later"
+          "detail": "Ready to plug in: for now emails and text messages are only written to a log, until real accounts are set up.",
+          "tech": "Resend for email"
         }
       ]
     }

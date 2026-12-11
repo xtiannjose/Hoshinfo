@@ -7,11 +7,11 @@
       "href": "#ione-website",
       "summary": "Web apps for the company, and monitoring and automation for its connectivity and election projects with DepEd and COMELEC.",
       "highlights": [
-        "Building the iOne Helpdesk (client and staff portals, SLA tracking, escalation, audit logging) and the new company website.",
-        "Built live dashboards and a real-time monitoring system for the LeoXSolar satellite internet rollout across 3,000+ DepEd school sites, with Google Apps Script keeping site data current.",
-        "Built network monitoring on the Omada API that tracks device status and data use per site, in support of the project's SLA.",
-        "Configured and checked election transmission devices for the 2025 national and 2026 BARMM elections, with standby support during field testing and mock elections.",
-        "Wrote a Selenium tool that configures election transmission devices, cutting setup from 10 to 5 minutes per device and reducing manual errors."
+        "Building the iOne Helpdesk and the new company website (both under Selected work).",
+        "Built the dashboards and monitoring for the LeoXSolar satellite internet rollout across 3,000+ DepEd school sites, with Google Apps Script feeding the site data.",
+        "Built network monitoring on the Omada API that tracks device status and data use per site.",
+        "Configured and checked election transmission devices for the 2026 BARMM elections, with standby support during field testing and mock elections.",
+        "Wrote a Selenium tool that configures election transmission devices, cutting setup from 10 to 5 minutes per device."
       ]
     },
     {

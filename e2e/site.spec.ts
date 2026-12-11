@@ -236,6 +236,25 @@ test.describe("every page", () => {
     }
   });
 
+  test("the home page's link preview is described by the name, role, place and every project", async ({ page }) => {
+    // Not by the template ("Portfolio preview: ..."), and from the editor's fields (audit SLOP-1). The projects in the
+    // home page's order: the iOne work, then the owner's own, each by its order and then its name.
+    await page.goto("/");
+    const role = site.role.replace(/^[A-Z][a-z]*\b/, (word: string) => word.toLowerCase());
+    const ordered = (dir: string) =>
+      fs
+        .readdirSync(dir)
+        .filter((f) => f.endsWith(".json"))
+        .map((f) => json(`${dir}/${f}`) as { name: string; order: number })
+        .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))
+        .map((p) => p.name);
+    const names = [...ordered("content/work"), ...ordered("content/projects")];
+    const expected = `${site.name}, ${role} in ${site.location}: ${names.join(", ")}`;
+    for (const tag of ['meta[property="og:image:alt"]', 'meta[name="twitter:image:alt"]']) {
+      await expect(page.locator(tag), tag).toHaveAttribute("content", expected);
+    }
+  });
+
   for (const path of ["/foo", "/projects/does-not-exist"]) {
     test(`${path} is a 404 with a way back`, async ({ page }) => {
       expect((await page.goto(path))?.status()).toBe(404);
@@ -335,7 +354,7 @@ test("with WCAG's text spacing at 320 px the home page does not scroll sideways,
 });
 
 test.describe("header", () => {
-  test("columns: the sections, the profiles and Contact, which leads to the footer", async ({ page }) => {
+  test("columns: the sections, then under Contact the profiles and Email, which leads to the footer", async ({ page }) => {
     await page.goto(pages[1] ?? "/");
     const header = page.getByRole("banner");
     const nav = header.getByRole("navigation", { name: "Main" });
@@ -344,7 +363,7 @@ test.describe("header", () => {
     }
     await expect(header.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", site.github);
     await expect(header.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", site.linkedin);
-    await expect(header.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "#contact");
+    await expect(header.getByRole("link", { name: "Email" })).toHaveAttribute("href", "#contact");
   });
 
   test("on a phone the header is two short rows: the name with the theme switch, then the links", async ({ page, isMobile }) => {
@@ -356,7 +375,7 @@ test.describe("header", () => {
     const day = await page.getByRole("radio", { name: "Day" }).boundingBox();
     // The switch sits on the name's row: their boxes share some height.
     expect(Math.min((name?.y ?? 0) + (name?.height ?? 0), (day?.y ?? 0) + (day?.height ?? 0))).toBeGreaterThan(Math.max(name?.y ?? 0, day?.y ?? 0));
-    for (const label of ["Work", "Experience", "Toolbox", "GitHub", "LinkedIn", "Contact"]) {
+    for (const label of ["Work", "Experience", "Toolbox", "GitHub", "LinkedIn", "Email"]) {
       await expect(page.getByRole("banner").getByRole("link", { name: label, exact: false }).first()).toBeVisible();
     }
   });
@@ -364,7 +383,7 @@ test.describe("header", () => {
   test("from 640 px each header and footer column has a small caption, and the footer repeats Manila's time", async ({ page, isMobile }) => {
     test.skip(isMobile, "captions start at 640 px");
     await page.goto("/");
-    for (const label of ["Sections", "Elsewhere", "Local time"]) {
+    for (const label of ["Sections", "Contact", "Local time"]) {
       await expect(page.getByRole("banner").getByText(label, { exact: true })).toBeVisible();
     }
     const footer = page.getByRole("contentinfo");
@@ -627,13 +646,13 @@ test("case studies: the way back leads to the project's entry on the home page, 
   expect(await family("main header p")).toContain("Roboto Flex");
 });
 
-test("case studies: each screenshot in A closer look shows its phone version in the corner", async ({ page }) => {
+test("case studies: each screenshot in Screens shows its phone version in the corner", async ({ page }) => {
   const project = projectWith((p) => shotsOf(p, "desktop").some((s) => s.phone));
   test.skip(!project, "no case study has a desktop screenshot with its phone version");
   const phones = shotsOf(project!, "desktop").filter((s) => s.phone).length;
   await page.goto(`/projects/${project!.slug}`);
   await scrollThrough(page);
-  const closer = page.locator("section", { has: page.getByRole("heading", { name: "A closer look" }) });
+  const closer = page.locator("section", { has: page.getByRole("heading", { name: "Screens", exact: true }) });
   // The inset is a second view of the page its desktop screen already describes, so it says nothing: a screen reader
   // hears each figure's screen once, then its caption (audit UX-10).
   const insets = closer.locator('figure img[alt=""]');
@@ -645,7 +664,7 @@ test("case studies: each screenshot in A closer look shows its phone version in 
 test.describe("case study in the home page's language", () => {
   test("from 1280 px each section's label sits left of its content, as on the home page", async ({ page, isMobile }) => {
     test.skip(isMobile, "on a phone the label sits above its content");
-    // A case study with A closer look if there is one; only that section depends on it.
+    // A case study with Screens if there is one; only that section depends on it.
     const project = projectWith((p) => shotsOf(p, "desktop").length > 0) ?? projects[0];
     test.skip(!project, "no case study");
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -658,7 +677,7 @@ test.describe("case study in the home page's language", () => {
     }
   });
 
-  test("the top has the home page's labels and the cover on its tint; Live site and Code are text links", async ({ page }) => {
+  test("the top has its labels and the cover on its tint; Live site and Code are text links", async ({ page }) => {
     // A case study with a live site if there is one; only the Live link depends on it.
     const project = projectWith((p) => Boolean(p.live)) ?? projects[0];
     test.skip(!project, "no case study");
@@ -767,9 +786,9 @@ test("case studies show How it fits together: the file's tiers in order, and a p
   const part = project!.architecture!.flatMap((tier) => tier.nodes ?? []).find((node) => node.tech);
   if (part) {
     await expect(diagram.getByText(part.name, { exact: true }).first()).toBeVisible();
-    // The technical name, small, after a "Built with" that only screen readers hear; matched whole, so a part's
+    // The technical name, small, after a "Uses" that only screen readers hear; matched whole, so a part's
     // description that mentions the name cannot stand in for it.
-    await expect(diagram.getByText(`Built with ${part.tech}`, { exact: true }).first()).toBeVisible();
+    await expect(diagram.getByText(`Uses ${part.tech}`, { exact: true }).first()).toBeVisible();
   }
 });
 
@@ -1129,8 +1148,8 @@ test("selected work: the iOne projects first, then mine, each with its links", a
     await expect(item.getByRole("link", { name: `Case study: ${name}`, exact: true })).toHaveAttribute("href", `/projects/${slug}`);
     await expect(item.getByRole("link", { name: /case study$/ }).first()).toHaveAttribute("href", `/projects/${slug}`); // the cover
   }
-  // Every entry: its Live link from its file (or none), and its labels: the kind (with its icon), up to three
-  // tools from the stack, then Live for a live site.
+  // Every entry: its Live site link from its file (or none), and its labels: up to three tools from the stack, the
+  // kind and Live being said by the group and the link (audit SLOP-4); the kind still decides the private-code line.
   const entries = [
     ...projects.map((p) => ({ ...p, kind: "Personal" })),
     ...fs
@@ -1143,13 +1162,12 @@ test("selected work: the iOne projects first, then mine, each with its links", a
   ];
   for (const { slug, name, kind, stack = [], live } of entries) {
     const item = work.locator(`[id="${slug}"]`);
-    const liveLink = item.getByRole("link", { name: `Live: ${name} (opens in a new tab)`, exact: true });
+    const liveLink = item.getByRole("link", { name: `Live site: ${name} (opens in a new tab)`, exact: true });
     if (live) await expect(liveLink, `${slug}: Live`).toHaveAttribute("href", live);
     else await expect(liveLink, `${slug}: no Live link`).toHaveCount(0);
     if (kind !== "Personal") await expect(item).toContainText("Company code, kept private");
     const labels = item.getByRole("list", { name: "Labels" }).getByRole("listitem");
-    await expect(labels).toHaveText([kind, ...stack.slice(0, 3), ...(live ? ["Live"] : [])]);
-    await expect(labels.first().locator("svg")).toHaveCount(1);
+    await expect(labels).toHaveText(stack.slice(0, 3)); // the group says whose, the Live site link says live (SLOP-4)
   }
   // Links to the old Projects section (/#projects) still land on Selected work.
   await page.goto("/#projects");

@@ -161,7 +161,7 @@ async function CaseStudy({ params }: PageProps<"/projects/[slug]">) {
         )}
 
         {project.build.length > 0 && (
-          <Section id="build" label="How it is built">
+          <Section id="build" label="Decisions">
             <dl className="grid gap-x-8 gap-y-row sm:grid-cols-2">
               {project.build.map((item) => (
                 <div key={item.title}>
@@ -183,7 +183,7 @@ async function CaseStudy({ params }: PageProps<"/projects/[slug]">) {
             label (260 + 48 + 600 px, plus the page's 48 px padding), and from 1408 px the page stops growing. The
             browser test "every image's sizes match the width it is drawn at" checks them at six widths. */}
         {desktops.length > 0 && (
-          <Section id="closer" label="A closer look">
+          <Section id="closer" label="Screens">
             <div className="grid gap-x-8 gap-y-group md:grid-cols-2">
               {desktops.map((shot, i) => {
                 const wide = i === 0 && desktops.length % 2 === 1;

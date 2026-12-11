@@ -3,13 +3,13 @@
 | | |
 | --- | --- |
 | Status | Built |
-| Updated | 2026-12-09 |
+| Updated | 2026-12-11 |
 | Related | F-9 and T-29 (`docs/BACKLOG.md`); `docs/research/developer-portfolios.md`, ideas 1, 3, 10, 11 and 15; audit EGM-IR-8, EGM-IR-10, EGM-IR-12 and EGM-IR-13; `docs/specs/case-study-redesign.md`; `src/app/(site)/projects/[slug]/page.tsx`, `src/components/missing-page.tsx`, `src/app/(site)/page.tsx` (`Toolbox`), `src/app/apple-icon.tsx`, `src/app/globals.css`, `keystatic.config.ts`, `src/content/index.ts` |
 
 ## 1. Problem
 
 The research note (F-9) found five small gaps a visitor meets:
-- A case study's proof sits in the fifth "How it is built" item, in small muted text.
+- A case study's proof sits in the fifth "Decisions" item, in small muted text.
 - The 404 page still speaks the older look: a pill button, rounded cards, a semibold heading.
 - On a phone the Toolbox puts one group to a row, 1,406 px tall at 375 px.
 - The site has no Apple touch icon, so iOS has no icon of the site's own for a Home Screen link.
@@ -49,7 +49,7 @@ Each item answers yes or no; once built, these bind like a spec's criteria (`doc
 
 ## 4. Non-goals
 
-- The numbers inside "How it is built" stay as written: that copy is the owner's (T-25's copy rewrites).
+- The numbers inside "Decisions" (once "How it is built") stay as written: that copy is the owner's (T-25's copy rewrites).
 - The other ideas of the note: 2, 4 to 9, 12, 14 and 16 (idea 13 is done, T-18).
 - A year or a timeline in the facts list.
 
@@ -59,3 +59,4 @@ Each item answers yes or no; once built, these bind like a spec's criteria (`doc
 | --- | --- | --- |
 | 2026-12-09 | Brief written and built: ideas 1, 3, 10, 11 and 15 rebuilt from `main` after the owner's preview; T-29's choices for ideas 1, 3, 10 and 11 settled here | F-9, T-29; the owner kept these five of the six previewed |
 | 2026-12-09 | Selected text at 99% gold, measured on painted pixels; the facts check compares whole numbers; the phone Toolbox's limit under 336 px, the library sources and every check named | The review pass: WebKit painted the Night selection at 4.2:1, which the computed style hid, and a fact such as "1.5" passed on "105" |
+| 2026-12-11 | "How it is built" is now "Decisions" in the proof and non-goal lines | The case study renamed the section so it no longer starts "How it ..." beside "How it fits together" (audit SLOP-12, T-25) |
