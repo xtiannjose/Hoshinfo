@@ -198,8 +198,11 @@ html {
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
   transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
-  &:hover {
-    color: var(--color-star-ink);
+  /* Only where a pointer can hover, as Tailwind's hover: does, so a tapped link does not stay gold on a phone. */
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-star-ink);
+    }
   }
 }
 
