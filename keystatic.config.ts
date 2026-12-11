@@ -128,7 +128,7 @@ export default config({
         architecture: fields.array(
           fields.object({
             label: text("Tier", "Plain words, e.g. People who use it, The website, What the website relies on."),
-            highlight: fields.checkbox({ label: "Highlight", description: "Draw this tier in gold, usually the app itself." }),
+            highlight: fields.checkbox({ label: "Highlight", description: "Give this tier the gold rule above it, usually the app itself." }),
             nodes: fields.array(
               fields.object({
                 name: text("Name", "What it is, in plain words, e.g. Database."),
@@ -144,7 +144,7 @@ export default config({
           }),
           {
             label: "How it fits together",
-            description: "Optional diagram on the case study: tiers from top to bottom, joined by arrows. Leave empty for none.",
+            description: "Optional diagram on the case study: numbered tiers from top to bottom, each a row with its label on the left. Leave empty for none.",
             itemLabel: (props) => props.fields.label.value,
           },
         ),
