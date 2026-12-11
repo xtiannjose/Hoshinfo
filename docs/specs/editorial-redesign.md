@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Status | Built |
-| Updated | 2026-12-08 |
+| Updated | 2026-12-11 |
 | Related | ADR-0007 (`docs/adr/0007-roboto-flex-width-and-grade.md`, replacing ADR-0002, which replaced ADR-0001), T-9, T-10, T-12, F-2, F-3 and F-6 (done, `docs/archive/BACKLOG-DONE.md`), `docs/research/portfolio-look.md`, `src/app/(site)/page.tsx`, `src/components/site-header.tsx`, `src/components/clock.tsx`, `src/components/theme-switch.tsx`, `src/components/site-footer.tsx`, `src/components/back-to-top.tsx`, `src/components/shot.tsx`, `src/components/section.tsx`, `src/components/labels.tsx`, `src/components/cover.tsx`, `src/app/globals.css`, `e2e/site.spec.ts` |
 
 ## 1. Problem
@@ -72,3 +72,4 @@ None of them adds a package. B replaces Geist (then the typeface in `docs/CONTEX
 | 2026-12-08 | Related and the typeface's criterion cite ADR-0007 | ADR-0007 replaces ADR-0002 and records the width and grade axes (audit EGM-CD-9, T-27) |
 | 2026-12-08 | The pick names what B takes from the reference and what it keeps; A's "designed read" goes; the band's criterion is two sentences | "The designed read" was a judgement, not a reason, and the criterion's three clauses each had a distant "it" (audit EGM-ST-11, EGM-ST-13, T-27) |
 | 2026-12-08 | The Check lines name their tests as `` `file` > "title" ``, so the spec check finds a renamed or deleted one | T-28 (audit DOCS-7) |
+| 2026-12-11 | From 1024 px the moon's right edge follows the page's column, so on a wide monitor it stays beside the headline; the footer's top rule stops at the column; the footer's links are sentence case, as in the header, with only the captions in caps; the hero's dark halo applies only below 1024 px; every gold-underlined link turns the star's ink on hover; the header and the hero each have their own stars, placed where no text falls | The moon drifted 870 px from the headline at 2560 px, caps links and the halo read as template, text links gave no hover, and stars beside words read as punctuation (audit UX-6, UX-7, UX-12, UX-14, T-25) |

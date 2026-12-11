@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Status | Built |
-| Updated | 2026-12-09 |
+| Updated | 2026-12-11 |
 | Related | F-8 (`docs/archive/BACKLOG-DONE.md`), ideas 13, 14 and 17 of `docs/research/portfolio-look.md`, `docs/specs/editorial-redesign.md` (its non-goal: the case-study layouts were left to a later brief), `src/app/(site)/projects/[slug]/page.tsx`, `src/components/section.tsx`, `src/components/cover.tsx`, `keystatic.config.ts`, `src/content/index.ts` |
 
 ## 1. Problem
@@ -48,3 +48,4 @@ None adds a package.
 | 2026-12-08 | The problem says a visitor sees two designs and names the sites that show a role, problem and outcome; the pick keeps only the reason the brief can show | "The older language" hid the problem, "it studied" had two readings, and the pick claimed where visitors spend their time, which the site cannot measure (audit EGM-ST-10, EGM-ST-12, T-27) |
 | 2026-12-08 | The Check lines name their tests as `` `file` > "title" ``, so the spec check finds a renamed or deleted one | T-28 (audit DOCS-7) |
 | 2026-12-09 | The top names the facts list under the tagline, built by `docs/specs/portfolio-ideas.md` | F-9, idea 1: the proof first |
+| 2026-12-11 | How it fits together is flat: each tier a row under a hairline with its label on the left, its parts as plain text two across from 640 px, tools in the site's chips, and a gold rule for the project's own tier | Its rounded panels of cards were the component look this brief moved the rest of the page away from (audit UX-13, T-25) |
