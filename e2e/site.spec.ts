@@ -826,7 +826,12 @@ test.describe("hero", () => {
       });
       const moon = (await page.locator("section:has(h1) img").boundingBox())!;
       expect(moon.x - textEnd, `${width} px: from the headline to the moon`).toBeLessThan(400);
-      const rule = (await page.getByRole("contentinfo").locator(".border-t").first().boundingBox())!;
+      // The footer's top rule is drawn by the box above its name, inside the column, not by the footer itself.
+      const footer = page.getByRole("contentinfo");
+      expect(await footer.evaluate((el) => getComputedStyle(el).borderTopWidth), `${width} px: the footer's own border`).toBe("0px");
+      const rule = (await footer.locator(".border-t").first().boundingBox())!;
+      const name = (await footer.locator("p[aria-hidden]").first().boundingBox())!;
+      expect(rule.y, `${width} px: the rule above the name`).toBeLessThanOrEqual(name.y);
       expect(rule.width, `${width} px: the footer's top rule`).toBeLessThanOrEqual(88 * 16);
     }
   });
