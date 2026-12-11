@@ -94,7 +94,7 @@ export default config({
         live: link("Live site", "Optional.", false),
         code: link("Code", "The GitHub repository."),
         stack,
-        tint: tint("The backdrop behind its screenshots: on the home page, and on the case study's cover, A closer look and the Next project card. Pick the one nearest the product's own colours."),
+        tint: tint("The backdrop behind its screenshots: on the home page, and on the case study's cover, Screens and the Next project card. Pick the one nearest the product's own colours."),
         cover: screen("Cover screenshot"),
         phone: fields.object(
           { image: fields.image({ label: "Screenshot", description: "Phone screens 780 or 824 px wide (390 or 412 at 2x).", ...shotFiles, ...required }), alt: screenFields.alt, caption: screenFields.caption },
@@ -113,7 +113,7 @@ export default config({
             ...screenFields,
             phone: phoneImage,
           }),
-          { label: "More screenshots", description: "On the case study: desktop ones under \"A closer look\", phone ones under \"On a phone\".", itemLabel: (props) => props.fields.caption.value },
+          { label: "More screenshots", description: "On the case study: desktop ones under \"Screens\", phone ones under \"On a phone\".", itemLabel: (props) => props.fields.caption.value },
         ),
         features: fields.array(fields.text({ label: "Feature", multiline: true, ...requiredText }), {
           label: "What it does",
@@ -121,7 +121,7 @@ export default config({
           itemLabel: (props) => props.value,
         }),
         build: fields.array(fields.object({ title: text("Title"), body: paragraph("Text") }), {
-          label: "How it is built",
+          label: "Decisions",
           description: "Shown on the case study.",
           itemLabel: (props) => props.fields.title.value,
         }),

@@ -76,7 +76,6 @@ export function SiteFooter() {
             <p className="text-body">
               © <Year /> {site.name}
             </p>
-            <p className="text-body text-muted">All rights reserved</p>
             <p className="mt-2 text-small text-muted">Moon: NASA&apos;s Scientific Visualization Studio</p>
           </div>
         </div>

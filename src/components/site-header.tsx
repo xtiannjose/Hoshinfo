@@ -52,7 +52,9 @@ export function SiteHeader() {
             ))}
           </nav>
           <div className={`flex-[0_1_140px] max-sm:order-4 max-sm:basis-full ${column}`}>
-            <p className={caption}>Elsewhere</p>
+            {/* "Contact", as the column holds an in-page link beside the profiles; "Elsewhere" did not fit it (audit
+                SLOP-11). */}
+            <p className={caption}>Contact</p>
             <a href={site.github} {...newTab} className={link}>
               GitHub <ArrowUpRightIcon className="inline size-3.5" aria-hidden />
               <NewTabNote />
@@ -61,9 +63,9 @@ export function SiteHeader() {
               LinkedIn <ArrowUpRightIcon className="inline size-3.5" aria-hidden />
               <NewTabNote />
             </a>
-            {/* The footer, on every page. */}
+            {/* The footer's email link, on every page. */}
             <a href="#contact" className={link}>
-              Contact
+              Email
             </a>
           </div>
           {/* ponytail: on a phone this column shows beside the name (order-2) but is reached after the links, as one

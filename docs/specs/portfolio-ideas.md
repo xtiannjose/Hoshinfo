@@ -9,7 +9,7 @@
 ## 1. Problem
 
 The research note (F-9) found five small gaps a visitor meets:
-- A case study's proof sits in the fifth "How it is built" item, in small muted text.
+- A case study's proof sits in the fifth "Decisions" item, in small muted text.
 - The 404 page still speaks the older look: a pill button, rounded cards, a semibold heading.
 - On a phone the Toolbox puts one group to a row, 1,406 px tall at 375 px.
 - The site has no Apple touch icon, so iOS has no icon of the site's own for a Home Screen link.
@@ -49,7 +49,7 @@ Each item answers yes or no; once built, these bind like a spec's criteria (`doc
 
 ## 4. Non-goals
 
-- The numbers inside "How it is built" stay as written: that copy is the owner's (T-25's copy rewrites).
+- The numbers inside "Decisions" (once "How it is built") stay as written: that copy is the owner's (T-25's copy rewrites).
 - The other ideas of the note: 2, 4 to 9, 12, 14 and 16 (idea 13 is done, T-18).
 - A year or a timeline in the facts list.
 

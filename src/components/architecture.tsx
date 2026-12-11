@@ -32,7 +32,7 @@ export function Architecture({ tiers }: { tiers: Tier[] }) {
                       editor can wrap in its column. */}
                   {node.tech && (
                     <p className="mt-3 inline-flex min-h-6 items-center rounded-[3px] border border-line px-2 py-1 text-label leading-none font-medium text-ink tabular-nums">
-                      <span className="sr-only">Built with </span>
+                      <span className="sr-only">Uses </span>
                       {node.tech}
                     </p>
                   )}
