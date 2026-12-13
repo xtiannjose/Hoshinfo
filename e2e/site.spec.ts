@@ -1255,6 +1255,42 @@ test("contact: the footer holds the page's one email link, the year and the moon
   }
 });
 
+test("the footer's Copy button puts the email address on the clipboard and says so", async ({ page }) => {
+  // docs/specs/last-portfolio-ideas.md, idea 14. The clipboard is stood in for, so every browser can read back what was
+  // written, and the test can make it refuse.
+  await page.addInitScript(() => {
+    const own = window as unknown as { copied: string[]; refuse: boolean };
+    own.copied = [];
+    own.refuse = false;
+    const writeText = async (text: string) => {
+      if (own.refuse) throw new DOMException("Refused", "NotAllowedError");
+      own.copied.push(text);
+    };
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+  });
+  await page.goto("/");
+  const footer = page.locator("footer#contact");
+  const button = footer.getByRole("button", { name: "Copy email address" });
+  const status = footer.getByRole("status");
+  await button.click();
+  expect(await page.evaluate(() => (window as unknown as { copied: string[] }).copied)).toEqual([site.email]);
+  await expect(status).toHaveText("Copied");
+  await expect(status).toHaveText(""); // gone again after two seconds
+  await page.evaluate(() => ((window as unknown as { refuse: boolean }).refuse = true));
+  await button.click();
+  await expect(status).toHaveText("Could not copy");
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(1); // the email link stays the page's one
+});
+
+test("without a clipboard the footer shows no Copy button", async ({ page }) => {
+  // A button that could do nothing is never shown: before the page runs JavaScript, or where the browser has no
+  // clipboard, such as a page served over plain http to a phone on the same network.
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }));
+  await page.goto("/");
+  await expect(page.locator("footer#contact")).toContainText(/© \d{4}/); // hydrated: the year is filled in
+  await expect(page.locator("footer#contact").getByRole("button", { name: "Copy email address" })).toHaveCount(0);
+});
+
 test("text links take the gold ink under a mouse, and the footer's links are in sentence case, as in the header", async ({ page, isMobile }) => {
   test.skip(isMobile, "a phone has no hover");
   await page.goto("/");
