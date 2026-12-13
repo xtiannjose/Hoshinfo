@@ -23,11 +23,14 @@ export function CopyEmail({ email, className = "" }: { email: string; className?
     return () => clearTimeout(timer);
   }, [message]);
 
-  const copy = () =>
+  const copy = () => {
+    // Cleared first, so a second copy within two seconds shows and announces its own message, with its own two seconds.
+    setMessage("");
     navigator.clipboard.writeText(email).then(
       () => setMessage("Copied"),
       () => setMessage("Could not copy"),
     );
+  };
   // Status first, so beside the right-aligned address (from 508 px of footer) the button ends where it ends; reversed
   // when the column is left-aligned, as on a phone.
   return (

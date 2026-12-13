@@ -1270,13 +1270,23 @@ test("the footer's Copy button puts the email address on the clipboard and says 
     };
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
   });
+  // A paused clock, moved on by hand, so the two seconds are exact.
+  await page.clock.install({ time: new Date(2026, 10, 19, 10) });
   await page.goto("/");
+  await page.clock.pauseAt(new Date(2026, 10, 19, 10, 0, 30));
   const footer = page.locator("footer#contact");
   const button = footer.getByRole("button", { name: "Copy email address" });
   const status = footer.getByRole("status");
   await button.click();
   expect(await page.evaluate(() => (window as unknown as { copied: string[] }).copied)).toEqual([site.email]);
   await expect(status).toHaveText("Copied");
+  // A second copy before the first message ends says so again, for its own two seconds.
+  await page.clock.runFor(1800);
+  await button.click();
+  await expect(status).toHaveText("Copied");
+  await page.clock.runFor(1000);
+  await expect(status).toHaveText("Copied");
+  await page.clock.runFor(1500);
   await expect(status).toHaveText(""); // gone again after two seconds
   await page.evaluate(() => ((window as unknown as { refuse: boolean }).refuse = true));
   await button.click();
