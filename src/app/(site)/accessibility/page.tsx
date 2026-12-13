@@ -45,7 +45,7 @@ export default function AccessibilityPage() {
             <div className="flex max-w-[62ch] flex-col gap-4 text-body">
               <p>
                 Every change runs these checks before it can go live, in Chromium and WebKit, the engines of Chrome and
-                Safari:
+                Safari, unless a line names one:
               </p>
               <ul className="flex list-disc flex-col gap-2 pl-5">
                 <li>
@@ -56,11 +56,14 @@ export default function AccessibilityPage() {
                   Every page loads at four widths, from 360 to 1440 px, without scrolling sideways. At 320 px, with the
                   wider text spacing WCAG describes, the home page still does not.
                 </li>
-                <li>The first Tab reaches a link that skips to the content.</li>
+                <li>
+                  The first Tab reaches a link that jumps to the content (in Chromium, as Safari&apos;s Tab passes over links
+                  by default).
+                </li>
                 <li>A link that opens a new tab says so to a screen reader.</li>
                 <li>Selected text reaches a contrast of 4.5:1 in both themes, measured on the page as drawn.</li>
                 <li>Movement stops when your device asks for reduced motion.</li>
-                <li>The theme switch still shows its choice in Windows high contrast.</li>
+                <li>The theme switch still shows its choice in Windows high contrast (in Chromium).</li>
               </ul>
             </div>
           </Section>
