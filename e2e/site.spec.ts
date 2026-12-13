@@ -8,9 +8,11 @@ import { tintOf } from "../src/content/index.ts";
 // Every case study in content/projects/, as src/content/index.ts names them, so one added in the live
 // editor (a commit straight to main) is checked too.
 const caseStudies = fs.readdirSync("content/projects").filter((f) => f.endsWith(".json"));
-// The first case study stays second: tests take pages[1] as one. The accessibility statement comes last
-// (docs/specs/last-portfolio-ideas.md, idea 7).
-const pages = ["/", ...caseStudies.map((f) => `/projects/${f.slice(0, -".json".length)}`), "/accessibility"];
+const studyPages = caseStudies.map((f) => `/projects/${f.slice(0, -".json".length)}`);
+// Undefined with no case study, which the tests that need one skip on.
+const firstStudy = studyPages[0];
+// With the accessibility statement (docs/specs/last-portfolio-ideas.md, idea 7).
+const pages = ["/", ...studyPages, "/accessibility"];
 
 // Expected values come from the content files too, so an ordinary save in the editor keeps CI green (T-22, audit F-05).
 /** A content file, parsed; a broken one names itself, as the reader does. */
@@ -369,7 +371,7 @@ test("with WCAG's text spacing at 320 px the home page does not scroll sideways,
 
 test.describe("header", () => {
   test("columns: the sections, then under Contact the profiles and Email, which leads to the footer", async ({ page }) => {
-    await page.goto(pages[1] ?? "/");
+    await page.goto(firstStudy ?? "/");
     const header = page.getByRole("banner");
     const nav = header.getByRole("navigation", { name: "Main" });
     for (const [name, href] of [["Work", "/#work"], ["Experience", "/#experience"], ["Toolbox", "/#toolbox"]]) {
@@ -541,9 +543,9 @@ test("fonts: Roboto Flex alone, served from the site itself (ADR-0007)", async (
 });
 
 test("a case study's All projects lands on that project's entry on the home page", async ({ page }) => {
-  test.skip(!pages[1], "no case study");
-  const slug = pages[1].split("/").pop()!;
-  await page.goto(pages[1]);
+  test.skip(!firstStudy, "no case study");
+  const slug = firstStudy.split("/").pop()!;
+  await page.goto(firstStudy);
   await page.getByRole("link", { name: "All projects" }).click();
   await expect(page).toHaveURL(new RegExp(`/#${slug}$`));
   // The entry's name in view once the page settles, where the reader left off (audit UX-16).
@@ -651,10 +653,10 @@ test("the footer's second column is right-aligned beside the links, and under th
 });
 
 test("case studies: the way back leads to the project's entry on the home page, and the text is in Roboto Flex", async ({ page }) => {
-  test.skip(!pages[1], "no case study");
-  await page.goto(pages[1]);
+  test.skip(!firstStudy, "no case study");
+  await page.goto(firstStudy);
   // Back to the project the reader came from on the home page, not the top of Selected work (audit UX-16).
-  await expect(page.getByRole("link", { name: "All projects" })).toHaveAttribute("href", `/#${pages[1].split("/").pop()}`);
+  await expect(page.getByRole("link", { name: "All projects" })).toHaveAttribute("href", `/#${firstStudy.split("/").pop()}`);
   const family = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontFamily);
   expect(await family("h1")).toContain("Roboto Flex");
   expect(await family("main header p")).toContain("Roboto Flex");
@@ -907,7 +909,7 @@ test.describe("hero", () => {
     // delayed the home page's by about 0.85 s on a slow phone (T-20, audit F-02). Every animation is held at
     // its first frame; then each element that settles in, and the page's largest parts, must be visible with
     // their ancestors (checkVisibility counts an ancestor at opacity 0).
-    const tops = { "/": ["h1"], ...(pages[1] ? { [pages[1]]: ["h1", "main figure"] } : {}) };
+    const tops = { "/": ["h1"], ...(firstStudy ? { [firstStudy]: ["h1", "main figure"] } : {}) };
     for (const [path, largest] of Object.entries(tops)) {
       await page.goto(path);
       const first = await page.evaluate((largest) => {
@@ -1059,7 +1061,7 @@ test("the footer's name runs nearly edge to edge: one line from 640 px, two on a
 
 test("a case study ends with the next one as its cover, with room above the footer", async ({ page }) => {
   test.skip(projects.length < 2, "one case study has no next one");
-  await page.goto(pages[1]);
+  await page.goto(firstStudy);
   const next = page.getByRole("link", { name: /^Next project: / });
   await expect(next).toHaveAttribute("href", new RegExp(`^/projects/(?!${projects[0].slug}$)`));
   await expect(next.locator('[style*="--tint-"] img').first()).toBeAttached(); // its cover, screen on its backdrop
@@ -1360,8 +1362,8 @@ test("a click to another page lands at its top with the header in view, not part
 test("a click from a page scrolled less than the header's height also lands at the new page's top", async ({ page }) => {
   // Next scrolls only when the new page's first element starts above the window, so a page scrolled less than the
   // header's height kept its scroll and the header landed partly out of view (T-30).
-  test.skip(!pages[1], "no case study");
-  await page.goto(pages[1]);
+  test.skip(!firstStudy, "no case study");
+  await page.goto(firstStudy);
   await page.evaluate(() => window.scrollTo(0, 100));
   await page.locator('header a[href="/"]').click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${site.headline} ${site.headlineEmphasis}`);
@@ -1372,14 +1374,14 @@ test("a click from a page scrolled less than the header's height also lands at t
 test("Back from the home page returns a case study's reader to where they were", async ({ page }) => {
   // The click must not scroll first: Playwright's click scrolls the header link into view, which is the top of a
   // page whose header is not sticky, and then Back to the top is right. The audit's trip did that (audit QA-2).
-  test.skip(!pages[1], "no case study");
-  await page.goto(pages[1]);
+  test.skip(!firstStudy, "no case study");
+  await page.goto(firstStudy);
   await page.evaluate(() => window.scrollTo(0, 1500));
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(1500);
   await page.getByRole("contentinfo").locator('a[href="/#experience"]').evaluate((link: HTMLElement) => link.click());
   await expect(page).toHaveURL(/\/#experience$/);
   await page.goBack();
-  await expect(page).toHaveURL(new RegExp(`${pages[1]}$`));
+  await expect(page).toHaveURL(new RegExp(`${firstStudy}$`));
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(1500);
 });
 
