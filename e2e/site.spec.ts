@@ -728,6 +728,24 @@ test.describe("case study in the home page's language", () => {
     }
   });
 
+  test("a case study's On this page lists its sections in order, and each link lands on its section", async ({ page }) => {
+    // docs/specs/last-portfolio-ideas.md, idea 2: every section from Overview on, but not Next project, which leads away.
+    for (const { slug } of projects) {
+      await page.goto(`/projects/${slug}`);
+      const sections = await page.locator("main section[id]").evaluateAll((all) =>
+        all.filter((s) => s.id !== "next").map((s) => ({ id: s.id, label: s.querySelector("h2")!.textContent!.trim() })),
+      );
+      const list = page.getByRole("navigation", { name: "On this page" });
+      const links = list.getByRole("link");
+      await expect(links, slug).toHaveText(sections.map((s) => s.label));
+      for (const [i, { id }] of sections.entries()) await expect(links.nth(i), slug).toHaveAttribute("href", `#${id}`);
+      // The last one, the farthest from the list.
+      const last = sections.at(-1)!;
+      await links.last().click();
+      await expect(page.locator(`#${last.id}-title`), slug).toBeInViewport();
+    }
+  });
+
   test("every case study links its live site, if it has one, and its code, as its file says", async ({ page }) => {
     for (const { slug, live, code } of projects) {
       await page.goto(`/projects/${slug}`);
