@@ -134,6 +134,19 @@ async function CaseStudy({ params }: PageProps<"/projects/[slug]">) {
             <div key={item.title}>
               <dt className="font-medium">{item.title}</dt>
               <dd className="mt-2 text-small text-muted">{item.body}</dd>
+              {/* Its record in the project's repository, where the options not taken are written down
+                  (docs/specs/last-portfolio-ideas.md, idea 8); named with the item, as each item has its own. */}
+              {item.record && (
+                <dd className="mt-2 text-small">
+                  <a href={item.record} {...newTab} className={textLink}>
+                    {/* The hidden words sit apart from the visible ones (Chromium adds a space at a hidden span), so they
+                        read "Decision record for <title>". */}
+                    Decision record<span className="sr-only"> for {item.title}</span>{" "}
+                    <ArrowUpRightIcon className="inline size-3" aria-hidden />
+                    <NewTabNote />
+                  </a>
+                </dd>
+              )}
             </div>
           ))}
         </dl>

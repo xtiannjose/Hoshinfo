@@ -92,11 +92,13 @@
   "build": [
     {
       "title": "The office lives on the ticket",
-      "body": "Each ticket stores its own field office, so reports stay right when a client moves or their account is deleted."
+      "body": "Each ticket stores its own field office, so reports stay right when a client moves or their account is deleted.",
+      "record": "https://github.com/xtiannjose/Hoshiask/blob/385c7e2a9d4ff7e7bca0f6da0c0312d6bfb53665/docs/adr/0001-field-office-stored-on-the-ticket.md"
     },
     {
       "title": "Privacy that keeps the numbers",
-      "body": "The clean-up removes names and contact details but keeps the ticket row, so past reports and response times never change."
+      "body": "The clean-up removes names and contact details but keeps the ticket row, so past reports and response times never change.",
+      "record": "https://github.com/xtiannjose/Hoshiask/blob/385c7e2a9d4ff7e7bca0f6da0c0312d6bfb53665/docs/adr/0002-retention-removes-personal-details-keeps-tickets.md"
     },
     {
       "title": "One clock for every SLA",

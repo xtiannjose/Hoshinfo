@@ -33,6 +33,7 @@ type ProjectFile = {
   cover: Screen;
   gallery?: Screen[];
   facts?: { value: string; label: string }[];
+  build?: { title: string; record?: string }[];
   architecture?: { label: string; nodes?: { name: string; tech?: string }[] }[];
 };
 const projects: ProjectFile[] = caseStudies.map((f) => ({ ...json(`content/projects/${f}`), slug: f.slice(0, -".json".length) }));
@@ -756,6 +757,21 @@ test.describe("case study in the home page's language", () => {
       const last = sections.at(-1)!;
       await links.last().click();
       await expect(page.locator(`#${last.id}-title`), slug).toBeInViewport();
+    }
+  });
+
+  test("a Decisions item links its decision record when its file names one", async ({ page }) => {
+    // docs/specs/last-portfolio-ideas.md, idea 8; the content check holds each address to its own repository and a commit.
+    for (const { slug, build = [] } of projects) {
+      const linked = build.filter((item) => item.record);
+      await page.goto(`/projects/${slug}`);
+      const decisions = page.locator("#build");
+      await expect(decisions.getByRole("link"), slug).toHaveCount(linked.length);
+      for (const { title, record } of linked) {
+        const link = decisions.getByRole("link", { name: `Decision record for ${title} (opens in a new tab)`, exact: true });
+        await expect(link, `${slug}: ${title}`).toHaveAttribute("href", record!);
+        await expect(link, `${slug}: ${title}`).toHaveAttribute("target", "_blank");
+      }
     }
   });
 

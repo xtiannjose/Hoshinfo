@@ -87,6 +87,19 @@ test("Lighthouse measures the home page and the site's own first case study", as
   assert.deepEqual(measured, first ? ["/", `/projects/${first.slug}`] : ["/"]);
 });
 
+test("a decision record is in the project's own repository, at a fixed commit", () => {
+  // A Decisions item may link the record of its choice (docs/specs/last-portfolio-ideas.md, idea 8). At a branch such
+  // as main, a renamed or rewritten record would break the link or change under it, so the address names a commit.
+  const wrong = readProjects().flatMap(({ slug, code, build = [] }) =>
+    build.flatMap(({ title, record }) => {
+      if (!record) return [];
+      const rest = record.startsWith(`${code}/blob/`) ? record.slice(`${code}/blob/`.length) : "";
+      return /^[0-9a-f]{40}\/\S+\.md$/.test(rest) ? [] : [`content/projects/${slug}.json: "${title}" links ${record}, not a .md file in ${code} at a full commit`];
+    }),
+  );
+  assert.deepEqual(wrong, []);
+});
+
 test("every project and work address is used once, and none is the name of one of the home page's own sections", () => {
   // The home page gives each entry its address as its id, and a case study's All projects leads there (/#<address>),
   // so two entries with one address, or one named like a section, would send the reader to the wrong place (UX-16).

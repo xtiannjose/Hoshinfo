@@ -90,7 +90,8 @@
   "build": [
     {
       "title": "The server prices everything",
-      "body": "Money is whole centavos, never floats. The cart and checkout recompute every price, so a changed number in the browser does nothing."
+      "body": "Money is whole centavos, never floats. The cart and checkout recompute every price, so a changed number in the browser does nothing.",
+      "record": "https://github.com/xtiannjose/Hoshikopi/blob/c3ba19ba9e555e765b897a7db059af7463f289c0/docs/adr/0002-money-as-integer-centavos.md"
     },
     {
       "title": "One door for order status",
@@ -98,7 +99,8 @@
     },
     {
       "title": "Capacity under a row lock",
-      "body": "Placing an order locks the pickup window's row in Postgres, so the last slot cannot be sold twice."
+      "body": "Placing an order locks the pickup window's row in Postgres, so the last slot cannot be sold twice.",
+      "record": "https://github.com/xtiannjose/Hoshikopi/blob/c3ba19ba9e555e765b897a7db059af7463f289c0/docs/adr/0007-pickup-windows-and-capacity.md"
     },
     {
       "title": "Prerendered, refreshed by tag",

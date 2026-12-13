@@ -55,7 +55,8 @@ export type Project = {
   features: string[];
   /** The numbers under the tagline, e.g. 575 Vitest tests, each found in docs/facts/. Empty when none. */
   facts: { value: string; label: string }[];
-  build: { title: string; body: string }[];
+  /** "Decisions": each choice, with the address of its decision record if it has one, at a fixed commit. */
+  build: { title: string; body: string; record?: string }[];
   /** "How it fits together": tiers from top to bottom. Empty when the project has no diagram. */
   architecture: Tier[];
 };
