@@ -76,6 +76,10 @@ export function SiteFooter() {
             <p className="text-body">
               © <Year /> {site.name}
             </p>
+            {/* docs/specs/last-portfolio-ideas.md, idea 7. */}
+            <Link href="/accessibility" className={`mt-2 ${small}`}>
+              Accessibility
+            </Link>
             <p className="mt-2 text-small text-muted">Moon: NASA&apos;s Scientific Visualization Studio</p>
           </div>
         </div>

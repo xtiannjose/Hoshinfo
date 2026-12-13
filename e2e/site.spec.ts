@@ -8,7 +8,9 @@ import { tintOf } from "../src/content/index.ts";
 // Every case study in content/projects/, as src/content/index.ts names them, so one added in the live
 // editor (a commit straight to main) is checked too.
 const caseStudies = fs.readdirSync("content/projects").filter((f) => f.endsWith(".json"));
-const pages = ["/", ...caseStudies.map((f) => `/projects/${f.slice(0, -".json".length)}`)];
+// The first case study stays second: tests take pages[1] as one. The accessibility statement comes last
+// (docs/specs/last-portfolio-ideas.md, idea 7).
+const pages = ["/", ...caseStudies.map((f) => `/projects/${f.slice(0, -".json".length)}`), "/accessibility"];
 
 // Expected values come from the content files too, so an ordinary save in the editor keeps CI green (T-22, audit F-05).
 /** A content file, parsed; a broken one names itself, as the reader does. */
@@ -91,6 +93,17 @@ test.describe("every page", () => {
     for (const path of pages) {
       await page.goto(path);
       await expect(page.locator('meta[property="og:site_name"]'), path).toHaveAttribute("content", site.brand);
+    }
+  });
+
+  test("every page names its own address as canonical and og:url", async ({ page }) => {
+    // A page that sets no address of its own inherits the home page's "/" from the layout (audit EGM-IR-3).
+    for (const path of pages) {
+      await page.goto(path);
+      const own = new URL(path, site.url).toString().replace(/\/$/, "");
+      for (const [selector, attribute] of [['link[rel="canonical"]', "href"], ['meta[property="og:url"]', "content"]]) {
+        expect((await page.locator(selector).getAttribute(attribute))?.replace(/\/$/, ""), `${path}: ${selector}`).toBe(own);
+      }
     }
   });
 
@@ -1329,6 +1342,13 @@ test("in Day, a case study opened from the home page has the plain header, not t
   const afterClick = await header();
   await page.reload();
   expect(afterClick, "the header after the click, against after a reload").toBe(await header());
+});
+
+test("the footer links to the accessibility statement", async ({ page }) => {
+  for (const path of [...pages, "/projects/does-not-exist"]) {
+    await page.goto(path);
+    await expect(page.locator("footer").getByRole("link", { name: "Accessibility", exact: true }), path).toHaveAttribute("href", "/accessibility");
+  }
 });
 
 test("every link that opens a new tab says so to a screen reader", async ({ page }) => {
