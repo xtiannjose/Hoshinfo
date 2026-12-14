@@ -8,7 +8,11 @@ import { tintOf } from "../src/content/index.ts";
 // Every case study in content/projects/, as src/content/index.ts names them, so one added in the live
 // editor (a commit straight to main) is checked too.
 const caseStudies = fs.readdirSync("content/projects").filter((f) => f.endsWith(".json"));
-const pages = ["/", ...caseStudies.map((f) => `/projects/${f.slice(0, -".json".length)}`)];
+const studyPages = caseStudies.map((f) => `/projects/${f.slice(0, -".json".length)}`);
+// Undefined with no case study, which the tests that need one skip on.
+const firstStudy = studyPages[0];
+// With the accessibility statement (docs/specs/last-portfolio-ideas.md, idea 7).
+const pages = ["/", ...studyPages, "/accessibility"];
 
 // Expected values come from the content files too, so an ordinary save in the editor keeps CI green (T-22, audit F-05).
 /** A content file, parsed; a broken one names itself, as the reader does. */
@@ -31,6 +35,7 @@ type ProjectFile = {
   cover: Screen;
   gallery?: Screen[];
   facts?: { value: string; label: string }[];
+  build?: { title: string; record?: string }[];
   architecture?: { label: string; nodes?: { name: string; tech?: string }[] }[];
 };
 const projects: ProjectFile[] = caseStudies.map((f) => ({ ...json(`content/projects/${f}`), slug: f.slice(0, -".json".length) }));
@@ -91,6 +96,17 @@ test.describe("every page", () => {
     for (const path of pages) {
       await page.goto(path);
       await expect(page.locator('meta[property="og:site_name"]'), path).toHaveAttribute("content", site.brand);
+    }
+  });
+
+  test("every page names its own address as canonical and og:url", async ({ page }) => {
+    // A page that sets no address of its own inherits the home page's "/" from the layout (audit EGM-IR-3).
+    for (const path of pages) {
+      await page.goto(path);
+      const own = new URL(path, site.url).toString().replace(/\/$/, "");
+      for (const [selector, attribute] of [['link[rel="canonical"]', "href"], ['meta[property="og:url"]', "content"]]) {
+        expect((await page.locator(selector).getAttribute(attribute))?.replace(/\/$/, ""), `${path}: ${selector}`).toBe(own);
+      }
     }
   });
 
@@ -355,7 +371,7 @@ test("with WCAG's text spacing at 320 px the home page does not scroll sideways,
 
 test.describe("header", () => {
   test("columns: the sections, then under Contact the profiles and Email, which leads to the footer", async ({ page }) => {
-    await page.goto(pages[1] ?? "/");
+    await page.goto(firstStudy ?? "/");
     const header = page.getByRole("banner");
     const nav = header.getByRole("navigation", { name: "Main" });
     for (const [name, href] of [["Work", "/#work"], ["Experience", "/#experience"], ["Toolbox", "/#toolbox"]]) {
@@ -527,9 +543,9 @@ test("fonts: Roboto Flex alone, served from the site itself (ADR-0007)", async (
 });
 
 test("a case study's All projects lands on that project's entry on the home page", async ({ page }) => {
-  test.skip(!pages[1], "no case study");
-  const slug = pages[1].split("/").pop()!;
-  await page.goto(pages[1]);
+  test.skip(!firstStudy, "no case study");
+  const slug = firstStudy.split("/").pop()!;
+  await page.goto(firstStudy);
   await page.getByRole("link", { name: "All projects" }).click();
   await expect(page).toHaveURL(new RegExp(`/#${slug}$`));
   // The entry's name in view once the page settles, where the reader left off (audit UX-16).
@@ -637,10 +653,10 @@ test("the footer's second column is right-aligned beside the links, and under th
 });
 
 test("case studies: the way back leads to the project's entry on the home page, and the text is in Roboto Flex", async ({ page }) => {
-  test.skip(!pages[1], "no case study");
-  await page.goto(pages[1]);
+  test.skip(!firstStudy, "no case study");
+  await page.goto(firstStudy);
   // Back to the project the reader came from on the home page, not the top of Selected work (audit UX-16).
-  await expect(page.getByRole("link", { name: "All projects" })).toHaveAttribute("href", `/#${pages[1].split("/").pop()}`);
+  await expect(page.getByRole("link", { name: "All projects" })).toHaveAttribute("href", `/#${firstStudy.split("/").pop()}`);
   const family = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontFamily);
   expect(await family("h1")).toContain("Roboto Flex");
   expect(await family("main header p")).toContain("Roboto Flex");
@@ -725,6 +741,39 @@ test.describe("case study in the home page's language", () => {
       }
       await expect(list.locator("dd"), slug).toHaveText(facts.map((f) => f.value));
       await expect(list.locator("dt"), slug).toHaveText(facts.map((f) => f.label));
+    }
+  });
+
+  test("a case study's On this page lists its sections in order, and each link lands on its section", async ({ page }) => {
+    // docs/specs/last-portfolio-ideas.md, idea 2: every section from Overview on, but not Next project, which leads away.
+    for (const { slug } of projects) {
+      await page.goto(`/projects/${slug}`);
+      const sections = await page.locator("main section[id]").evaluateAll((all) =>
+        all.filter((s) => s.id !== "next").map((s) => ({ id: s.id, label: s.querySelector("h2")!.textContent!.trim() })),
+      );
+      const list = page.getByRole("navigation", { name: "On this page" });
+      const links = list.getByRole("link");
+      await expect(links, slug).toHaveText(sections.map((s) => s.label));
+      for (const [i, { id }] of sections.entries()) await expect(links.nth(i), slug).toHaveAttribute("href", `#${id}`);
+      // The last one, the farthest from the list.
+      const last = sections.at(-1)!;
+      await links.last().click();
+      await expect(page.locator(`#${last.id}-title`), slug).toBeInViewport();
+    }
+  });
+
+  test("a Decisions item links its decision record when its file names one", async ({ page }) => {
+    // docs/specs/last-portfolio-ideas.md, idea 8; the content check holds each address to its own repository and a commit.
+    for (const { slug, build = [] } of projects) {
+      const linked = build.filter((item) => item.record);
+      await page.goto(`/projects/${slug}`);
+      const decisions = page.locator("#build");
+      await expect(decisions.getByRole("link"), slug).toHaveCount(linked.length);
+      for (const { title, record } of linked) {
+        const link = decisions.getByRole("link", { name: `Decision record for ${title} (opens in a new tab)`, exact: true });
+        await expect(link, `${slug}: ${title}`).toHaveAttribute("href", record!);
+        await expect(link, `${slug}: ${title}`).toHaveAttribute("target", "_blank");
+      }
     }
   });
 
@@ -860,7 +909,7 @@ test.describe("hero", () => {
     // delayed the home page's by about 0.85 s on a slow phone (T-20, audit F-02). Every animation is held at
     // its first frame; then each element that settles in, and the page's largest parts, must be visible with
     // their ancestors (checkVisibility counts an ancestor at opacity 0).
-    const tops = { "/": ["h1"], ...(pages[1] ? { [pages[1]]: ["h1", "main figure"] } : {}) };
+    const tops = { "/": ["h1"], ...(firstStudy ? { [firstStudy]: ["h1", "main figure"] } : {}) };
     for (const [path, largest] of Object.entries(tops)) {
       await page.goto(path);
       const first = await page.evaluate((largest) => {
@@ -1012,7 +1061,7 @@ test("the footer's name runs nearly edge to edge: one line from 640 px, two on a
 
 test("a case study ends with the next one as its cover, with room above the footer", async ({ page }) => {
   test.skip(projects.length < 2, "one case study has no next one");
-  await page.goto(pages[1]);
+  await page.goto(firstStudy);
   const next = page.getByRole("link", { name: /^Next project: / });
   await expect(next).toHaveAttribute("href", new RegExp(`^/projects/(?!${projects[0].slug}$)`));
   await expect(next.locator('[style*="--tint-"] img').first()).toBeAttached(); // its cover, screen on its backdrop
@@ -1208,6 +1257,52 @@ test("contact: the footer holds the page's one email link, the year and the moon
   }
 });
 
+test("the footer's Copy button puts the email address on the clipboard and says so", async ({ page }) => {
+  // docs/specs/last-portfolio-ideas.md, idea 14. The clipboard is stood in for, so every browser can read back what was
+  // written, and the test can make it refuse.
+  await page.addInitScript(() => {
+    const own = window as unknown as { copied: string[]; refuse: boolean };
+    own.copied = [];
+    own.refuse = false;
+    const writeText = async (text: string) => {
+      if (own.refuse) throw new DOMException("Refused", "NotAllowedError");
+      own.copied.push(text);
+    };
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+  });
+  // A paused clock, moved on by hand, so the two seconds are exact.
+  await page.clock.install({ time: new Date(2026, 10, 19, 10) });
+  await page.goto("/");
+  await page.clock.pauseAt(new Date(2026, 10, 19, 10, 0, 30));
+  const footer = page.locator("footer#contact");
+  const button = footer.getByRole("button", { name: "Copy email address" });
+  const status = footer.getByRole("status");
+  await button.click();
+  expect(await page.evaluate(() => (window as unknown as { copied: string[] }).copied)).toEqual([site.email]);
+  await expect(status).toHaveText("Copied");
+  // A second copy before the first message ends says so again, for its own two seconds.
+  await page.clock.runFor(1800);
+  await button.click();
+  await expect(status).toHaveText("Copied");
+  await page.clock.runFor(1000);
+  await expect(status).toHaveText("Copied");
+  await page.clock.runFor(1500);
+  await expect(status).toHaveText(""); // gone again after two seconds
+  await page.evaluate(() => ((window as unknown as { refuse: boolean }).refuse = true));
+  await button.click();
+  await expect(status).toHaveText("Could not copy");
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(1); // the email link stays the page's one
+});
+
+test("without a clipboard the footer shows no Copy button", async ({ page }) => {
+  // A button that could do nothing is never shown: before the page runs JavaScript, or where the browser has no
+  // clipboard, such as a page served over plain http to a phone on the same network.
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }));
+  await page.goto("/");
+  await expect(page.locator("footer#contact")).toContainText(/© \d{4}/); // hydrated: the year is filled in
+  await expect(page.locator("footer#contact").getByRole("button", { name: "Copy email address" })).toHaveCount(0);
+});
+
 test("text links take the gold ink under a mouse, and the footer's links are in sentence case, as in the header", async ({ page, isMobile }) => {
   test.skip(isMobile, "a phone has no hover");
   await page.goto("/");
@@ -1277,8 +1372,8 @@ test("a click to another page lands at its top with the header in view, not part
 test("a click from a page scrolled less than the header's height also lands at the new page's top", async ({ page }) => {
   // Next scrolls only when the new page's first element starts above the window, so a page scrolled less than the
   // header's height kept its scroll and the header landed partly out of view (T-30).
-  test.skip(!pages[1], "no case study");
-  await page.goto(pages[1]);
+  test.skip(!firstStudy, "no case study");
+  await page.goto(firstStudy);
   await page.evaluate(() => window.scrollTo(0, 100));
   await page.locator('header a[href="/"]').click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${site.headline} ${site.headlineEmphasis}`);
@@ -1289,14 +1384,14 @@ test("a click from a page scrolled less than the header's height also lands at t
 test("Back from the home page returns a case study's reader to where they were", async ({ page }) => {
   // The click must not scroll first: Playwright's click scrolls the header link into view, which is the top of a
   // page whose header is not sticky, and then Back to the top is right. The audit's trip did that (audit QA-2).
-  test.skip(!pages[1], "no case study");
-  await page.goto(pages[1]);
+  test.skip(!firstStudy, "no case study");
+  await page.goto(firstStudy);
   await page.evaluate(() => window.scrollTo(0, 1500));
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(1500);
   await page.getByRole("contentinfo").locator('a[href="/#experience"]').evaluate((link: HTMLElement) => link.click());
   await expect(page).toHaveURL(/\/#experience$/);
   await page.goBack();
-  await expect(page).toHaveURL(new RegExp(`${pages[1]}$`));
+  await expect(page).toHaveURL(new RegExp(`${firstStudy}$`));
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(1500);
 });
 
@@ -1311,6 +1406,13 @@ test("in Day, a case study opened from the home page has the plain header, not t
   const afterClick = await header();
   await page.reload();
   expect(afterClick, "the header after the click, against after a reload").toBe(await header());
+});
+
+test("the footer links to the accessibility statement", async ({ page }) => {
+  for (const path of [...pages, "/projects/does-not-exist"]) {
+    await page.goto(path);
+    await expect(page.locator("footer").getByRole("link", { name: "Accessibility", exact: true }), path).toHaveAttribute("href", "/accessibility");
+  }
 });
 
 test("every link that opens a new tab says so to a screen reader", async ({ page }) => {

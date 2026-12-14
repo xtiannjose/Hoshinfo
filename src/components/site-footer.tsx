@@ -2,6 +2,7 @@ import { ArrowRightIcon, ArrowUpRightIcon, StarIcon } from "@phosphor-icons/reac
 import Link from "next/link";
 
 import { ManilaTime, Year } from "@/components/clock";
+import { CopyEmail } from "@/components/copy-email";
 import { NewTabNote, newTab } from "@/components/new-tab";
 import { getSite } from "@/content";
 
@@ -69,13 +70,18 @@ export function SiteFooter() {
             <p className={caption}>Contact</p>
             <a
               href={`mailto:${site.email}`}
-              className="mb-2 text-lead font-medium gold-underline break-all"
+              className="text-lead font-medium gold-underline break-all"
             >
               {site.email}
             </a>
+            <CopyEmail email={site.email} className="-mt-1 mb-2" />
             <p className="text-body">
               © <Year /> {site.name}
             </p>
+            {/* docs/specs/last-portfolio-ideas.md, idea 7. */}
+            <Link href="/accessibility" className={`mt-2 ${small}`}>
+              Accessibility
+            </Link>
             <p className="mt-2 text-small text-muted">Moon: NASA&apos;s Scientific Visualization Studio</p>
           </div>
         </div>

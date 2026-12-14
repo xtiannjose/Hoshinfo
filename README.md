@@ -33,7 +33,9 @@ CI (`.github/workflows/ci.yml`) runs on every pull request and every push to `ma
 | Editor fields a browser check holds to a shape | The footer's large name is sized for today's Your name: a different one needs new sizes in `src/components/site-footer.tsx` first. The Headline and its ending fit in three lines from 1280 px (`docs/specs/editorial-redesign.md`). The Site address stays https://www.cjose.dev (T-18). The other fields can change without a code change |
 | Experience, Toolbox | `content/experience.json`, `content/toolbox.json` |
 | Projects and case studies | `content/projects/<address>.json` |
-| The pages the browser checks and the sitemap list | every file in `content/projects/`, read by `e2e/site.spec.ts` and `src/app/sitemap.ts`: a new case study needs no other edit |
+| The pages the browser checks and the sitemap list | the home page, every file in `content/projects/` and the accessibility statement, read by `e2e/site.spec.ts` and `src/app/sitemap.ts`: a new case study needs no other edit |
+| The accessibility statement | `src/app/(site)/accessibility/page.tsx`, its numbers in `docs/facts/accessibility.md`: change it with the checks it describes |
+| A Decisions item's link to its decision record | its "Decision record" in the editor, an address in the project's own repository at a full commit (`check:content` refuses any other) |
 | iOne work | `content/work/<address>.json` |
 | Screenshots | `public/shots/<address>/` |
 | Editor fields | `keystatic.config.ts` |

@@ -120,11 +120,24 @@ export default config({
           description: "Shown on the case study.",
           itemLabel: (props) => props.value,
         }),
-        build: fields.array(fields.object({ title: text("Title"), body: paragraph("Text") }), {
-          label: "Decisions",
-          description: "Shown on the case study.",
-          itemLabel: (props) => props.fields.title.value,
-        }),
+        build: fields.array(
+          fields.object({
+            title: text("Title"),
+            body: paragraph("Text"),
+            // Shown as a "Decision record" link; check:content refuses one outside the project's repository or not at a
+            // commit (docs/specs/last-portfolio-ideas.md, idea 8).
+            record: link(
+              "Decision record",
+              "Optional. The record of this choice in the project's repository, at a fixed commit: open the file on GitHub, press y, and copy the address.",
+              false,
+            ),
+          }),
+          {
+            label: "Decisions",
+            description: "Shown on the case study.",
+            itemLabel: (props) => props.fields.title.value,
+          },
+        ),
         architecture: fields.array(
           fields.object({
             label: text("Tier", "Plain words, e.g. People who use it, The website, What the website relies on."),

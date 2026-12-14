@@ -92,7 +92,8 @@
   "build": [
     {
       "title": "Weighed items, settled fairly",
-      "body": "Items sold by weight charge an estimate at checkout, settle to the packed weight at picking (never above the estimate) and refund the difference in one go."
+      "body": "Items sold by weight charge an estimate at checkout, settle to the packed weight at picking (never above the estimate) and refund the difference in one go.",
+      "record": "https://github.com/xtiannjose/Hoshimono/blob/72c5d4d4c4bd7bb718b57c2337344342600cc2cc/docs/adr/0008-weighed-items-online-and-refunds.md"
     },
     {
       "title": "The last unit sells once",
@@ -100,15 +101,18 @@
     },
     {
       "title": "Payments behind one interface",
-      "body": "PayMongo and a stand-in provider share one interface, and every webhook is deduplicated before it touches an order."
+      "body": "PayMongo and a stand-in provider share one interface, and every webhook is deduplicated before it touches an order.",
+      "record": "https://github.com/xtiannjose/Hoshimono/blob/72c5d4d4c4bd7bb718b57c2337344342600cc2cc/docs/adr/0003-payment-provider-interface.md"
     },
     {
       "title": "A modular monolith",
-      "body": "13 modules talk only through their index files, enforced by an ESLint rule that has its own test."
+      "body": "13 modules talk only through their index files, enforced by an ESLint rule that has its own test.",
+      "record": "https://github.com/xtiannjose/Hoshimono/blob/72c5d4d4c4bd7bb718b57c2337344342600cc2cc/docs/adr/0001-modular-monolith-nextjs.md"
     },
     {
       "title": "Search on plain Postgres",
-      "body": "Full-text search, trigrams and a Filipino and English synonym list, with no search service to run."
+      "body": "Full-text search, trigrams and a Filipino and English synonym list, with no search service to run.",
+      "record": "https://github.com/xtiannjose/Hoshimono/blob/72c5d4d4c4bd7bb718b57c2337344342600cc2cc/docs/adr/0004-postgres-prisma.md"
     },
     {
       "title": "Checked on every merge",

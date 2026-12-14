@@ -2,6 +2,7 @@ import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "@phosphor-icons
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 
 import { Architecture } from "@/components/architecture";
 import { Cover } from "@/components/cover";
@@ -73,6 +74,154 @@ async function CaseStudy({ params }: PageProps<"/projects/[slug]">) {
     { id: "outcome", label: "Outcome and what I learned", text: project.outcome },
   ].filter((part) => part.text);
 
+  // The sections from Overview on, each only once it has content. "On this page" and the sections are both drawn from
+  // this one list, so a link cannot lead to a section the page leaves out (docs/specs/last-portfolio-ideas.md, idea 2;
+  // audit EGM-IR-11).
+  const sections: { id: string; label: string; body: ReactNode }[] = [
+    {
+      id: "overview",
+      label: "Overview",
+      body: (
+        <div className="flex max-w-[62ch] flex-col gap-6">
+          <p className="text-lead">{project.summary}</p>
+          <p className="flex flex-wrap gap-x-6 gap-y-2 text-body">
+            {project.live && (
+              <a href={project.live} {...newTab} className={textLink}>
+                Live site <ArrowUpRightIcon className="inline size-3.5" aria-hidden />
+                <NewTabNote />
+              </a>
+            )}
+            <a href={project.code} {...newTab} className={textLink}>
+              Code <ArrowUpRightIcon className="inline size-3.5" aria-hidden />
+              <NewTabNote />
+            </a>
+          </p>
+          <ul aria-label="Built with" className="flex flex-wrap gap-1.5">
+            {project.stack.map((tool) => (
+              <li key={tool} className={`${chip} border border-line text-ink`}>
+                {tool}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ),
+    },
+    ...story.map(({ id, label, text }) => ({
+      id,
+      label,
+      // The editor's line breaks are the owner's paragraphs.
+      body: <p className="max-w-[62ch] text-lead whitespace-pre-line">{text}</p>,
+    })),
+    {
+      id: "features",
+      label: "What it does",
+      body: project.features.length > 0 && (
+        <ul className="grid gap-x-10 gap-y-4 md:grid-cols-2">
+          {project.features.map((feature) => (
+            <li key={feature} className="text-body text-muted">
+              {feature}
+            </li>
+          ))}
+        </ul>
+      ),
+    },
+    {
+      id: "build",
+      label: "Decisions",
+      body: project.build.length > 0 && (
+        <dl className="grid gap-x-8 gap-y-row sm:grid-cols-2">
+          {project.build.map((item) => (
+            <div key={item.title}>
+              <dt className="font-medium">{item.title}</dt>
+              <dd className="mt-2 text-small text-muted">{item.body}</dd>
+              {/* Its record in the project's repository, where the options not taken are written down
+                  (docs/specs/last-portfolio-ideas.md, idea 8); named with the item, as each item has its own. */}
+              {item.record && (
+                <dd className="mt-2 text-small">
+                  <a href={item.record} {...newTab} className={textLink}>
+                    {/* The hidden words sit apart from the visible ones (Chromium adds a space at a hidden span), so they
+                        read "Decision record for <title>". */}
+                    Decision record<span className="sr-only"> for {item.title}</span>{" "}
+                    <ArrowUpRightIcon className="inline size-3" aria-hidden />
+                    <NewTabNote />
+                  </a>
+                </dd>
+              )}
+            </div>
+          ))}
+        </dl>
+      ),
+    },
+    {
+      id: "architecture",
+      label: "How it fits together",
+      body: project.architecture.length > 0 && <Architecture tiers={project.architecture} />,
+    },
+    {
+      // The images' sizes below follow the layout (audit DEV-3): from 956 px a Section puts its content beside its
+      // label (260 + 48 + 600 px, plus the page's 48 px padding), and from 1408 px the page stops growing. The
+      // browser test "every image's sizes match the width it is drawn at" checks them at six widths.
+      id: "closer",
+      label: "Screens",
+      body: desktops.length > 0 && (
+        <div className="grid gap-x-8 gap-y-group md:grid-cols-2">
+          {desktops.map((shot, i) => {
+            const wide = i === 0 && desktops.length % 2 === 1;
+            return (
+              <figure key={shot.src} className={wide ? "md:col-span-2" : undefined}>
+                {/* On the project's tint, as on the home page; the phone stays in the corner at every width. */}
+                <div className="relative overflow-hidden rounded-[6px] px-[6%] pt-[6%] pb-[9%]" style={{ background: `var(--tint-${project.tint})` }}>
+                  <Shot
+                    shot={shot}
+                    sizes={
+                      wide
+                        ? "(min-width: 1408px) 911px, (min-width: 956px) 60vw, 80vw"
+                        : "(min-width: 1408px) 442px, (min-width: 956px) 30vw, (min-width: 768px) 40vw, 80vw"
+                    }
+                    className="cover-shot w-full rounded-[6px] shadow-[0_24px_60px_var(--shadow)]"
+                  />
+                  {shot.phone && (
+                    <PhoneInset
+                      shot={shot.phone}
+                      sizes={
+                        wide
+                          ? "(min-width: 1408px) 166px, (min-width: 956px) 11vw, 16vw"
+                          : "(min-width: 1408px) 80px, (min-width: 956px) 5.5vw, (min-width: 768px) 7vw, 16vw"
+                      }
+                      className="cover-shot"
+                    />
+                  )}
+                </div>
+                <figcaption className="mt-3 text-small text-muted">{shot.caption}</figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      ),
+    },
+    {
+      // Each phone beside its caption, two across from 640 px, so the row is full (F-8).
+      id: "phones",
+      label: "On a phone",
+      body: (
+        <div className="grid gap-x-8 gap-y-group sm:grid-cols-2">
+          {phones.map((shot) => (
+            <figure key={shot.src} className="flex items-start gap-5">
+              <div className="w-[46%] max-w-[240px] shrink-0">
+                <Shot
+                  shot={shot}
+                  sizes="(min-width: 1408px) 231px, (min-width: 956px) 16vw, (min-width: 640px) 20vw, 45vw"
+                  className="cover-shot phone-frame w-full"
+                />
+              </div>
+              <figcaption className="pt-2 text-body text-muted">{shot.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      ),
+    },
+  ].filter((section) => section.body);
+
   return (
     <article className="page-column pt-8">
       {/* Back to this project's entry on the home page, where the reader most likely came from, rather than the top
@@ -116,127 +265,28 @@ async function CaseStudy({ params }: PageProps<"/projects/[slug]">) {
       </figure>
 
       <div className="mt-group">
-        <Section id="overview" label="Overview">
-          <div className="flex max-w-[62ch] flex-col gap-6">
-            <p className="text-lead">{project.summary}</p>
-            <p className="flex flex-wrap gap-x-6 gap-y-2 text-body">
-              {project.live && (
-                <a href={project.live} {...newTab} className={textLink}>
-                  Live site <ArrowUpRightIcon className="inline size-3.5" aria-hidden />
-                  <NewTabNote />
+        {/* What follows, near the top, in the Section's label-left layout; not sticky, as from 1280 px each section's
+            label already stays in view (docs/specs/last-portfolio-ideas.md, idea 2). */}
+        <nav aria-labelledby="contents-title" className="flex flex-wrap gap-x-12 gap-y-3 border-t border-line py-row">
+          <h2 id="contents-title" className="flex-[1_1_260px] text-small font-semibold tracking-caps uppercase">
+            On this page
+          </h2>
+          <ul className="flex min-w-0 flex-[999_1_600px] flex-wrap gap-x-6 gap-y-2 text-body">
+            {sections.map(({ id, label }) => (
+              <li key={id}>
+                <a href={`#${id}`} className={textLink}>
+                  {label}
                 </a>
-              )}
-              <a href={project.code} {...newTab} className={textLink}>
-                Code <ArrowUpRightIcon className="inline size-3.5" aria-hidden />
-                <NewTabNote />
-              </a>
-            </p>
-            <ul aria-label="Built with" className="flex flex-wrap gap-1.5">
-              {project.stack.map((tool) => (
-                <li key={tool} className={`${chip} border border-line text-ink`}>
-                  {tool}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Section>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-        {story.map(({ id, label, text }) => (
+        {sections.map(({ id, label, body }) => (
           <Section key={id} id={id} label={label}>
-            {/* The editor's line breaks are the owner's paragraphs. */}
-            <p className="max-w-[62ch] text-lead whitespace-pre-line">{text}</p>
+            {body}
           </Section>
         ))}
-
-        {project.features.length > 0 && (
-          <Section id="features" label="What it does">
-            <ul className="grid gap-x-10 gap-y-4 md:grid-cols-2">
-              {project.features.map((feature) => (
-                <li key={feature} className="text-body text-muted">
-                  {feature}
-                </li>
-              ))}
-            </ul>
-          </Section>
-        )}
-
-        {project.build.length > 0 && (
-          <Section id="build" label="Decisions">
-            <dl className="grid gap-x-8 gap-y-row sm:grid-cols-2">
-              {project.build.map((item) => (
-                <div key={item.title}>
-                  <dt className="font-medium">{item.title}</dt>
-                  <dd className="mt-2 text-small text-muted">{item.body}</dd>
-                </div>
-              ))}
-            </dl>
-          </Section>
-        )}
-
-        {project.architecture.length > 0 && (
-          <Section id="architecture" label="How it fits together">
-            <Architecture tiers={project.architecture} />
-          </Section>
-        )}
-
-        {/* The images' sizes below follow the layout (audit DEV-3): from 956 px a Section puts its content beside its
-            label (260 + 48 + 600 px, plus the page's 48 px padding), and from 1408 px the page stops growing. The
-            browser test "every image's sizes match the width it is drawn at" checks them at six widths. */}
-        {desktops.length > 0 && (
-          <Section id="closer" label="Screens">
-            <div className="grid gap-x-8 gap-y-group md:grid-cols-2">
-              {desktops.map((shot, i) => {
-                const wide = i === 0 && desktops.length % 2 === 1;
-                return (
-                  <figure key={shot.src} className={wide ? "md:col-span-2" : undefined}>
-                    {/* On the project's tint, as on the home page; the phone stays in the corner at every width. */}
-                    <div className="relative overflow-hidden rounded-[6px] px-[6%] pt-[6%] pb-[9%]" style={{ background: `var(--tint-${project.tint})` }}>
-                      <Shot
-                        shot={shot}
-                        sizes={
-                          wide
-                            ? "(min-width: 1408px) 911px, (min-width: 956px) 60vw, 80vw"
-                            : "(min-width: 1408px) 442px, (min-width: 956px) 30vw, (min-width: 768px) 40vw, 80vw"
-                        }
-                        className="cover-shot w-full rounded-[6px] shadow-[0_24px_60px_var(--shadow)]"
-                      />
-                      {shot.phone && (
-                        <PhoneInset
-                          shot={shot.phone}
-                          sizes={
-                            wide
-                              ? "(min-width: 1408px) 166px, (min-width: 956px) 11vw, 16vw"
-                              : "(min-width: 1408px) 80px, (min-width: 956px) 5.5vw, (min-width: 768px) 7vw, 16vw"
-                          }
-                          className="cover-shot"
-                        />
-                      )}
-                    </div>
-                    <figcaption className="mt-3 text-small text-muted">{shot.caption}</figcaption>
-                  </figure>
-                );
-              })}
-            </div>
-          </Section>
-        )}
-
-        {/* Each phone beside its caption, two across from 640 px, so the row is full (F-8). */}
-        <Section id="phones" label="On a phone">
-          <div className="grid gap-x-8 gap-y-group sm:grid-cols-2">
-            {phones.map((shot) => (
-              <figure key={shot.src} className="flex items-start gap-5">
-                <div className="w-[46%] max-w-[240px] shrink-0">
-                  <Shot
-                    shot={shot}
-                    sizes="(min-width: 1408px) 231px, (min-width: 956px) 16vw, (min-width: 640px) 20vw, 45vw"
-                    className="cover-shot phone-frame w-full"
-                  />
-                </div>
-                <figcaption className="pt-2 text-body text-muted">{shot.caption}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </Section>
 
         {/* The next case study as its cover, as the home page shows it (F-3). */}
         <Section id="next" label="Next project">
