@@ -16,8 +16,8 @@ const sections = [
 // On a phone (below 640 px) the columns become rows: the links side by side, wrapping (F-6).
 const column = "flex flex-col items-start gap-2 text-body max-sm:flex-row max-sm:flex-wrap max-sm:gap-x-5 max-sm:gap-y-1";
 const link = "py-0.5 text-muted transition-colors hover:text-ink";
-// A small caps caption over each column from 640 px, as editorial sites title theirs (F-6).
-const caption = "pb-1 text-label font-semibold tracking-caps text-muted uppercase max-sm:hidden";
+// A small caption over each column from 640 px, as editorial sites title theirs (F-6), in sentence case (unslop audit, 2026-12-14).
+const caption = "pb-1 text-label font-semibold text-muted max-sm:hidden";
 
 /**
  * Four columns, each under a small caption, so nothing hides behind a menu: the name, the sections, the

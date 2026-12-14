@@ -268,7 +268,7 @@ async function CaseStudy({ params }: PageProps<"/projects/[slug]">) {
         {/* What follows, near the top, in the Section's label-left layout; not sticky, as from 1280 px each section's
             label already stays in view (docs/specs/last-portfolio-ideas.md, idea 2). */}
         <nav aria-labelledby="contents-title" className="flex flex-wrap gap-x-12 gap-y-3 border-t border-line py-row">
-          <h2 id="contents-title" className="flex-[1_1_260px] text-small font-semibold tracking-caps uppercase">
+          <h2 id="contents-title" className="flex-[1_1_260px] text-small font-semibold">
             On this page
           </h2>
           <ul className="flex min-w-0 flex-[999_1_600px] flex-wrap gap-x-6 gap-y-2 text-body">

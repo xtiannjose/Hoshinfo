@@ -147,8 +147,6 @@ html {
   --text-small--line-height: 1.6;
   --text-label: 0.75rem;
   --text-label--line-height: calc(1 / 0.75);
-  /* Caps are letterspaced; lowercase never is (Butterick, letterspacing). */
-  --tracking-caps: 0.08em;
 
   /* The large gaps: between sections, between groups of blocks, between rows of a grid. Smaller gaps, inside one
      block, keep Tailwind's 4px steps. No token is called block: inline-block would gain a second meaning. */

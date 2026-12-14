@@ -6,10 +6,11 @@ import { CopyEmail } from "@/components/copy-email";
 import { NewTabNote, newTab } from "@/components/new-tab";
 import { getSite } from "@/content";
 
-// In sentence case, as the same links are in the header; only the captions are caps (audit UX-14).
+// In sentence case, as all the text is but the two wordmarks (audit UX-14).
 const small = "py-0.5 text-small font-medium transition-colors hover:text-star-ink";
-// The small caps captions over the columns, as in the header (F-6).
-const caption = "pb-1 text-label font-semibold tracking-caps text-muted uppercase";
+// The small captions over the columns, as in the header (F-6), in sentence case: caps with wide tracking read
+// as a template (unslop audit, 2026-12-14).
+const caption = "pb-1 text-label font-semibold text-muted";
 
 /**
  * The name set as wide as the page (decoration, hidden from screen readers), then the site's links on the

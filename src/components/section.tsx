@@ -28,7 +28,7 @@ export function Section({
     >
       <div className="flex flex-[1_1_260px] flex-col gap-1.5 xl:sticky xl:top-8 xl:self-start">
         <div className="flex items-center gap-3">
-          <h2 id={`${id}-title`} className="text-small font-semibold tracking-caps uppercase">
+          <h2 id={`${id}-title`} className="text-small font-semibold">
             {label}
           </h2>
           {edit && <EditLink {...edit} />}
