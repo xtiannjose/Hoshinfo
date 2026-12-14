@@ -1035,7 +1035,7 @@ test("selected text reaches 4.5:1 in Day and Night", async ({ page, isMobile }) 
   }
 });
 
-test("the footer's name runs nearly edge to edge: one line from 640 px, two on a phone, never past its container", async ({ page }) => {
+test("the footer's name is one line, nearly edge to edge until it reaches 64 px, never past its container", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   const name = await page.evaluate(() => {
@@ -1051,10 +1051,13 @@ test("the footer's name runs nearly edge to edge: one line from 640 px, two on a
       else rows.push({ mid, left: r.left, right: r.right });
     }
     const container = p.parentElement!.getBoundingClientRect();
-    return { lines: rows.length, share: Math.max(...rows.map((r) => r.right - r.left)) / container.width };
+    const share = Math.max(...rows.map((r) => r.right - r.left)) / container.width;
+    return { lines: rows.length, share, fontSize: parseFloat(getComputedStyle(p).fontSize) };
   });
-  expect(name.lines).toBe((page.viewportSize()?.width ?? 0) < 640 ? 2 : 1);
-  expect(name.share).toBeGreaterThanOrEqual(0.93);
+  expect(name.lines).toBe(1);
+  // Below the 64 px cap it fills its container; at the cap it is centred and narrower (site-footer.tsx).
+  if (name.fontSize < 64) expect(name.share).toBeGreaterThanOrEqual(0.93);
+  else expect(name.fontSize).toBe(64);
   expect(name.share).toBeLessThanOrEqual(1);
 });
 
