@@ -1,7 +1,6 @@
 "use client";
 
-import { CopyIcon } from "@phosphor-icons/react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 
 const never = () => () => {};
 // Usable only once the page runs JavaScript, and only where the browser offers a clipboard (not over plain http), so no
@@ -12,9 +11,9 @@ const canCopy = () => Boolean(navigator.clipboard?.writeText);
 /**
  * A Copy button under the footer's email, for a visitor with no mail app to open the mailto: link
  * (docs/specs/last-portfolio-ideas.md, idea 14). What happened shows beside it for two seconds, and a screen reader
- * hears it from the same status line.
+ * hears it from the same status line. Its icon comes drawn by the server (site-footer.tsx), so no icon code ships (T-39).
  */
-export function CopyEmail({ email, className = "" }: { email: string; className?: string }) {
+export function CopyEmail({ email, icon, className = "" }: { email: string; icon: ReactNode; className?: string }) {
   const shown = useSyncExternalStore(never, canCopy, () => false);
   const [message, setMessage] = useState("");
   useEffect(() => {
@@ -43,7 +42,7 @@ export function CopyEmail({ email, className = "" }: { email: string; className?
         onClick={copy}
         className="inline-flex min-h-6 items-center gap-1.5 py-0.5 text-small font-medium transition-colors hover:text-star-ink"
       >
-        <CopyIcon className="size-4" aria-hidden />
+        {icon}
         Copy<span className="sr-only"> email address</span>
       </button>
     </div>

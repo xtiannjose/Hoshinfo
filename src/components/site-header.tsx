@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon, StarIcon } from "@phosphor-icons/react/ssr";
+import { ArrowUpRightIcon, StarIcon, SunIcon, TimerIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 
 import { ManilaTime } from "@/components/clock";
@@ -75,7 +75,15 @@ export function SiteHeader() {
             <p className={caption}>Local time</p>
             <p className="py-0.5 text-muted max-sm:hidden">{site.location}</p>
             <ManilaTime className="max-sm:hidden" />
-            <ThemeSwitch />
+            {/* Drawn here, on the server, so no icon code ships to the browser (T-39). Auto runs on the clock, hence the
+                stopwatch. */}
+            <ThemeSwitch
+              icons={{
+                auto: <TimerIcon className="size-4" aria-hidden />,
+                day: <SunIcon className="size-4" aria-hidden />,
+                night: <StarIcon className="size-4" aria-hidden />,
+              }}
+            />
           </div>
         </div>
       </div>

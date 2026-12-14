@@ -1,4 +1,4 @@
-import { ArrowRightIcon, ArrowUpRightIcon, StarIcon } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon, ArrowUpRightIcon, CopyIcon, StarIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 
 import { ManilaTime, Year } from "@/components/clock";
@@ -74,7 +74,7 @@ export function SiteFooter() {
             >
               {site.email}
             </a>
-            <CopyEmail email={site.email} className="-mt-1 mb-2" />
+            <CopyEmail email={site.email} icon={<CopyIcon className="size-4" aria-hidden />} className="-mt-1 mb-2" />
             <p className="text-body">
               © <Year /> {site.name}
             </p>
