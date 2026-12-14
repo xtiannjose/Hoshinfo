@@ -21,16 +21,17 @@ export function SiteFooter() {
   return (
     <footer id="contact">
       <div className="page-column">
-        {/* Sized to the container (cqi): one line 96% of its width, or on a phone two lines, "★ Christian" then
-            "Jose", the first 96% wide; measured at 375 to 1920 px, with the margin left for other browsers' type
-            (F-3). A different name needs new sizes. The rule above it stops at the column, as every other rule
-            does (audit UX-6). */}
+        {/* Sized to the container (cqi): one line 96% of its width, measured at 375 to 1920 px with the margin
+            left for other browsers' type (F-3), until it reaches 4rem (64 px, from a container of about 700 px), then
+            centred at that size, so on a monitor it no longer outweighs the page (the owner, 2026-12-14). A
+            different name needs a new cqi. The rule above it stops at the column, as every other rule does (audit
+            UX-6). */}
         <div className="@container border-t border-line">
           <p
             aria-hidden
             // A wordmark sized to its container, outside the type scale (docs/specs/type-scale.md, non-goals).
             // eslint-disable-next-line no-restricted-syntax
-            className="pt-group pb-row text-center text-[13.3cqi] leading-[0.95] font-[1000] tracking-[0.01em] uppercase wdth-151 sm:text-[9.2cqi]"
+            className="pt-group pb-row text-center text-[min(9.2cqi,4rem)] leading-[0.95] font-[1000] tracking-[0.01em] uppercase wdth-151"
           >
             <StarIcon weight="fill" className="mr-[0.3em] inline size-[0.78em] align-[-0.04em] text-star" />
             {site.name}
