@@ -5,6 +5,7 @@ One name for each thing, so code, docs and conversation agree. Terms are in alph
 | Term | Meaning |
 | --- | --- |
 | **Address** | An entry's short name, set in the editor's Address field: a case study's link (`/projects/<address>`) or a work item's anchor (`/#<address>`), and the name of its content file and screenshot folder. Lower-case letters, digits and hyphens. |
+| **Audit of 2026-12-05** | A review of the whole site and repository. It quotes private details, so it is kept outside this public repository; its IDs (such as UX-1, SLOP-4, SECURITY-2, EGM-CD-9, F-08) only label its findings where the docs and comments cite them. What is left of it is in `docs/BACKLOG.md` (T-32 to T-34, T-37). |
 | **Band** | The home page's header and hero as one block in Night's palette, with stars and the moon, in both themes; it holds at the top while the sections scroll up over it (`.band` in `src/app/globals.css`). |
 | **Case study** | One project's page at `/projects/<address>`, from `content/projects/<address>.json`, with its screenshots in `public/shots/<address>/`. |
 | **Check command** | `npm run qa`, run before every commit (`docs/CONTEXT.md` section 4). |
