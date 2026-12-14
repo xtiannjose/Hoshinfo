@@ -14,7 +14,7 @@ export function MissingPage() {
     // No bottom padding of its own: the Section's leaves the room every page has above the footer (audit UX-3).
     <div className="page-column pt-20 md:pt-28">
       <header className="rise flex flex-col gap-4">
-        <p className="text-small tracking-caps text-muted uppercase tabular-nums">404</p>
+        <p className="text-small text-muted tabular-nums">404</p>
         <h1 className="max-w-[14em] text-display font-extrabold text-balance wdth-125">This page could not be found</h1>
         <p className="max-w-[52ch] text-lead text-muted">The address may be mistyped, or the page has moved.</p>
         <p className="text-body">

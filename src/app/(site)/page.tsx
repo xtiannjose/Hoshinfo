@@ -156,7 +156,7 @@ function Hero({ site }: { site: ReturnType<typeof getSite> }) {
         className={`page-column relative flex w-full flex-col gap-7 pt-[clamp(72px,9vw,140px)] pb-[clamp(80px,9vw,140px)] lg:pt-[min(clamp(72px,9vw,140px),7svh)] lg:pb-[min(clamp(80px,9vw,140px),7svh)] ${overMoon}`}
       >
         <div className="rise flex items-center gap-3" style={rise(0)}>
-          <p className="text-small tracking-caps text-muted uppercase">
+          <p className="text-small text-muted">
             {site.role} in {site.location}
           </p>
           <EditLink path="singleton/site" label="Edit site details: name, role, links and intro lines" />
@@ -320,7 +320,7 @@ function Toolbox({ groups, items }: { groups: { group: string; tools: string[] }
       <div className="flex flex-wrap gap-x-6 gap-y-row sm:gap-x-12">
         {groups.map(({ group, tools }) => (
           <div key={group} className="flex-[1_1_140px] sm:flex-[1_1_180px]">
-            <h3 className="text-label font-medium tracking-caps text-muted uppercase">{group}</h3>
+            <h3 className="text-label font-medium text-muted">{group}</h3>
             <ul className="mt-3.5 space-y-3">
               {tools.map((tool) => {
                 const where = usedIn(tool, items);

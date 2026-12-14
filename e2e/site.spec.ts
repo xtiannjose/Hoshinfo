@@ -698,9 +698,8 @@ test.describe("case study in the home page's language", () => {
     const project = projectWith((p) => Boolean(p.live)) ?? projects[0];
     test.skip(!project, "no case study");
     await page.goto(`/projects/${project!.slug}`);
-    // The home page's labels, from the file: the kind, up to three tools, then Live (T-22, audit EGM-CD-8).
+    // The labels, from the file: up to three tools, then Live (T-22, audit EGM-CD-8); no "Personal" chip (unslop audit).
     await expect(page.locator("main header").getByRole("list", { name: "Labels" }).getByRole("listitem")).toHaveText([
-      "Personal",
       ...(project!.stack ?? []).slice(0, 3),
       ...(project!.live ? ["Live"] : []),
     ]);
@@ -1315,10 +1314,24 @@ test("text links take the gold ink under a mouse, and the footer's links are in 
   const still = await color();
   await link.hover();
   await expect.poll(color).not.toBe(still);
-  // Only the captions over the footer's columns are caps (audit UX-14).
+  // The footer's links are in sentence case (audit UX-14).
   const links = page.getByRole("contentinfo").getByRole("navigation").getByRole("link");
   await expect(links.first()).toBeVisible();
   for (const each of await links.all()) expect(await each.evaluate((el) => getComputedStyle(el).textTransform)).toBe("none");
+});
+
+test("nothing is set in caps but the two wordmarks: the captions and section labels are in sentence case", async ({ page }) => {
+  // Caps with wide tracking over every caption read as a template (unslop audit, 2026-12-14).
+  for (const path of [...pages, "/projects/no-such-project"]) {
+    await page.goto(path);
+    const caps = await page.evaluate(() =>
+      [...document.querySelectorAll("body *")]
+        .filter((el) => getComputedStyle(el).textTransform === "uppercase")
+        .filter((el) => getComputedStyle(el.parentElement!).textTransform !== "uppercase")
+        .map((el) => el.textContent?.trim()),
+    );
+    expect(caps, path).toEqual([site.brand, site.name]);
+  }
 });
 
 test("back to top: a round button once the header is out of view, which brings the header back", async ({ page }) => {

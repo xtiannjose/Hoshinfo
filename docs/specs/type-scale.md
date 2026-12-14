@@ -33,9 +33,9 @@ Sizes in px at the default 16 px root; written in `rem` in `globals.css`. Weight
 | `lead` | 18 | 1.6 | none | The case study's summary and section text, the tagline (now 20), role titles (19), tool names, the footer email, the 404 lead |
 | `body` | 16 | 1.6 | none | Home summaries, links rows, the header's columns and the footer's text (now 15), section lines (15), the back link |
 | `small` | 14 | 1.6 | none | Periods, bullets, figure captions, architecture details, button text, skills' "where", the footer's links and credit (now 13) |
-| `label` | 12 | 1.33 | none | The small caps captions over header and footer columns, the chips (12.5), the architecture badges, the skills group headings (13) |
+| `label` | 12 | 1.33 | none | The small captions over header and footer columns, the chips (12.5), the architecture badges, the skills group headings (13) |
 
-Caps take `tracking-caps` (0.08em, a `--tracking-caps` token beside the scale), wherever they are set, and lowercase is never letterspaced, so no step carries tracking but the two large ones. Section headings (now 15 px, caps, 0.06em) become `small` in caps. Elements that need a tighter line (the tagline's `leading-snug`) keep their own `leading-*` class, which wins over the step's line height (same file, line 12, `var(--tw-leading, …)`).
+No text is set in caps but the two wordmarks, and lowercase is never letterspaced, so no step carries tracking but the two large ones. Section headings (now 15 px) become `small`. Elements that need a tighter line (the tagline's `leading-snug`) keep their own `leading-*` class, which wins over the step's line height (same file, line 12, `var(--tw-leading, …)`).
 
 ### The spacing tokens (approach A)
 
@@ -49,8 +49,9 @@ Gaps inside one block (a heading to its text, a title to its cover, the 404 page
 
 ## 3. Done when
 
-- `src/app/globals.css` defines the six `--text-*` steps, each with its line height, the three `--spacing-*` tokens and `--tracking-caps`, and clears Tailwind's own sizes with `--text-*: initial`. Check: the build.
+- `src/app/globals.css` defines the six `--text-*` steps, each with its line height, the three `--spacing-*` tokens, and clears Tailwind's own sizes with `--text-*: initial`. Check: the build.
 - No class in `src/` sets a text value of its own (a size or colour in brackets or parentheses) or uses one of Tailwind's own size names, except the two wordmarks (non-goals). Check: a `no-restricted-syntax` rule in `eslint.config.mjs`, run by `npm run lint`, with its own unit test (`src/app/type-scale.test.ts` > "a text value of its own, or Tailwind's own size, is refused", "the scale's steps, the colour tokens and other text- utilities pass"). Inline styles are not checked; only the social card has them.
+- Nothing is set in caps but the two wordmarks: the captions, section labels and the hero's first line are in sentence case. Check: `e2e/site.spec.ts` > "nothing is set in caps but the two wordmarks: the captions and section labels are in sentence case".
 - No section, group or block gap is a clamp of its own; each uses `section`, `group` or `row`. Check: a search for `-[clamp(` in `src/` finds only the hero band and its moon.
 - The hero headline still fits in three lines at 1280 px, and every other browser check passes. Check: `npm run test:e2e`, with `e2e/site.spec.ts` > "one headline, three lines at most from 1280 px, and nothing under it".
 - axe passes in Day and Night, and the Lighthouse budgets hold. Check: `e2e/site.spec.ts` > "accessibility (WCAG 2.2 AA)"; CI's Lighthouse job.
@@ -75,3 +76,4 @@ Gaps inside one block (a heading to its text, a title to its cover, the 404 page
 | 2026-12-08 | The non-goals cite ADR-0007 for the typeface and its axes | ADR-0007 replaces ADR-0002 and records them (audit EGM-CD-9, T-27) |
 | 2026-12-08 | `clearNamespace` is cited at line 3 of Tailwind's `lib.js`; the `--muted` criterion says 12 to 18 px | Line 12 does not hold it, and the comment and its test say 12 to 18 px (audit EGM-CD-6, EGM-CD-10, DOCS-6, T-27) |
 | 2026-12-08 | The Check lines name their tests as `` `file` > "title" ``, so the spec check finds a renamed or deleted one | T-28 (audit DOCS-7) |
+| 2026-12-14 | Nothing is set in caps but the two wordmarks, and the `--tracking-caps` token is gone | An unslop audit found caps with wide tracking over every caption, which read as a template; the owner chose sentence case |
