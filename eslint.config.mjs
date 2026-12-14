@@ -13,6 +13,25 @@ export const typeScaleRule = [
   { selector: `TemplateElement[value.raw=${ownValue}]`, message },
 ];
 
+// Every Phosphor icon carries all six of its weights (node_modules/@phosphor-icons/react/dist/csr/Copy.es.js and
+// dist/ssr/Copy.es.js, line 3, both import dist/defs/Copy.es.js), so an icon imported into the browser's JavaScript
+// costs every weight, about 5 kB on every page for six icons. A server component draws it from /ssr and passes it to a
+// client component as a prop (T-39, docs/specs/lighter-home-page-js.md). Type imports ship nothing.
+const phosphor = String.raw`/^@phosphor-icons\/react/`;
+const notSsr = String.raw`/^@phosphor-icons\/react(?!\/(dist\/)?ssr(\/|$))/`;
+const useClient = "ExpressionStatement[directive='use client']";
+export const iconRule = [
+  "error",
+  {
+    selector: `Program:not(:has(> ${useClient})) ImportDeclaration[importKind!='type'][source.value=${notSsr}]`,
+    message: "Import icons from @phosphor-icons/react/ssr.",
+  },
+  {
+    selector: `Program:has(> ${useClient}) ImportDeclaration[importKind!='type'][source.value=${phosphor}]`,
+    message: "Draw the icon in a server component (@phosphor-icons/react/ssr) and pass it to this client component as a prop.",
+  },
+];
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -20,22 +39,7 @@ const eslintConfig = defineConfig([
     files: ["src/**/*.{ts,tsx}"],
     // The rule's own test holds refused samples on purpose.
     ignores: ["src/**/*.test.ts"],
-    rules: {
-      "no-restricted-syntax": typeScaleRule,
-      // Phosphor's client build ships every weight of each icon it draws, about 5 KiB on every page for six icons, so
-      // the server draws them and passes them into client components as props (T-39, docs/specs/lighter-home-page-js.md).
-      "no-restricted-imports": [
-        "error",
-        {
-          paths: [
-            {
-              name: "@phosphor-icons/react",
-              message: "Import from @phosphor-icons/react/ssr in a server component, and pass the icon to a client one as a prop.",
-            },
-          ],
-        },
-      ],
-    },
+    rules: { "no-restricted-syntax": [...typeScaleRule, ...iconRule.slice(1)] },
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([

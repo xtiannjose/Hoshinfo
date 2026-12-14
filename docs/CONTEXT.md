@@ -49,7 +49,7 @@ CI (`.github/workflows/ci.yml`): lint, the docs checks, the content check, the u
 
 ## 7. Coding conventions
 
-- Components are Server Components; `"use client"` only on the smallest part that needs state, effects or a browser API. Icons come from `@phosphor-icons/react/ssr`, drawn by a server component and passed to a client one as a prop: a lint rule refuses the package's client build, which ships every weight of each icon (T-39).
+- Components are Server Components; `"use client"` only on the smallest part that needs state, effects or a browser API. Icons come from `@phosphor-icons/react/ssr`, drawn by a server component and passed to a client one as a prop, as each icon carries all six of its weights; a lint rule (`iconRule` in `eslint.config.mjs`) refuses any Phosphor import in a client component (T-39).
 - Colours, the type scale, the spacing tokens and motion live in `src/app/globals.css`: six text sizes (`text-display` to `text-label`, a lint rule refuses any other in a class name), three large gaps (`section`, `group`, `row`), one motion curve, and every animation respects `prefers-reduced-motion` (`docs/specs/type-scale.md`).
 - The Content Security Policy is in `next.config.ts`; its comments say why each rule is there.
 
