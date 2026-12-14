@@ -1,15 +1,13 @@
 "use client";
 
-import { StarIcon, SunIcon, TimerIcon } from "@phosphor-icons/react";
-import { useLayoutEffect, useSyncExternalStore } from "react";
+import { type ReactNode, useLayoutEffect, useSyncExternalStore } from "react";
 
 import { THEME_KEY, type ThemeChoice } from "@/components/theme";
 
-// Auto runs on the clock, hence the stopwatch.
 const choices = [
-  { value: "auto", label: "Auto (follows your clock)", Icon: TimerIcon },
-  { value: "day", label: "Day", Icon: SunIcon },
-  { value: "night", label: "Night", Icon: StarIcon },
+  { value: "auto", label: "Auto (follows your clock)" },
+  { value: "day", label: "Day" },
+  { value: "night", label: "Night" },
 ] as const;
 
 /** The <head> script's palette pick (components/theme.ts), run again. */
@@ -67,9 +65,10 @@ function subscribe(listener: () => void) {
 
 /**
  * Auto follows the visitor's clock; Day or Night pins one. A pill of three icons, the chosen one filled;
- * in the header's Night band its tokens are Night's, so it reads the same in both themes.
+ * in the header's Night band its tokens are Night's, so it reads the same in both themes. The icons come drawn by the
+ * server (site-header.tsx), so no icon code ships to the browser (T-39).
  */
-export function ThemeSwitch() {
+export function ThemeSwitch({ icons }: { icons: Record<ThemeChoice, ReactNode> }) {
   const current = useSyncExternalStore(subscribe, read, () => "auto");
   // In development React's Strict Mode remount clears data-theme from <html>; put it back before paint.
   // A no-op in production.
@@ -80,7 +79,7 @@ export function ThemeSwitch() {
   return (
     <fieldset className="inline-flex rounded-full border border-line p-0.5">
       <legend className="sr-only">Theme</legend>
-      {choices.map(({ value, label, Icon }) => (
+      {choices.map(({ value, label }) => (
         <label
           key={value}
           title={label}
@@ -96,7 +95,7 @@ export function ThemeSwitch() {
             onChange={() => choose(value)}
             className="sr-only"
           />
-          <Icon className="size-4" aria-hidden />
+          {icons[value]}
           <span className="sr-only">{label}</span>
         </label>
       ))}

@@ -20,7 +20,22 @@ const eslintConfig = defineConfig([
     files: ["src/**/*.{ts,tsx}"],
     // The rule's own test holds refused samples on purpose.
     ignores: ["src/**/*.test.ts"],
-    rules: { "no-restricted-syntax": typeScaleRule },
+    rules: {
+      "no-restricted-syntax": typeScaleRule,
+      // Phosphor's client build ships every weight of each icon it draws, about 5 KiB on every page for six icons, so
+      // the server draws them and passes them into client components as props (T-39, docs/specs/lighter-home-page-js.md).
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@phosphor-icons/react",
+              message: "Import from @phosphor-icons/react/ssr in a server component, and pass the icon to a client one as a prop.",
+            },
+          ],
+        },
+      ],
+    },
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([

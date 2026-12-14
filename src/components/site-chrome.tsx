@@ -1,3 +1,4 @@
+import { ArrowUpIcon } from "@phosphor-icons/react/ssr";
 import type { ReactNode } from "react";
 
 import { BackToTop } from "@/components/back-to-top";
@@ -28,7 +29,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         {children}
       </main>
       <SiteFooter />
-      <BackToTop />
+      <BackToTop icon={<ArrowUpIcon weight="bold" className="size-5" aria-hidden />} />
     </>
   );
 }
