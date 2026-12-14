@@ -3,7 +3,7 @@ export type ThemeChoice = "auto" | "day" | "night";
 export const THEME_KEY = "hoshinfo-theme";
 
 /**
- * Runs in <head> before first paint, as on Hoshikopi (its ADR 0010): Day from 6 AM to 6 PM on the
+ * Runs in <head> before first paint: Day from 6 AM to 6 PM on the
  * visitor's own clock, Night otherwise, unless they pinned one. It checks again every minute so an
  * open page turns at 6:00 and 18:00, crossfading where the browser can (a hidden tab switches at
  * once), and exposes itself as window.hoshinfoTheme for the switch's Auto. A choice the switch could not save

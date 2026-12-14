@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const dev = process.env.NODE_ENV === "development";
 
 // The site's Content Security Policy. Next's own inline scripts differ on every page, and nonces would
-// make every page dynamic, so scripts keep 'unsafe-inline' (Hoshikopi's ADR 0013 makes the same call).
+// make every page dynamic, so scripts keep 'unsafe-inline'.
 // What it does block: scripts, styles and fonts from other sites, sending data anywhere but this site
 // (connect-src, img-src), plugins, <base> tricks, and being framed. Development adds what hot reload needs.
 // Preview deployments (VERCEL_ENV, set at build time) also allow Vercel's toolbar and comments, with the
