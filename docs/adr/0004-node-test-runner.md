@@ -14,7 +14,7 @@ Testing rule 1 wants a unit test for logic with a branch, and until now only the
 
 ## Options considered
 
-- **Vitest, as in Hoshikopi and Hoshimono:** watch mode and a nicer report, but it is a dev dependency with its own config, for a handful of functions.
+- **Vitest:** watch mode and a nicer report, but it is a dev dependency with its own config, for a handful of functions.
 - **Playwright's runner for unit tests too:** it is already installed, but it is built for browsers and would start a server for code that needs none.
 
 ## Revisit when
