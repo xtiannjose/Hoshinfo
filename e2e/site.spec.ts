@@ -698,9 +698,8 @@ test.describe("case study in the home page's language", () => {
     const project = projectWith((p) => Boolean(p.live)) ?? projects[0];
     test.skip(!project, "no case study");
     await page.goto(`/projects/${project!.slug}`);
-    // The home page's labels, from the file: the kind, up to three tools, then Live (T-22, audit EGM-CD-8).
+    // The labels, from the file: up to three tools, then Live (T-22, audit EGM-CD-8); no "Personal" chip (unslop audit).
     await expect(page.locator("main header").getByRole("list", { name: "Labels" }).getByRole("listitem")).toHaveText([
-      "Personal",
       ...(project!.stack ?? []).slice(0, 3),
       ...(project!.live ? ["Live"] : []),
     ]);
