@@ -79,7 +79,7 @@ Screened and set aside: jhey.dev, rauno.me, emilkowal.ski, alexwidua.com, lynnan
 
 ### Share images, icons and the address
 
-- Next generates link previews with `ImageResponse`: custom fonts are read from a file, but "Only `ttf`, `otf`, and `woff` font formats are supported", the fonts, images and code together must stay under 500 KB, and layouts use flexbox, not grid (`node_modules/next/dist/docs/app/api-reference/functions/image-response.md`, lines 50 to 52). Local images are read with `readFile` and passed to `<img>` (`node_modules/next/dist/docs/app/api-reference/file-conventions/metadata/opengraph-image.md`, line 424 on, and lines 106 to 158 for a font). `next/font` serves Roboto Flex as WOFF2 only, so the card would need its own TTF.
+- Next generates link previews with `ImageResponse`: custom fonts are read from a file, but "Only `ttf`, `otf`, and `woff` font formats are supported", the fonts, images and code together must stay under 500 KB, and layouts use flexbox, not grid (`node_modules/next/dist/docs/app/api-reference/functions/image-response.md`, lines 53 to 55). Local images are read with `readFile` and passed to `<img>` (`node_modules/next/dist/docs/app/api-reference/file-conventions/metadata/opengraph-image.md`, line 424 on, and lines 106 to 158 for a font). `next/font` serves Roboto Flex as WOFF2 only, so the card would need its own TTF.
 - Next writes `<link rel="apple-touch-icon">` for an `apple-icon` file or an `apple-icon.tsx` route that returns an image, as `icon.tsx` already does (`node_modules/next/dist/docs/app/api-reference/file-conventions/metadata/app-icons.md`, lines 49 to 56 and 74 to 79). Apple uses that icon when someone adds the page to the Home screen; without one, it looks for `apple-touch-icon` files in the site's root ([Apple, configuring web applications](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html)).
 - `theme-color` is not Baseline, and its `media` attribute follows `prefers-color-scheme` ([MDN, theme-color](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/theme-color)), which this site's clock-driven Day and Night does not use. So it is left out of the ideas.
 - "Pick one of those URLs as your canonical URL, and use redirects to send traffic from the other URLs to your preferred URL"; and do not name different canonicals through different techniques ([Google Search Central, consolidate duplicate URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls)). Until T-18, cjose.dev named the apex as canonical and redirected the apex away to `www`, the opposite.
@@ -156,7 +156,7 @@ Guidance:
 - https://practicaltypography.com/resumes.html
 
 Installed sources in this repository:
-- `node_modules/next/dist/docs/app/api-reference/functions/image-response.md` (lines 50 to 52)
+- `node_modules/next/dist/docs/app/api-reference/functions/image-response.md` (lines 53 to 55)
 - `node_modules/next/dist/docs/app/api-reference/file-conventions/metadata/opengraph-image.md` (lines 106 to 158, and line 424 on)
 - `node_modules/next/dist/docs/app/api-reference/file-conventions/metadata/app-icons.md` (lines 49 to 56 and 74 to 79)
 
