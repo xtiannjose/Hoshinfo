@@ -42,7 +42,7 @@ export function PhoneInset({ shot, sizes, className = "" }: { shot: ShotData; si
 /**
  * A desktop screen that gives way to its phone screen below 640 px, where the desktop one shrinks past
  * reading (F-2). A <picture>, so the browser fetches only the one it shows: next/image's art direction
- * (node_modules/next/dist/docs/app/api-reference/components/image.md, "Art direction", line 1346). The alt is
+ * (node_modules/next/dist/docs/app/api-reference/components/image.md, "Art direction", line 1347). The alt is
  * the desktop shot's, since both show the same page.
  */
 export function PhoneFirst({

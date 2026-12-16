@@ -63,7 +63,7 @@ Screened and set aside: rauno.me, emilkowal.ski, jakub.kr, frankchimero.com and 
 ### Covers and imagery
 
 - People look at images that carry information and ignore filler ([NN/g, photos as web content](https://www.nngroup.com/articles/photos-as-web-content/)). Placeholder boxes inside a screenshot read as filler.
-- When an image shrunk for a small screen loses its subject, art-direct it with `<picture>` and `<source media>` ([MDN, responsive images](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images)). Next supports this through `getImageProps` (`node_modules/next/dist/docs/app/api-reference/components/image.md`, "Art direction", line 1346).
+- When an image shrunk for a small screen loses its subject, art-direct it with `<picture>` and `<source media>` ([MDN, responsive images](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images)). Next supports this through `getImageProps` (`node_modules/next/dist/docs/app/api-reference/components/image.md`, "Art direction", line 1347).
 - Never lazy-load the LCP image; give `fetchpriority="high"` to one or two images at most ([web.dev, optimize LCP](https://web.dev/articles/optimize-lcp)). The moon already does; covers below the fold should stay lazy.
 - Variable fonts are larger than single styles, so each added axis costs bytes ([web.dev, font best practices](https://web.dev/articles/font-best-practices)).
 
@@ -94,7 +94,7 @@ Ranked by visible improvement for the effort. None adds a package. Ideas marked 
 | # | Idea | Where on the site | Seen at | Effort | New package? | Risk |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | From 1280 px, make each section's label and intro line sticky, so the left column stays useful while its content scrolls. | `Section` in `src/app/(site)/page.tsx` | brittanychiang.com, nickclement.com; MDN position | S | no | none |
-| 2 | Below about 640 px, make the phone screenshot the cover's main image (with `<picture>`, so only one file loads) instead of a 280 px desktop screen. | `Cover` in `src/app/(site)/page.tsx`, `src/components/shot.tsx` | daneden.me; MDN responsive images; Next `image.md` line 1346 | M | no | Lighthouse, low: covers are below the fold and stay lazy; keep the 16:10 box so nothing shifts |
+| 2 | Below about 640 px, make the phone screenshot the cover's main image (with `<picture>`, so only one file loads) instead of a 280 px desktop screen. | `Cover` in `src/app/(site)/page.tsx`, `src/components/shot.tsx` | daneden.me; MDN responsive images; Next `image.md` line 1347 | M | no | Lighthouse, low: covers are below the fold and stay lazy; keep the 16:10 box so nothing shifts |
 | 3 | Set the Night band apart: a deeper navy for the band than for the sections, as Day already shows. | `globals.css`, `.band` and the Night tokens | Apple HIG dark mode (base and elevated); the brief's own band criterion | S | no | accessibility: re-run axe and re-measure the headline over the moon |
 | 4 | In Night, dim light screenshots a little and give dark ones a 1 px light edge, so they neither glare nor sink into the navy tints. | `Cover` and `PhoneInset`, `globals.css` | Apple HIG dark mode ("soften the color of white backgrounds") | S | no | none |
 | 5 | Add `scroll-padding-bottom` for the Back to top button and keep it clear of right-aligned labels and links. | `globals.css` (`html`), `src/components/back-to-top.tsx` | WCAG 2.4.11 and C43; NN/g back to top | S | no | none; it lowers an accessibility risk |
@@ -189,7 +189,7 @@ Guidance:
 
 Installed sources in this repository:
 - `node_modules/next/dist/docs/app/guides/view-transitions.md` ("Step 1", "Respecting reduced motion")
-- `node_modules/next/dist/docs/app/api-reference/components/image.md` (line 1346, "Art direction")
+- `node_modules/next/dist/docs/app/api-reference/components/image.md` (line 1347, "Art direction")
 - `node_modules/next/dist/compiled/@next/font/dist/google/font-data.json` ("Roboto Flex" axes)
 - `node_modules/react/cjs/react.production.js` (line 395, `exports.ViewTransition`)
 
