@@ -1,6 +1,7 @@
 import { makeRouteHandler } from "@keystatic/next/route-handler";
 
 import config from "../../../../../keystatic.config";
+import { guardGitHubAuth } from "../github-guard";
 
 // Saves edits: to the files on disk in development, through GitHub on the live site.
 // Outside development Keystatic needs the GitHub App's secrets (it throws without them, which would
@@ -11,4 +12,8 @@ const ready =
 
 const notSetUp = () => new Response("The editor is not set up on this deployment yet.", { status: 404 });
 
-export const { GET, POST } = ready ? makeRouteHandler({ config }) : { GET: notSetUp, POST: notSetUp };
+// Keystatic answers GET and POST with one handler; the guard closes its sign-in's gaps (T-32, github-guard.ts).
+const editor = ready ? guardGitHubAuth(makeRouteHandler({ config }).GET) : notSetUp;
+
+export const GET = editor;
+export const POST = editor;
