@@ -1,4 +1,4 @@
-# Keeps the pinned GitHub Actions in ci.yml current (one PR a month at most). npm security fixes come
+# Keeps the pinned GitHub Actions in every workflow in .github/workflows/ current (one PR a month at most). npm security fixes come
 # from Dependabot security updates, switched on in the repository's settings.
 version: 2
 updates:
