@@ -4,9 +4,9 @@ The one status file: where the project stands, what is open in what order, and w
 
 ## Now (2026-12-16)
 
-- **Where it stands:** the site is built and live. Every idea the owner picked from the two research notes is done, the last four with PR #75 (`docs/specs/last-portfolio-ideas.md`), the audit of 2026-12-05 is done but for T-32 to T-34 and T-37, and the home page's JavaScript holds its 190 kB budget (T-39: 183.90 kB in kB of 1,024 bytes, as `docs/specs/lighter-home-page-js.md` now counts them, with the client components' icons drawn by the server). What is left is the owner's content, the monthly check, and backlog rows that wait on an event. Finished work: each backlog row in `docs/archive/BACKLOG-DONE.md`, and this block's Done list until 2026-12-05 in `docs/archive/ROADMAP-DONE.md`.
+- **Where it stands:** the site is built and live. Every idea the owner picked from the two research notes is done, the last four with PR #75 (`docs/specs/last-portfolio-ideas.md`), the audit of 2026-12-05 is done but for T-33, T-34 and T-37, and the home page's JavaScript holds its 190 kB budget (T-39: 183.90 kB in kB of 1,024 bytes, as `docs/specs/lighter-home-page-js.md` now counts them, with the client components' icons drawn by the server). What is left is the owner's content, the monthly check, and backlog rows that wait on an event. Finished work: each backlog row in `docs/archive/BACKLOG-DONE.md`, and this block's Done list until 2026-12-05 in `docs/archive/ROADMAP-DONE.md`.
 - **Next, the owner's:** fill each case study's "My role", "The problem" and "Outcome and what I learned" in the editor (the fields came with F-8, `docs/specs/case-study-redesign.md`); recapture the iOne Helpdesk shot (T-37) and the Hoshimono cover with product photos (T-40).
-- **Then:** the monthly check in early January 2027, which also runs the checks in T-17, F-5, T-32 and T-34. T-33, T-36, T-38 and T-41 wait on the events in their rows (`docs/BACKLOG.md`).
+- **Then:** the monthly check in early January 2027, which also runs the checks in T-17, F-5 and T-34. T-33, T-36, T-38 and T-41 wait on the events in their rows (`docs/BACKLOG.md`).
 
 ## Always on
 
