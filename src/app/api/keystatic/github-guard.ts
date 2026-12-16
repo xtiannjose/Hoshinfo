@@ -7,10 +7,14 @@
 // - github/logout (line 361) answers any request, so a link on another site signed the owner out;
 // - githubOauthCallback put the address's `error_description` on a cjose.dev page (line 402).
 // Thinkmill/keystatic#1669 and its fix #1676 cover the first; once a release closes all three, this file can go.
+// A return from installing the GitHub App (Keystatic's manifest asks GitHub to sign in on install) carries no state, or
+// Keystatic's fixed `state=close`, so it is refused too: anyone can send those. The install itself is done on GitHub by
+// then, and signing in again from /keystatic works.
 
 type Handler = (request: Request) => Promise<Response>;
 
-const STATE = "hoshinfo-gh-state";
+// One cookie per sign-in, named by its state as Keystatic names its own (`ks-<state>`), so two tabs can sign in at once.
+const STATE = "hoshinfo-gh-state-";
 const AUTHORIZE = "https://github.com/login/oauth/authorize?";
 // Only the sign-in and the return from GitHub read it. Lax still sends it on GitHub's redirect back, a top-level GET.
 const ATTRIBUTES = `Path=/api/keystatic/github; HttpOnly; SameSite=Lax${process.env.NODE_ENV === "production" ? "; Secure" : ""}`;
@@ -52,25 +56,25 @@ export function guardGitHubAuth(handler: Handler): Handler {
       if (url.searchParams.has("error") || url.searchParams.has("error_description")) {
         return refuse(400, "GitHub sign-in did not finish. Go back to /keystatic and sign in again.");
       }
-      const state = url.searchParams.get("state");
-      if (!state || cookie(request, STATE) !== encodeURIComponent(state)) {
+      const state = url.searchParams.get("state") ?? "";
+      if (!/^[0-9a-f]{1,64}$/.test(state) || cookie(request, STATE + state) !== "1") {
         return refuse(400, "This sign-in did not start here, or took too long. Go back to /keystatic and sign in again.");
       }
       const response = await handler(request);
-      return withHeaders(response, (headers) => headers.append("Set-Cookie", `${STATE}=; Max-Age=0; ${ATTRIBUTES}`));
+      return withHeaders(response, (headers) => headers.append("Set-Cookie", `${STATE}${state}=; Max-Age=0; ${ATTRIBUTES}`));
     }
 
     const response = await handler(request);
     const location = response.headers.get("location");
     if (!location?.startsWith(AUTHORIZE)) return response;
-    // github/login, or github/repo-not-found when its refresh fails. Keystatic's own state is kept when it set one, as
-    // its callback finds the page to reopen by it.
+    // github/login, or github/repo-not-found when its refresh fails. Keystatic's own state (hex, line 538) is kept when
+    // it set one, as its callback finds the page to reopen by it. An hour leaves time for GitHub's two-factor step.
     const authorize = new URL(location);
     const state = authorize.searchParams.get("state") ?? crypto.randomUUID().replaceAll("-", "");
     authorize.searchParams.set("state", state);
     return withHeaders(response, (headers) => {
       headers.set("Location", authorize.toString());
-      headers.append("Set-Cookie", `${STATE}=${encodeURIComponent(state)}; Max-Age=600; ${ATTRIBUTES}`);
+      headers.append("Set-Cookie", `${STATE}${state}=1; Max-Age=3600; ${ATTRIBUTES}`);
     });
   };
 }
