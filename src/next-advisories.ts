@@ -30,13 +30,14 @@ function compare(a: Version, b: Version) {
   return a.pre.localeCompare(b.pre, "en", { numeric: true });
 }
 
-// The fix the installed version needs: the one for its own minor line when the advisory lists one (Next.js backports
-// to older minors, such as "16.0.11, 16.1.5"), or else the newest for its major. None when it already has it, or the
-// advisory lists no fix for its major (another major's advisory).
-// ponytail: a fix written without a full version ("16.3.?") is skipped; Dependabot and the monthly check still catch it.
+// The fix the installed version needs: the newest for its own minor line when the advisory lists one (Next.js
+// backports to older minors, such as "16.0.11, 16.1.5", and some advisories list a canary before the release), or else
+// the newest for its major. None when it already has it, or the advisory lists no fix for its major.
+// ponytail: a fix written without a full version ("16.3.?") is skipped, as Dependabot and the monthly check still
+// catch it; reading the affected ranges for those would be the upgrade, if one is ever missed.
 function neededFix(fixes: Version[], installed: Version) {
   const major = fixes.filter((fix) => fix.numbers[0] === installed.numbers[0]).sort(compare);
-  const fix = major.find((each) => each.numbers[1] === installed.numbers[1]) ?? major.at(-1);
+  const fix = major.findLast((each) => each.numbers[1] === installed.numbers[1]) ?? major.at(-1);
   return fix && compare(fix, installed) > 0 ? fix : undefined;
 }
 
@@ -54,15 +55,23 @@ export function affecting(advisories: Advisory[], version: string): string[] {
   });
 }
 
-if (import.meta.main) {
-  const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
-  const version: string = lock.packages["node_modules/next"].version;
-  // ponytail: only the newest 100 advisories; a version older than that many has far bigger problems than this check.
-  const url = "https://api.github.com/repos/vercel/next.js/security-advisories?state=published&sort=published&direction=desc&per_page=100";
-  const token = process.env.GITHUB_TOKEN;
-  const response = await fetch(url, { headers: { Accept: "application/vnd.github+json", ...(token && { Authorization: `Bearer ${token}` }) } });
+// ponytail: only the newest 100 advisories, as a version older than that many has far bigger problems than this check;
+// following the answer's Link header past the first page would be the upgrade.
+const ADVISORIES = "https://api.github.com/repos/vercel/next.js/security-advisories?state=published&sort=published&direction=desc&per_page=100";
+
+// The installed next (from the lockfile's text) and the advisories that name a newer fix. `get` fetches a URL.
+export async function check(lockText: string, get: (url: string) => Promise<Response>) {
+  const version: string | undefined = JSON.parse(lockText).packages?.["node_modules/next"]?.version;
+  if (!version) throw new Error("package-lock.json names no installed next");
+  const response = await get(ADVISORIES);
   if (!response.ok) throw new Error(`GitHub answered ${response.status} for Next.js's advisories`);
-  const found = affecting(await response.json(), version);
+  return { version, found: affecting(await response.json(), version) };
+}
+
+if (import.meta.main) {
+  const token = process.env.GITHUB_TOKEN;
+  const headers = { Accept: "application/vnd.github+json", ...(token && { Authorization: `Bearer ${token}` }) };
+  const { version, found } = await check(readFileSync("package-lock.json", "utf8"), (url) => fetch(url, { headers }));
   if (found.length === 0) {
     console.log(`next ${version}: no published Next.js advisory names a newer fix.`);
   } else {

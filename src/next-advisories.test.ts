@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { affecting } from "./next-advisories.ts";
+import { affecting, check } from "./next-advisories.ts";
 
 // Shaped like GitHub's answer for Next.js's advisories: one entry per release line, each with its fix.
 function advisory(fixes: string, more: { withdrawn_at?: string; name?: string } = {}) {
@@ -37,6 +37,7 @@ test("the fix for the installed minor counts first, so an older minor's backport
     ["16.0.11, 16.1.5", "16.1.4", "16.1.5"],
     ["16.0.11, 16.1.5", "16.2.0", undefined],
     ["16.6.1", "16.5.2", "16.6.1"],
+    ["16.5.0-canary.20, 16.5.2", "16.5.1", "16.5.2"],
   ];
   for (const [fixes, version, fix] of cases) {
     const found = reported(fixes, version);
@@ -61,4 +62,15 @@ test("a withdrawn advisory, another package's, and one with no fix for the insta
     advisory("16.3.?"),
   ];
   assert.deepEqual(affecting(advisories, "16.5.2"), []);
+});
+
+// The run's own steps, with the lockfile's text and GitHub's answer faked (testing rule 6).
+test("the run reads the installed next from the lockfile, and stops on GitHub's error rather than passing", async () => {
+  const lock = JSON.stringify({ packages: { "node_modules/next": { version: "16.5.0" } } });
+  const answer = (body: unknown, status = 200) => async () => Response.json(body, { status });
+  const run = await check(lock, answer([advisory("16.5.2")]));
+  assert.equal(run.version, "16.5.0");
+  assert.equal(run.found.length, 1);
+  await assert.rejects(check(lock, answer({ message: "rate limited" }, 403)), /GitHub answered 403/);
+  await assert.rejects(check("{}", answer([])), /names no installed next/);
 });

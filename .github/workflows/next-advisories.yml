@@ -7,7 +7,7 @@ name: Next.js advisories
 
 on:
   schedule:
-    # 00:23 UTC, 08:23 in Manila: off the hour, when GitHub delays scheduled runs the most.
+    # 00:23 UTC, 08:23 in Manila: off the hour, as GitHub delays runs at the top of the hour the most.
     - cron: "23 0 * * *"
   workflow_dispatch:
   # A change to the check runs it once on its pull request.

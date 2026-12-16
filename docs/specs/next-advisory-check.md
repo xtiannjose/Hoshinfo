@@ -27,6 +27,7 @@ How A reads the advisories: `GET /repos/vercel/next.js/security-advisories`, the
 - An advisory with a fix newer than the installed `next` is reported with that fix, and the fixed version and later ones pass. Check: `src/next-advisories.test.ts` > "an advisory with a fix newer than the installed next is reported, with that fix", "the fixed version, and later ones, pass".
 - A backport to an older minor neither passes nor fails a newer one. Check: `src/next-advisories.test.ts` > "the fix for the installed minor counts first, so an older minor's backport neither passes nor fails it".
 - Fixes written loosely are read. Check: `src/next-advisories.test.ts` > "fixes written loosely are read: a v prefix, a list, a canary release".
+- The run reads the installed `next` from the lockfile, and an error from GitHub fails it rather than passing. Check: `src/next-advisories.test.ts` > "the run reads the installed next from the lockfile, and stops on GitHub's error rather than passing".
 - A withdrawn advisory, another package's, and one with no fix for the installed major are left out. Check: `src/next-advisories.test.ts` > "a withdrawn advisory, another package's, and one with no fix for the installed major are left out".
 - Against the real list on 2026-12-16, 16.5.2 passes, while 16.5.0, 16.5.1 and 16.4.5 report the eight advisories of 2026-12-15, and 16.4.4 reports 15. Check: a run of the script and a replay of those versions, in the pull request.
 - The workflow runs daily with read-only permissions, and passes on its pull request. Check: the workflow's run on the pull request.
@@ -35,6 +36,7 @@ How A reads the advisories: `GET /repos/vercel/next.js/security-advisories`, the
 
 - Patching: the owner merges a branch, as before (`docs/workflow/WORKFLOW.md` section 6).
 - Other packages: Dependabot and `npm audit` cover them; only Next.js's advisories have run days ahead of the database.
+- A list of reviewed advisories to ignore: a report clears once `next` is updated past the fix it names, which is the update the report asks for, even when the installed minor turns out not to be affected.
 - An advisory whose fix is written without a full version ("16.3.?") or only for another major, and anything past the newest 100 advisories: skipped (the `ponytail:` comments in `src/next-advisories.ts`); Dependabot and the monthly check still catch them.
 
 ## Changes
