@@ -147,13 +147,15 @@ function entries<T extends { order: number; name: string }>(dir: string): (T & {
 // Sizes by file, so a page that shows a screenshot several times reads its header once.
 const sizes = new Map<string, [number, number]>();
 
-/**
- * Width and height of a file under public/. The first 64 kB hold them for PNG, WebP and most JPEGs.
- * Build time only: next.config.ts leaves public/shots out of the server functions (T-42), so a page that called this
- * at request time would fail on Vercel.
- */
+/** Width and height of a file under public/. The first 64 kB hold them for PNG, WebP and most JPEGs. */
 function sizeOf(src: string): [number, number] {
   const file = path.join(process.cwd(), "public", src);
+  // Vercel's functions have no public/shots (next.config.ts, T-42), and a page renders there again for a link-preview
+  // bot, so it takes the size the build read. Wherever the file is (the build, development), the file wins.
+  if (!fs.existsSync(file)) {
+    const built = (JSON.parse(process.env.SHOT_SIZES ?? "{}") as Record<string, [number, number]>)[src];
+    if (built) return built;
+  }
   const key = `${file}:${fs.statSync(file).mtimeMs}`;
   let size = sizes.get(key);
   if (!size) {

@@ -26,6 +26,7 @@ function fakeImages() {
   png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
   png.writeUInt32BE(2880, 16);
   png.writeUInt32BE(1800, 20);
+  mock.method(fs, "existsSync", (() => true) as unknown as typeof fs.existsSync);
   mock.method(fs, "statSync", (() => ({ mtimeMs: 0 })) as unknown as typeof fs.statSync);
   mock.method(fs, "openSync", (() => 3) as unknown as typeof fs.openSync);
   mock.method(fs, "readSync", ((_fd: number, buffer: Uint8Array) => (buffer.set(png), png.length)) as unknown as typeof fs.readSync);
@@ -122,6 +123,25 @@ test("an entry written by hand without its lists reads them as empty, as the edi
   assert.deepEqual([work.stack, work.shots], [[], []]);
   assert.deepEqual(getExperience(), []);
   assert.deepEqual(getToolbox(), [{ group: "Group", tools: [] }]);
+});
+
+test("a screenshot missing from the function takes the size the build read; one on disk is read from its file", (t) => {
+  // Vercel's functions have no public/shots (T-42), and a link-preview bot's request renders the page again there.
+  fakeImages();
+  mock.method(fs, "existsSync", ((file: string) => !file.includes("gone")) as unknown as typeof fs.existsSync);
+  process.env.SHOT_SIZES = JSON.stringify({ "/shots/gone/image.png": [1120, 700], "/shots/here/image.png": [1, 1] });
+  t.after(() => delete process.env.SHOT_SIZES);
+  fakeContent({
+    "work/gone.json": { order: 1, name: "Gone", company: "Example Org", summary: "s", shots: [{ image: "/shots/gone/image.png", alt: "a", caption: "c" }] },
+    "work/here.json": { order: 2, name: "Here", company: "Example Org", summary: "s", shots: [{ image: "/shots/here/image.png", alt: "a", caption: "c" }] },
+  });
+  assert.deepEqual(
+    getWork().map((work) => work.shots[0].size),
+    [
+      [1120, 700],
+      [2880, 1800],
+    ],
+  );
 });
 
 test("the role reads mid-title with a plain first word lowercased and every other capital kept", () => {

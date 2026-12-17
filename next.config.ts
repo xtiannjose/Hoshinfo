@@ -1,6 +1,21 @@
+import fs from "node:fs";
+import path from "node:path";
+
+import { imageSize } from "image-size";
 import type { NextConfig } from "next";
 
 const dev = process.env.NODE_ENV === "development";
+
+/** Width and height of every screenshot, by its address ("/shots/<path>"); none where public/shots is missing (T-42). */
+const shotSizes = (dir = "public/shots") =>
+  Object.fromEntries(
+    (fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true, encoding: "utf8" }) : [])
+      .filter((file) => /\.(png|jpe?g|webp|avif|gif)$/i.test(file))
+      .map((file) => {
+        const { width, height } = imageSize(fs.readFileSync(path.join(dir, file)));
+        return [`/shots/${file.split(path.sep).join("/")}`, [width, height]];
+      }),
+  );
 
 // The site's Content Security Policy. Next's own inline scripts differ on every page, and nonces would
 // make every page dynamic, so scripts keep 'unsafe-inline'.
@@ -61,11 +76,14 @@ const nextConfig: NextConfig = {
     "/**/*": ["./content/**/*.json"],
   },
   // sizeOf in src/content/index.ts reads the screenshots' sizes from a path built at run time, so the tracer put all
-  // of public/shots (19.4 MB) into every function, and Vercel stores that once per deployment (T-42). Every page that
-  // shows a screenshot is prerendered, so sizeOf runs only during the build; the CDN serves the files themselves.
+  // of public/shots (19.4 MB) into every function, and Vercel stores that once per deployment (T-42). The CDN serves
+  // the files themselves, and a page that renders on request (for a link-preview bot) takes the sizes below.
   outputFileTracingExcludes: {
     "/**/*": ["./public/shots/**/*"],
   },
+  // Every screenshot's size, read once here and written into the server code by the build (env.md in
+  // node_modules/next/dist/docs/app/api-reference/config/next-config-js/), for the functions that lack the files.
+  env: { SHOT_SIZES: JSON.stringify(shotSizes()) },
   // Tools that ask for /favicon.ico by name (feed readers, bookmarks, some crawlers) get the icon that src/app/icon.tsx
   // draws for <link rel="icon">, instead of the 404 page; browsers take PNG at that address (audit QA-12).
   async rewrites() {
