@@ -150,6 +150,12 @@ const sizes = new Map<string, [number, number]>();
 /** Width and height of a file under public/. The first 64 kB hold them for PNG, WebP and most JPEGs. */
 function sizeOf(src: string): [number, number] {
   const file = path.join(process.cwd(), "public", src);
+  // Vercel's functions have no public/shots (next.config.ts, T-42), and a page renders there again for a link-preview
+  // bot, so it takes the size the build read. Wherever the file is (the build, development), the file wins.
+  if (!fs.existsSync(file)) {
+    const built = (JSON.parse(process.env.SHOT_SIZES ?? "{}") as Record<string, [number, number]>)[src];
+    if (built) return built;
+  }
   const key = `${file}:${fs.statSync(file).mtimeMs}`;
   let size = sizes.get(key);
   if (!size) {
@@ -168,6 +174,29 @@ function sizeOf(src: string): [number, number] {
     sizes.set(key, size);
   }
   return size;
+}
+
+/**
+ * Every screenshot's size by its address, which next.config.ts reads during the build into SHOT_SIZES (T-42). Any
+ * format the editor uploads counts. A file whose size cannot be read is left out, so it never stops the build or
+ * `npm run dev`; a page that shows it still fails on it, naming its content file.
+ */
+export function shotSizes(): Record<string, [number, number]> {
+  const pub = path.join(process.cwd(), "public");
+  if (!fs.existsSync(path.join(pub, "shots"))) return {};
+  return Object.fromEntries(
+    fs
+      .readdirSync(path.join(pub, "shots"), { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .flatMap((entry) => {
+        const src = `/${path.relative(pub, path.join(entry.parentPath, entry.name)).split(path.sep).join("/")}`;
+        try {
+          return [[src, sizeOf(src)]];
+        } catch {
+          return [];
+        }
+      }),
+  );
 }
 
 function shot(raw: RawScreen, kind: Shot["kind"] = raw.kind ?? "desktop"): Shot {
