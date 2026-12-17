@@ -14,9 +14,8 @@ const hidden = (p) => {
 };
 const missing = (p) => Object.assign(new Error(`ENOENT: no such file or directory, '${p}' (hidden by e2e/no-shots.mjs)`), { code: "ENOENT", path: String(p) });
 
-const hide = (target, name, style) => {
-  const real = target[name];
-  target[name] = function (p, ...rest) {
+const wrap = (real, style) =>
+  function (p, ...rest) {
     if (!hidden(p)) return real.call(this, p, ...rest);
     if (style === "exists") return false;
     if (style === "promise") return Promise.reject(missing(p));
@@ -24,6 +23,13 @@ const hide = (target, name, style) => {
     if (style === "sync" || typeof callback !== "function") throw missing(p);
     process.nextTick(callback, missing(p));
   };
+// The wrapper keeps the original's own properties: realpathSync.native, which Next calls on Linux and macOS, and the
+// util.promisify symbols of fs.read and fs.write. A .native variant is hidden the same way.
+const hide = (target, name, style) => {
+  const real = target[name];
+  const wrapper = Object.defineProperties(wrap(real, style), Object.getOwnPropertyDescriptors(real));
+  if (typeof real.native === "function") wrapper.native = wrap(real.native, style);
+  target[name] = wrapper;
 };
 // Lower-case functions only (not Stats, Dirent and the other classes); streams and watchers report errors their own way.
 for (const name of Object.keys(fs).filter((n) => typeof fs[n] === "function" && /^[a-z]/.test(n) && !/Stream$|watch|^exists$/i.test(n))) {
