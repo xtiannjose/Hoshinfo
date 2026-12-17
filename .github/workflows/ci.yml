@@ -1,5 +1,5 @@
 # Every pull request and every push to main (editor saves included): the secret scan, lint, the docs checks, the
-# content check, the unit tests, a production build (which type-checks), then the Playwright checks in e2e/ against that build. Vercel's Deployment
+# content check, the unit tests, a production build (which type-checks), then the Playwright checks in e2e/ against that build and the bot check. Vercel's Deployment
 # Checks wait for this job before a production deploy goes live, so keep its name in step with them.
 # Actions are pinned to exact commits (tag in the comment); Dependabot proposes updates monthly.
 name: CI
@@ -61,6 +61,8 @@ jobs:
       - run: npm run test:unit
       - run: npm run build
       - run: npm run test:e2e
+      # Every page as a link-preview bot, with public/shots hidden as on Vercel's functions (T-42, e2e/bots.mjs).
+      - run: npm run test:bots
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
