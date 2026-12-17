@@ -9,7 +9,7 @@ import { imageSize } from "image-size";
 
 import config from "../../keystatic.config.ts";
 
-import { readProjects } from "./index.ts";
+import { readProjects, shotSizes } from "./index.ts";
 
 /**
  * `npm run check:content`, part of the check command: the real files in content/, read on purpose, so a hand
@@ -36,7 +36,7 @@ test("every entry passes the editor's own rules: https links, addresses, no blan
 // ponytail: the iOne Helpdesk shot is 1120 × 700 until the owner recaptures it (T-37); the check fails once it fits, so this goes then.
 const knownOff = new Set(["/shots/ione-helpdesk/shots/0/image.png"]);
 
-test("every screenshot exists and has the size docs/CONTEXT.md section 8 asks for", () => {
+test("every screenshot exists, has the size docs/CONTEXT.md section 8 asks for, and is under public/shots", () => {
   type Screen = { kind?: string; image: string; phone?: string | null };
   const read = (file: string) => {
     try {
@@ -60,6 +60,9 @@ test("every screenshot exists and has the size docs/CONTEXT.md section 8 asks fo
   }
   for (const file of files("work")) for (const s of read(file).shots ?? []) add(file, s, "desktop");
 
+  // Vercel's functions have only the sizes of the files under public/shots (SHOT_SIZES, T-42), so a page that renders
+  // there on request, as every page does for a link-preview bot, would answer 500 for a screenshot kept elsewhere.
+  const built = shotSizes();
   const wrong = shots.flatMap(({ file, src, kind }) => {
     const on = path.join("public", src);
     if (!fs.existsSync(on)) return [`${file}: ${src} is missing`];
@@ -69,6 +72,7 @@ test("every screenshot exists and has the size docs/CONTEXT.md section 8 asks fo
     } catch (e) {
       return [`${file}: ${src} cannot be read as an image (${(e as Error).message})`];
     }
+    if (!(src in built)) return [`${file}: ${src} is not under public/shots, so link-preview bots would get a 500 on Vercel (T-42)`];
     const { width, height } = size;
     const fits = kind === "phone" ? width === 780 || width === 824 : width === 2880 && height === 1800;
     if (knownOff.has(src)) return fits ? [`${file}: ${src} has the right size now; remove it from knownOff (T-37)`] : [];
