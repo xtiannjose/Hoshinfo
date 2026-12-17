@@ -60,6 +60,12 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/**/*": ["./content/**/*.json"],
   },
+  // sizeOf in src/content/index.ts reads the screenshots' sizes from a path built at run time, so the tracer put all
+  // of public/shots (19.4 MB) into every function, and Vercel stores that once per deployment (T-42). Every page that
+  // shows a screenshot is prerendered, so sizeOf runs only during the build; the CDN serves the files themselves.
+  outputFileTracingExcludes: {
+    "/**/*": ["./public/shots/**/*"],
+  },
   // Tools that ask for /favicon.ico by name (feed readers, bookmarks, some crawlers) get the icon that src/app/icon.tsx
   // draws for <link rel="icon">, instead of the 404 page; browsers take PNG at that address (audit QA-12).
   async rewrites() {

@@ -147,7 +147,11 @@ function entries<T extends { order: number; name: string }>(dir: string): (T & {
 // Sizes by file, so a page that shows a screenshot several times reads its header once.
 const sizes = new Map<string, [number, number]>();
 
-/** Width and height of a file under public/. The first 64 kB hold them for PNG, WebP and most JPEGs. */
+/**
+ * Width and height of a file under public/. The first 64 kB hold them for PNG, WebP and most JPEGs.
+ * Build time only: next.config.ts leaves public/shots out of the server functions (T-42), so a page that called this
+ * at request time would fail on Vercel.
+ */
 function sizeOf(src: string): [number, number] {
   const file = path.join(process.cwd(), "public", src);
   const key = `${file}:${fs.statSync(file).mtimeMs}`;
