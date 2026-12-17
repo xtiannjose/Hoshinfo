@@ -1,21 +1,8 @@
-import fs from "node:fs";
-import path from "node:path";
-
-import { imageSize } from "image-size";
 import type { NextConfig } from "next";
 
-const dev = process.env.NODE_ENV === "development";
+import { shotSizes } from "./src/content/index.ts";
 
-/** Width and height of every screenshot, by its address ("/shots/<path>"); none where public/shots is missing (T-42). */
-const shotSizes = (dir = "public/shots") =>
-  Object.fromEntries(
-    (fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true, encoding: "utf8" }) : [])
-      .filter((file) => /\.(png|jpe?g|webp|avif|gif)$/i.test(file))
-      .map((file) => {
-        const { width, height } = imageSize(fs.readFileSync(path.join(dir, file)));
-        return [`/shots/${file.split(path.sep).join("/")}`, [width, height]];
-      }),
-  );
+const dev = process.env.NODE_ENV === "development";
 
 // The site's Content Security Policy. Next's own inline scripts differ on every page, and nonces would
 // make every page dynamic, so scripts keep 'unsafe-inline'.
