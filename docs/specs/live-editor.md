@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | Draft |
+| Status | Approved |
 | Kind | As-built (written from existing code, tests and decisions) |
 | Updated | 2026-12-28 |
 | Related | T-43 (the pencils' bug) and T-44 (missing tests) in `docs/BACKLOG.md`; T-21 (the editor's field rules), T-22, T-23 and T-32 in `docs/archive/BACKLOG-DONE.md`; audit SECURITY-2 to SECURITY-5; `keystatic.config.ts`, `src/app/keystatic/`, `src/app/api/keystatic/`, `src/components/edit-link.tsx`, `src/components/editor-only.tsx`, `next.config.ts` (the editor's policy); `docs/SITE.md` section 7 |
@@ -123,7 +123,7 @@ The owner changes the site's text and screenshots, on this computer or on the li
 
 ## 9. Critique
 
-By a fresh agent on 2026-12-28, which read the code and Keystatic's installed source; each finding below was checked against the code before it changed this draft. The owner has not yet decided what to keep.
+By a fresh agent on 2026-12-28, which read the code and Keystatic's installed source; each finding below was checked against the code before it changed this draft. The owner kept all 15 when approving the spec on 2026-12-28.
 
 1. **The pencils open "Not found" on the live site** (AC-11): in GitHub mode Keystatic routes only `branch/<name>/...`. Reproduced on the production build. Filed as T-43; AC-11 names it.
 2. **A new case study needs content edits** (AC-22): the two lines that count the projects, and a Facts sheet. AC-22 lists them.
@@ -151,14 +151,15 @@ No findings for accessibility (the pencils are labelled links, 32 px) or mobile 
 - [x] All 10 edge-case categories checked
 - [x] Non-goals listed
 - [x] Every open question answered, a non-goal, or assigned with a default
-- [ ] Critique done, and the owner decided what to keep
+- [x] Critique done, and the owner decided what to keep
 - [x] Missing tests are backlog rows; big decisions are files in `docs/adr/`
-- [ ] Committed through a pull request
+- [x] Committed through a pull request
 
 ## Changes
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-28 | Approved by the owner, with every critique finding kept; Q-2 keeps its default | The owner's approval |
 | 2026-12-28 | Q-1 and Q-3 to Q-6 answered: owner only, tests after approval, no phone, branch saves allowed, no redirects | The owner's answers |
 | 2026-12-28 | Critique applied: the pencils' bug (T-43), saves to other branches, the token's real limits, personal data, renames, and criteria narrowed to their tests (T-44) | Section 9 |
 | 2026-12-28 | Written as built, from the code, tests and archived backlog rows | The editor has roles and an outside service, so it needs a spec (`docs/workflow/WORKFLOW.md` section 4, step 2); it was built before one |
