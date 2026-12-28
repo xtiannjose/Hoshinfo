@@ -58,17 +58,17 @@ The owner changes the site's text and screenshots, on this computer or on the li
 | EC-5 | Duplicates | Two entries with one address, or an address equal to a home page section | The content check fails and names them | AC-18 |
 | EC-6 | Duplicates | Two sign-ins at once, in two tabs | Both finish | `github-guard.test.ts` > "two sign-ins at once, in two tabs, both finish" (unit) |
 | EC-7 | Limits | A tagline over 160 characters; a screenshot off the size rule | Refused by the editor; failed by the content check (T-37's file is the one known exception, `knownOff` in `src/content/files.check.ts`) | AC-15, AC-17 |
-| EC-8 | Permissions and roles | A GitHub account without write access to the repository signs in and saves | Keystatic offers to fork the repository instead of saving (`node_modules/@keystatic/core/dist/keystatic-core-ui.js`, line 1883); nothing reaches `main` | manual: relies on GitHub; Q-1 |
+| EC-8 | Permissions and roles | A GitHub account without write access to the repository signs in and saves | Keystatic offers to fork the repository instead of saving (`node_modules/@keystatic/core/dist/keystatic-core-ui.js`, line 1883); nothing reaches `main` | manual: relies on GitHub |
 | EC-9 | Permissions and roles | A visitor sets a cookie named `keystatic-gh-access-token` | The pencils show, as only the cookie's presence is checked (`src/components/editor-only.tsx`), but every form still needs a real GitHub sign-in | `site.spec.ts` > "edit pencils: hidden from visitors, shown to the signed-in owner" (browser) shows the pencils; the sign-in: manual |
 | EC-10 | Failures | GitHub is down or slow during a save | Keystatic shows the error and commits nothing; the live site is unchanged | n/a here: Keystatic's own behaviour, not tested in this repository |
 | EC-11 | Failures | A save passes the editor's rules but fails CI (a fact missing from its sheet, a screenshot off size) | The commit is on `main` but Vercel does not publish it; the next save or a pull request that fixes it publishes both (`docs/CONTEXT.md` section 3) | manual: Deployment Checks |
 | EC-12 | Failures | A deployment lacks the GitHub App's secrets | The build passes and the editor's API answers 404 (AC-10) | missing: T-44 |
-| EC-13 | Stale data and concurrency | A save on the live site after `main` moved (a merge, or a save from another tab) | Keystatic retries on the new head when the entry is unchanged there, and otherwise asks for a new branch instead of overwriting (`node_modules/@keystatic/core/dist/keystatic-core-ui.js`, lines 1956 to 1983), as it also does when a rule on `main` refuses the commit (lines 1948 to 1953). A save to any branch but `main` runs no CI (`.github/workflows/ci.yml` runs on pull requests and pushes to `main`) and goes live only through a pull request | n/a here: Keystatic's own behaviour; Q-5 |
+| EC-13 | Stale data and concurrency | A save on the live site after `main` moved (a merge, or a save from another tab) | Keystatic retries on the new head when the entry is unchanged there, and otherwise asks for a new branch instead of overwriting (`node_modules/@keystatic/core/dist/keystatic-core-ui.js`, lines 1956 to 1983), as it also does when a rule on `main` refuses the commit (lines 1948 to 1953). A save to any branch but `main` runs no CI (`.github/workflows/ci.yml` runs on pull requests and pushes to `main`) and goes live only through a pull request. Branch saves are allowed (the owner, 2026-12-28) | n/a here: Keystatic's own behaviour |
 | EC-14 | Stale data and concurrency | A screenshot replaced in development still shows the old image | Delete `.next/cache/images` (`docs/CONTEXT.md` section 10); Vercel builds without that cache | manual |
 | EC-15 | Stale data and concurrency | Screenshots reordered in a list | Keystatic renames their files after their new places (`docs/CONTEXT.md` section 10); the content check still finds each one | AC-17 |
 | EC-16 | Time | A sign-in left at GitHub's two-factor step for over an hour | The return is refused; signing in again from `/keystatic` works | missing: `github-guard.ts` sets the hour (`Max-Age=3600`), but no test checks it; T-44 |
 | EC-17 | Time | The GitHub access token expires during a session | Keystatic renews it with its refresh token (`github/refresh-token`, `node_modules/@keystatic/core/dist/keystatic-core-api-generic.node.js`, line 355) | n/a here: Keystatic's own behaviour |
-| EC-18 | Devices and access | The owner edits from a phone | Not promised: Keystatic's own interface, never checked here | Q-4 |
+| EC-18 | Devices and access | The owner edits from a phone | Not supported: a non-goal (section 7) | n/a: a non-goal |
 | EC-19 | Devices and access | A keyboard or screen reader user meets a pencil | Each pencil is a link with a label naming its content ("Edit experience") | `site.spec.ts` > "edit pencils: hidden from visitors, shown to the signed-in owner" (browser) finds it by that name |
 | EC-20 | Devices and access | No JavaScript | No pencils (they are drawn in the browser) and no editor (Keystatic is a browser app); the site itself still works | manual |
 | EC-21 | Abuse and security | A link that carries someone else's GitHub `code`; a sign-out link on another site; an error text in the address | Each refused (AC-5, AC-7, AC-8) | AC-5, AC-7, AC-8 |
@@ -78,7 +78,7 @@ The owner changes the site's text and screenshots, on this computer or on the li
 | EC-25 | Time | GitHub's access token expires (its lifetime is GitHub's `expires_in`, `node_modules/@keystatic/core/dist/keystatic-core-api-generic.node.js`, line 460) while the owner reads the site, not the editor | The pencils go, as they look only for that cookie (`src/components/editor-only.tsx`); Keystatic renews the token only while the editor is open, so opening `/keystatic` brings them back | manual |
 | EC-26 | Abuse and security | A website open in the owner's browser while `npm run dev` runs tries to write through the local editor's API | Keystatic's local routes refuse a request without a `no-cors: 1` header (`node_modules/@keystatic/core/dist/keystatic-core-api-generic.node.js`, line 114), which a page on another site cannot send without a preflight the dev server does not grant. Not covered: a host name rebound to 127.0.0.1, as Next's own cross-site block covers only its internal paths (`node_modules/next/dist/server/lib/router-utils/block-cross-site-dev.js`, `isInternalEndpoint`) | n/a here: Keystatic's and Next's own behaviour |
 | EC-27 | Abuse and security | A live save puts real personal data on the site: a real name in a screenshot, or a phone number, address or reference in Experience | No check catches it (`docs/CONTEXT.md` section 8; the Experience field's own note in `keystatic.config.ts`). The save is a public commit, and a revert leaves it in the history; taking it out of the history means rewriting `main`, which its ruleset blocks, so that is an owner step. The owner checks each screenshot and text against section 8 before a live save | manual |
-| EC-28 | Stale data and concurrency | An entry's address is renamed, or the entry deleted | Links from outside to the old `/projects/<address>` answer 404, with the list of case studies; an Experience link to the old `#address` fails the browser checks, so CI holds the deploy | `site.spec.ts` > "every in-page link leads to a section that exists" (browser) for the in-page links; outside links: Q-6 |
+| EC-28 | Stale data and concurrency | An entry's address is renamed, or the entry deleted | Links from outside to the old `/projects/<address>` answer 404, with the list of case studies; an Experience link to the old `#address` fails the browser checks, so CI holds the deploy | `site.spec.ts` > "every in-page link leads to a section that exists" (browser) for the in-page links; outside links: a non-goal (section 7) |
 | EC-29 | Failures | The owner signs in somewhere other than https://www.cjose.dev/keystatic: the return from installing the GitHub App, the deployment's own `*.vercel.app` address, or a preview | The install return is refused on purpose (`src/app/api/keystatic/github-guard.ts`), and signing in again from `/keystatic` works; the `*.vercel.app` address fails at GitHub, which knows only the www callback (`README.md`, setup step 2); a preview has none of the variables, so its editor answers 404 (AC-10; setup step 4 adds them to Production only) | manual |
 | EC-30 | Devices and access | `.env.local` still sets `NEXT_PUBLIC_KEYSTATIC_STORAGE=github` after the one-time setup | Development saves become real commits to the repository, and the development-only `github/created-app` route writes `.env` (`node_modules/@keystatic/core/dist/keystatic-core-api-generic.node.js`, lines 85 to 93); `README.md`, setup step 5, removes the line | manual |
 
@@ -102,22 +102,24 @@ The owner changes the site's text and screenshots, on this computer or on the li
 
 ## 7. Non-goals
 
-- **More than one editor, or roles.** The site has one owner; GitHub's write access is the only gate (Q-1).
+- **More than one editor, or roles.** The owner alone has write access to the repository (the owner, 2026-12-28), and GitHub's write access is the only gate.
 - **A review step before a live save.** `docs/CONTEXT.md` section 9 makes editor saves the one exception to pull requests; CI and Deployment Checks are the gate.
 - **Drafts or a preview of a save.** A save in development, shown on refresh, is the preview; on the live site a save publishes once CI passes.
 - **Editing code, styles or the accessibility statement.** The editor edits `content/` and `public/shots/` only; the statement lives in `src/app/(site)/accessibility/page.tsx` with the checks it describes.
+- **Editing from a phone** (the owner, 2026-12-28): Keystatic's interface is never checked at phone widths.
+- **Redirects for a renamed or deleted case study** (the owner, 2026-12-28): its old address answers 404 with the list of case studies (EC-28).
 - **Fixing Keystatic itself.** Its sign-in gaps are closed around its handler, not inside it, until a release closes them (T-32, `src/app/api/keystatic/github-guard.ts`).
 
 ## 8. Open questions
 
 | ID | Question | Who answers | Outcome |
 | --- | --- | --- | --- |
-| Q-1 | Will anyone besides the owner ever get write access to the repository? Today any account with write access can save | Owner | Default: owner only; adding a collaborator is then a change to this spec |
+| Q-1 | Will anyone besides the owner ever get write access to the repository? Today any account with write access can save | Owner | Answered 2026-12-28: owner only; a collaborator would be a change to this spec (section 7) |
 | Q-2 | The live editor has never saved to `main`. Should the owner make a first live save (a one-word change, then its revert) to prove AC-3 and AC-4 end to end? | Owner | Default: AC-3 stays "not yet seen" until the first real save |
-| Q-3 | The missing tests are filed as T-43 (following a pencil, with its fix) and T-44 (the rest). Should they be written before this spec is approved, or after? | Owner | Default: after, as their rows say |
-| Q-4 | Should editing from a phone work? | Owner | Default: not promised (EC-18) |
-| Q-5 | Should live saves to a branch other than `main` be allowed? They run no CI and go live only through a pull request (EC-13) | Owner | Default: allowed, as Keystatic offers them; such a branch needs a pull request |
-| Q-6 | Should a renamed case study's old address lead to the new one? | Owner | Default: no; the old address answers 404 with the list of case studies (EC-28) |
+| Q-3 | The missing tests are filed as T-43 (following a pencil, with its fix) and T-44 (the rest). Should they be written before this spec is approved, or after? | Owner | Answered 2026-12-28: after approval (T-43, T-44) |
+| Q-4 | Should editing from a phone work? | Owner | Answered 2026-12-28: no, a non-goal (section 7) |
+| Q-5 | Should live saves to a branch other than `main` be allowed? They run no CI and go live only through a pull request (EC-13) | Owner | Answered 2026-12-28: allowed; such a branch goes live only through a pull request (EC-13) |
+| Q-6 | Should a renamed case study's old address lead to the new one? | Owner | Answered 2026-12-28: no, a non-goal (section 7) |
 
 ## 9. Critique
 
@@ -157,5 +159,6 @@ No findings for accessibility (the pencils are labelled links, 32 px) or mobile 
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-28 | Q-1 and Q-3 to Q-6 answered: owner only, tests after approval, no phone, branch saves allowed, no redirects | The owner's answers |
 | 2026-12-28 | Critique applied: the pencils' bug (T-43), saves to other branches, the token's real limits, personal data, renames, and criteria narrowed to their tests (T-44) | Section 9 |
 | 2026-12-28 | Written as built, from the code, tests and archived backlog rows | The editor has roles and an outside service, so it needs a spec (`docs/workflow/WORKFLOW.md` section 4, step 2); it was built before one |
