@@ -25,7 +25,7 @@ function fakeGitHub(t: TestContext) {
   return t.mock.method(globalThis, "fetch", async () => Response.json(tokens));
 }
 
-test("the editor's sign-in sends GitHub a state, and an HttpOnly cookie keeps it for the return", async (t) => {
+test("the editor's sign-in sends GitHub a state, and an HttpOnly cookie keeps it an hour for the return", async (t) => {
   fakeGitHub(t);
   const response = await call("github/login");
   assert.equal(response.status, 307);
@@ -37,6 +37,8 @@ test("the editor's sign-in sends GitHub a state, and an HttpOnly cookie keeps it
   assert.match(kept, /HttpOnly/);
   assert.match(kept, /SameSite=Lax/);
   assert.match(kept, /Path=\/api\/keystatic\/github/);
+  // An hour leaves time for GitHub's two-factor step; a return after it finds no cookie and is refused (EC-16).
+  assert.match(kept, /Max-Age=3600(;|$)/);
 });
 
 test("a sign-in from a page deep in the editor keeps Keystatic's own state, which reopens that page", async (t) => {
@@ -118,6 +120,22 @@ test("sign-out from the editor's own menu, a bookmark or a typed address still w
     assert.equal(response.headers.get("location"), "/keystatic");
     assert.ok(cookies(response).some((c) => c.startsWith("keystatic-gh-access-token=;")));
   }
+});
+
+// Keystatic's editor calls this route when GitHub hides the repository; with no refresh cookie it falls back to its
+// sign-in, which from the editor's home sends GitHub no state, so the state is the guard's (AC-9).
+test("github/repo-not-found, when the token cannot be refreshed, sends the owner to sign in with a state, and a cookie keeps it for the return", async (t) => {
+  const github = fakeGitHub(t);
+  const response = await call("github/repo-not-found");
+  assert.equal(response.status, 307);
+  assert.match(response.headers.get("location") ?? "", /^https:\/\/github\.com\/login\/oauth\/authorize\?/);
+  const state = stateOf(response);
+  assert.match(state ?? "", /^[0-9a-f]{32}$/);
+  const kept = cookies(response).find((c) => c.startsWith(`hoshinfo-gh-state-${state}=1;`));
+  assert.ok(kept, "the state cookie is set");
+  assert.match(kept, /Max-Age=3600(;|$)/);
+  assert.equal(stateOf(await GET(request("github/repo-not-found"))), null, "Keystatic alone sends no state");
+  assert.equal(github.mock.callCount(), 0);
 });
 
 test("the editor's other routes answer as Keystatic does", async (t) => {
