@@ -2,14 +2,14 @@
 
 The one description of the whole site: who it is for, its pages, what each shows, what every page shares, and what it never does. Each line points to the home of its details (a brief, a spec, a decision, a file or a test) rather than repeating them, so a change is made there and this file changes only when the site's shape does.
 
-**Status:** Draft (2026-12-28), written from the code, the briefs and the tests. The owner's answers to the open questions in section 10 finish it.
+**Status:** Draft (2026-12-28), written from the code, the briefs and the tests. The owner answered Q-1 and Q-2 on 2026-12-28; the answers to Q-3 and Q-4 in section 10 finish it.
 
 ## 1. What it is, and who it is for
 
 Christian Jose's portfolio at https://www.cjose.dev (`docs/CONTEXT.md` section 1): the Hoshi projects, each with a case study, and the work built at iOne Resources, shown without links to its private code. The role, location and headline the visitor first reads come from `content/site.json`.
 
-- **Readers** (draft, Q-1): hiring managers and recruiters, some outside the field, who scan rather than read; then technical readers who open the code and the decision records (`docs/research/developer-portfolios.md`, "What hiring managers look for").
-- **What a visit leads to** (draft, Q-2): the reader writes to the owner from the footer's email link, the site's only contact, or opens a project's live site or code.
+- **Readers:** hiring managers and recruiters first (the owner, 2026-12-28), some outside the field, who scan rather than read; then technical readers who open the code and the decision records (`docs/research/developer-portfolios.md`, "What hiring managers look for").
+- **What a visit leads to:** an email to the owner, from the footer's email link, the site's only contact (the owner, 2026-12-28).
 - **What it proves:** shipped products, with the numbers that back them (`docs/facts/`), the decisions behind them, and a site that holds itself to the same standard (section 5).
 
 ## 2. Pages
@@ -84,8 +84,8 @@ Draft (Q-4): the site is complete when every case study has its role, problem an
 
 | ID | Question | Who answers | Outcome |
 | --- | --- | --- | --- |
-| Q-1 | Who should the site serve first: hiring managers and recruiters, clients who might hire the owner directly, or other developers? | Owner | Default: hiring managers and recruiters, the research's audience |
-| Q-2 | What should a visit lead to: an email, a look at the code, or something else? | Owner | Default: an email from the footer |
+| Q-1 | Who should the site serve first: hiring managers and recruiters, clients who might hire the owner directly, or other developers? | Owner | Answered 2026-12-28: hiring managers and recruiters first (section 1) |
+| Q-2 | What should a visit lead to: an email, a look at the code, or something else? | Owner | Answered 2026-12-28: an email (section 1) |
 | Q-3 | Anything to add to section 8's never-built list, such as a blog, writing, or another language? | Owner | Default: section 8 as it stands |
 | Q-4 | Is section 9's list what "complete" means? | Owner | Default: section 9 as written |
 
@@ -93,4 +93,5 @@ Draft (Q-4): the site is complete when every case study has its role, problem an
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-28 | Q-1 and Q-2 answered: hiring managers and recruiters first, and a visit leads to an email | The owner's answers |
 | 2026-12-28 | Written, as a draft, from the code, the briefs and the tests | The site had no single description; the owner asked for one (`docs/specs/live-editor.md` came with it) |
