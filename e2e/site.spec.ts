@@ -1500,6 +1500,22 @@ test("the editor answers, and loads none of the site's styles", async ({ request
   expect((await sheets("/keystatic")).some(hasSiteStyles)).toBe(false);
 });
 
+test("without the GitHub App's secrets, the editor's API answers 404 and says it is not set up", async ({ request }) => {
+  // Needs a build without KEYSTATIC_GITHUB_CLIENT_ID, KEYSTATIC_GITHUB_CLIENT_SECRET and KEYSTATIC_SECRET: CI sets none
+  // (.github/workflows/ci.yml), and this computer keeps none after README.md, setup step 6. No redirect is followed, so a
+  // build with them fails here on its redirect to GitHub instead of fetching github.com (testing rule 6).
+  const response = await request.get("/api/keystatic/github/login", { maxRedirects: 0 });
+  expect(response.status()).toBe(404);
+  expect(await response.text()).toBe("The editor is not set up on this deployment yet.");
+});
+
+test("the editor's page asks search engines not to index or follow it", async ({ request }) => {
+  // Next adds noindex to any 404 page too, so the status is checked first.
+  const response = await request.get("/keystatic");
+  expect(response.status()).toBe(200);
+  expect(await response.text()).toContain('<meta name="robots" content="noindex, nofollow"/>');
+});
+
 test("the editor's sign-in screen loads with nothing refused by its policy", async ({ page }) => {
   // Covers what the screen loads itself: its scripts, inline styles, and Inter from Google Fonts, whose stylesheet
   // and font file use two hosts (audit SECURITY-3). The GitHub hosts are used only once signed in, so the header
@@ -1560,4 +1576,6 @@ test("robots.txt and the sitemap list the case studies, not the editor", async (
   for (const line of ["Disallow: /keystatic", "Disallow: /api/", `Sitemap: ${new URL("/sitemap.xml", site.url)}`]) expect(robots).toContain(line);
   const sitemap = await (await request.get("/sitemap.xml")).text();
   for (const path of pages) expect(sitemap, path).toContain(`<loc>${new URL(path, site.url)}</loc>`);
+  const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+  expect(locs.filter((loc) => /\/keystatic|\/api\//.test(loc))).toEqual([]);
 });
