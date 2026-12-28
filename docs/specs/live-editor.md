@@ -155,10 +155,83 @@ No findings for accessibility (the pencils are labelled links, 32 px) or mobile 
 - [x] Missing tests are backlog rows; big decisions are files in `docs/adr/`
 - [x] Committed through a pull request
 
+## Tasks
+
+Written on 2026-12-28, after approval and before any code. Each group runs in group mode (`docs/workflow/WORKFLOW.md` section 4, step 3), in one pull request. Group T-44 starts from `main` once Group T-43 is merged, as both change `e2e/site.spec.ts` and this spec. A citation marked "to write" names a test the task adds or renames.
+
+### T-43: The edit pencils open "Not found" on the live site (one pull request)
+
+#### Task 1: The pencils link the editor's branch route when it saves through GitHub (page)
+
+- **Goal:** On the build, and so on the live site, each pencil opens Keystatic at its own form (behind its sign-in, which then reopens that form); in development it still opens the form directly.
+- **Files:** `src/components/edit-link.tsx`; a new `editor-storage.ts` in `src/` that holds the condition `keystatic.config.ts` uses today (line 9), imported by both; `keystatic.config.ts`; `e2e/site.spec.ts`.
+- **Follow:** `site.spec.ts` > "edit pencils: hidden from visitors, shown to the signed-in owner" for the cookie and the pencil, and "the editor's sign-in screen loads with nothing refused by its policy" for faking every request that would leave the computer (testing rule 6). The condition moves instead of being copied, so it keeps one home; it does not stay in `keystatic.config.ts` for the pencil to import, as that file brings `@keystatic/core` into the pages' server code. `keystatic.config.ts` imports it with its `.ts` extension, as Node's runner loads that file in `src/content/editor.test.ts` and `src/content/files.check.ts`.
+- **Depends on:** nothing.
+- **Library behaviour:**
+  - In GitHub mode Keystatic routes only `branch/<name>/...` and shows "Not found" for any other path under `/keystatic` (`node_modules/@keystatic/core/dist/keystatic-core-ui.js`, lines 8156 to 8160); in local mode it reads the path with no branch (line 8182).
+  - Signed out, its screen links "Log in with GitHub" to `/api/keystatic/github/login?from=<the path>`, by which it reopens that page after GitHub (same file, lines 8299 to 8301 and 8314; AC-6).
+  - Outside local mode it moves `localhost` to `127.0.0.1` (lines 8386 to 8393 and 8414), so the followed page lands on `127.0.0.1`, the same server.
+- **Done when:**
+  - The pencils' test also follows a pencil, and its title says so: to write: `site.spec.ts` > "edit pencils: hidden from visitors, shown to the signed-in owner, and each opens the editor at its own form".
+  - Before the change, that test fails on the build: following "Edit experience" shows "Not found".
+  - After it, every pencil on the home page links under `/keystatic/branch/main/`, and following "Edit experience" with the cookies cleared shows "Log in with GitHub", whose link's `from` is `branch/main/singleton/experience`.
+  - In `npm run dev` the pencils still link `/keystatic/<path>` and open their forms, seen in the running app (AC-11's development part stays manual).
+  - The condition is in one file, imported by `keystatic.config.ts` and `edit-link.tsx`, whose comment names the new address.
+  - The test makes no request that leaves the computer, and the full check passes. The pencils look the same, so there are no screenshots to compare.
+  - This spec: AC-11, EC-9 and EC-19 cite the new title; AC-11 drops "missing, T-43", and following a pencil while signed in stays manual, as it needs GitHub; a Changes row. `docs/SITE.md` section 7 drops "until T-43 is fixed". T-43 moves to `docs/archive/BACKLOG-DONE.md`, this group's tasks to this spec's file in `docs/archive/tasks/`, and the roadmap's "Now" block names Group T-44.
+  - The pull request gives the owner the live check as an owner step: sign in at https://www.cjose.dev/keystatic, open the home page, and a pencil opens its form.
+- **Covers:** AC-11, AC-6 (the `from` part), T-43.
+
+### T-44: The editor's missing tests (one pull request)
+
+These tests cover behaviour that already works, so no code outside the tests changes. Each test shows it guards something: the behaviour is broken on purpose, the test fails, and the behaviour is restored.
+
+#### Task 1: The guard's state cookie lasts an hour, and `repo-not-found` gets it too (endpoint)
+
+- **Goal:** The unit tests check the state cookie's hour, and the guard's state on `github/repo-not-found` when it falls back to the sign-in.
+- **Files:** `src/app/api/keystatic/github-guard.test.ts`.
+- **Follow:** `github-guard.test.ts` > "the editor's sign-in sends GitHub a state, and an HttpOnly cookie keeps it for the return" (its helpers `call`, `stateOf`, `cookies` and `fakeGitHub`), and "the editor's other routes answer as Keystatic does" for comparing the guarded route with Keystatic's own `GET`.
+- **Depends on:** nothing.
+- **Library behaviour:** `github/repo-not-found` tries to refresh the token and, when that fails, answers as `github/login` does (`node_modules/@keystatic/core/dist/keystatic-core-api-generic.node.js`, lines 527 to 532); with no refresh cookie the refresh fails before any request (lines 498 to 502); and `github/login` from the editor's home sends GitHub no `state` (lines 542 to 544), so a state on that answer is the guard's (`src/app/api/keystatic/github-guard.ts`, lines 67 to 78).
+- **Done when:**
+  - The sign-in test also checks `Max-Age=3600` on the state cookie, and its title says so: to write: `github-guard.test.ts` > "the editor's sign-in sends GitHub a state, and an HttpOnly cookie keeps it an hour for the return".
+  - A new test: to write: `github-guard.test.ts` > "github/repo-not-found that cannot refresh sends the owner to sign in, with the state the return needs". The answer redirects to GitHub's sign-in with a hex `state` and sets `hoshinfo-gh-state-<state>=1`; Keystatic's own answer to the same request carries no state; the fetch fake counts no call.
+  - Each fails when the guard is changed on purpose (`Max-Age=60`; the rewrite at lines 67 to 78 skipped) and passes once it is restored; the check command passes.
+  - This spec: AC-5, AC-9 and EC-16 cite the tests, with no "missing" left in them; a Changes row.
+- **Covers:** AC-5, AC-9, EC-16, T-44.
+
+#### Task 2: The editor stays out of a deployment without its secrets, and out of search (check)
+
+- **Goal:** The browser checks cover the editor's API on a deployment without the GitHub App's secrets, the sitemap leaving the editor out, and the editor page's `noindex`.
+- **Files:** `e2e/site.spec.ts`.
+- **Follow:** `site.spec.ts` > "robots.txt and the sitemap list the case studies, not the editor" and "the editor answers, and loads none of the site's styles": requests through Playwright's `request`, with no page.
+- **Depends on:** nothing.
+- **Library behaviour:** Next writes `robots: { index: false, follow: false }` (`src/app/keystatic/layout.tsx`, line 7) as `noindex` and `nofollow` in the page's robots meta tag (`node_modules/next/dist/docs/app/api-reference/functions/generate-metadata.md`, line 641). It also adds `noindex` to any 404 page (`node_modules/next/dist/docs/app/api-reference/file-conventions/not-found.md`, line 192), so the test checks the editor's status first. The 404 test relies on a build with none of the three secrets: CI sets none (`.github/workflows/ci.yml`), and this computer keeps none after `README.md`, setup step 6; a comment in the test says so.
+- **Done when:**
+  - A new test: to write: `site.spec.ts` > "without the GitHub App's secrets the editor's API answers 404 and says it is not set up". `GET /api/keystatic/github/login` answers 404 with "The editor is not set up on this deployment yet.", not a redirect to GitHub.
+  - The sitemap test also checks that no entry names `/keystatic` or `/api/`, as its title already says.
+  - A new test: to write: `site.spec.ts` > "the editor's page asks search engines not to index or follow it". `/keystatic` answers 200, and its robots meta tag is `noindex, nofollow`.
+  - Each fails when its behaviour is broken on purpose (`notSetUp` answering 200; `/keystatic` added to `src/app/sitemap.ts`; `robots` removed from the editor's layout) and passes once it is restored; the full check passes.
+  - This spec: AC-10, AC-13 and EC-12 cite the tests, with no "missing" left in them; a Changes row. T-44 moves to `docs/archive/BACKLOG-DONE.md`, this group's tasks to this spec's file in `docs/archive/tasks/`, and the roadmap's "Now" block says what comes next.
+- **Covers:** AC-10, AC-13, EC-12, T-44.
+
+### Coverage
+
+Every criterion and edge case this list closes, and the task that does it.
+
+| Backlog item and spec ID | Task |
+| --- | --- |
+| T-43: following a pencil opens the editor at its form, on the build and so the live site (AC-11; AC-6's `from`) | T-43, 1 |
+| T-44: the state cookie's hour (AC-5, EC-16) | T-44, 1 |
+| T-44: `github/repo-not-found`'s fallback gets the state (AC-9) | T-44, 1 |
+| T-44: the API's 404 without the secrets (AC-10, EC-12) | T-44, 2 |
+| T-44: the sitemap leaves the editor out, and its page's `noindex` (AC-13) | T-44, 2 |
+
 ## Changes
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-28 | Tasks written for T-43 and T-44 | Before any code (`docs/workflow/templates/spec.md`, "Tasks") |
 | 2026-12-28 | Approved by the owner, with every critique finding kept; Q-2 keeps its default | The owner's approval |
 | 2026-12-28 | Q-1 and Q-3 to Q-6 answered: owner only, tests after approval, no phone, branch saves allowed, no redirects | The owner's answers |
 | 2026-12-28 | Critique applied: the pencils' bug (T-43), saves to other branches, the token's real limits, personal data, renames, and criteria narrowed to their tests (T-44) | Section 9 |
