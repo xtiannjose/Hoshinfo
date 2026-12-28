@@ -1,12 +1,12 @@
 import { collection, config, fields, singleton } from "@keystatic/core";
 
+import { githubStorage } from "./src/editor-storage.ts";
+
 /**
- * The site editor at /keystatic. Content is JSON under content/, read by src/content/index.ts.
- * Locally (npm run dev) edits are written to the files here; on the live site they are commits to
- * GitHub, which Vercel then deploys. NEXT_PUBLIC_KEYSTATIC_STORAGE=github tries GitHub mode locally,
- * which is how the GitHub App is first set up.
+ * The site editor at /keystatic. Content is JSON under content/, read by src/content/index.ts. Locally (npm run dev)
+ * edits are written to the files here; on the live site they are commits to GitHub (src/editor-storage.ts).
  */
-const github = process.env.NODE_ENV === "production" || process.env.NEXT_PUBLIC_KEYSTATIC_STORAGE === "github";
+const github = githubStorage();
 
 // Screenshots are stored in public/shots/<entry>/ and referenced as /shots/<entry>/<file>.
 const shotFiles = { directory: "public/shots", publicPath: "/shots/" };
