@@ -23,16 +23,16 @@ Christian Jose's portfolio at https://www.cjose.dev (`docs/CONTEXT.md` section 1
 | Editor | `/keystatic` | The owner's forms for the content (section 7) | `docs/specs/live-editor.md` |
 | For machines | `/sitemap.xml`, `/robots.txt`, a link-preview image for the home page and each case study, the icons | What search engines and link previews read | `src/app/sitemap.ts`, `src/app/robots.ts`, the `opengraph-image.tsx` files in `src/app/(site)/`, `src/app/icon.tsx`, `src/app/apple-icon.tsx` |
 
-A new case study needs only its file in `content/projects/` and its screenshots: the sitemap and the browser checks pick it up (`README.md`, "Where things are").
+A new case study needs no code change: its file in `content/projects/` and its screenshots, the two lines in `content/site.json` that count the projects, and a sheet in `docs/facts/` for any Facts; the sitemap and the browser checks pick it up (`docs/specs/live-editor.md`, AC-22).
 
 ## 3. The home page, top to bottom
 
-1. **Header:** the name with its star; Work, Experience and Toolbox; under Contact the profiles and Email; Manila's time with the theme switch. Two short rows on a phone (`src/components/site-header.tsx`).
+1. **Header:** the name with its star; Work, Experience and Toolbox; under Contact the profiles and Email; Manila's time with the theme switch. On a phone the name and the switch share a row, the links wrap below, and the time moves to the footer (`src/components/site-header.tsx`).
 2. **The band:** the header and the hero in Night's palette with stars and the moon, in both themes, holding at the top while the sections scroll up over it (the **Band** in `docs/GLOSSARY.md`; its height in `docs/specs/band-height.md`). The hero is the role and location, then the one headline, with nothing under it (`docs/specs/editorial-redesign.md`).
 3. **Selected work** (`#work`): its line from `content/site.json`, then the work at iOne Resources (each a cover and its labels, with a live link where it has one, never code), then the owner's projects (each cover opens its case study, with Live site and Code beside it). Files: `content/work/` and `content/projects/`.
 4. **Experience** (`#experience`): the roles, newest first, each with its highlights (`content/experience.json`).
 5. **Toolbox** (`#toolbox`): the tools in groups, each naming the projects whose stack uses it (`content/toolbox.json`, matched by `usedIn` in `src/content/index.ts`).
-6. **Footer** (`#contact`): the email link, a Copy button where the browser has a clipboard, the profiles, the page links, the accessibility statement, and the large name (`src/components/site-footer.tsx`).
+6. **Footer** (`#contact`): the large name, then the page links and the accessibility statement, the profiles, the location with Manila's time, the email link with a Copy button where the browser has a clipboard, the copyright and the moon's credit (`src/components/site-footer.tsx`).
 
 ## 4. A case study, top to bottom
 
@@ -51,7 +51,7 @@ Each section shows only once it has content, and "On this page" is drawn from th
 
 ## 5. On every page
 
-- **Day and Night:** the palettes, the clock that picks one, and the switch (Auto, Day, Night) are defined in `docs/GLOSSARY.md`; a choice holds across visits and turns other open tabs at once (`src/components/theme.ts`).
+- **Day and Night:** the palettes, the clock that picks one, and the switch (Auto, Day, Night) are defined in `docs/GLOSSARY.md`; a choice holds across visits (`src/components/theme.ts`) and turns other open tabs at once (`src/components/theme-switch.tsx`).
 - **Getting around:** a skip link on the first Tab, a round Back to top button once the header leaves the view, and a note for screen readers on every link that opens a new tab.
 - **Look:** Roboto Flex alone (`docs/adr/0007-roboto-flex-width-and-grade.md`), six text sizes, three large gaps and one motion curve (`docs/specs/type-scale.md`); every animation respects reduced motion (`docs/CONTEXT.md` section 7).
 - **Accessibility:** WCAG 2.2 AA in Day and Night, checked with axe (`docs/CONTEXT.md` section 8).
@@ -67,7 +67,7 @@ Each section shows only once it has content, and "On this page" is drawn from th
 
 ## 7. The editor
 
-Keystatic at `/keystatic` edits the content and screenshots: on this computer it writes the files, and on the live site, after a GitHub sign-in, each save is a commit to `main` that goes live once CI passes. Pencils beside the content open its form for the signed-in owner, and visitors never see them. Its rules, tests and open questions: `docs/specs/live-editor.md`.
+Keystatic at `/keystatic` edits the content and screenshots: on this computer it writes the files, and on the live site, after a GitHub sign-in, each save is a commit to the branch the editor has open, `main` unless the owner picks another, and goes live once CI passes. Pencils beside the content open its form for the signed-in owner, and visitors never see them; on the live site they open "Not found" until T-43 is fixed. Its rules, tests and open questions: `docs/specs/live-editor.md`.
 
 ## 8. What the site never does
 
