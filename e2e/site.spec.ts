@@ -1576,6 +1576,7 @@ test("robots.txt and the sitemap list the case studies, not the editor", async (
   for (const line of ["Disallow: /keystatic", "Disallow: /api/", `Sitemap: ${new URL("/sitemap.xml", site.url)}`]) expect(robots).toContain(line);
   const sitemap = await (await request.get("/sitemap.xml")).text();
   for (const path of pages) expect(sitemap, path).toContain(`<loc>${new URL(path, site.url)}</loc>`);
-  const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
-  expect(locs.filter((loc) => /\/keystatic|\/api\//.test(loc))).toEqual([]);
+  // By the path's start, so a case study whose address starts with "keystatic" is not taken for the editor.
+  const paths = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+  expect(paths.filter((p) => /^\/(keystatic(\/|$)|api\/)/.test(p))).toEqual([]);
 });
