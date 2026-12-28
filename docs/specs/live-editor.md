@@ -5,7 +5,7 @@
 | Status | Approved |
 | Kind | As-built (written from existing code, tests and decisions) |
 | Updated | 2026-12-28 |
-| Related | T-44 (missing tests) in `docs/BACKLOG.md`; T-43 (the pencils' bug, fixed), T-21 (the editor's field rules), T-22, T-23 and T-32 in `docs/archive/BACKLOG-DONE.md`; audit SECURITY-2 to SECURITY-5; `keystatic.config.ts`, `src/editor-storage.ts` (GitHub mode or local mode), `src/app/keystatic/`, `src/app/api/keystatic/`, `src/components/edit-link.tsx`, `src/components/editor-only.tsx`, `next.config.ts` (the editor's policy); `docs/SITE.md` section 7 |
+| Related | T-43 (the pencils' bug, fixed), T-44 (the missing tests, written), T-21 (the editor's field rules), T-22, T-23 and T-32 in `docs/archive/BACKLOG-DONE.md`; audit SECURITY-2 to SECURITY-5; `keystatic.config.ts`, `src/editor-storage.ts` (GitHub mode or local mode), `src/app/keystatic/`, `src/app/api/keystatic/`, `src/components/edit-link.tsx`, `src/components/editor-only.tsx`, `next.config.ts` (the editor's policy); `docs/SITE.md` section 7 |
 
 ## 1. Problem and users
 
@@ -28,15 +28,15 @@ The owner changes the site's text and screenshots, on this computer or on the li
 | AC-2 | `npm run dev` answers only on this computer, as the local editor has no sign-in | US-1, US-6 | `dev-server.test.ts` > "npm run dev listens on this computer only" (unit) |
 | AC-3 | On the live site the editor uses GitHub, and each save is one commit named `Update <path>` to the branch the editor has open: `main`, unless the owner picks or is sent to another (EC-13; `node_modules/@keystatic/core/dist/keystatic-core-ui.js`, lines 1926 to 1935) | US-2 | manual, not yet seen: `main` holds no editor save so far (`git log --first-parent --grep="^Update " main` lists none on 2026-12-28); Q-2 |
 | AC-4 | A save to `main` goes live only after CI's "Lint, build and browser tests" job passes (Vercel's Deployment Checks, `docs/CONTEXT.md` section 3) | US-2, US-4 | manual: the Vercel setting, confirmed 2026-12-03 |
-| AC-5 | A sign-in sends GitHub a `state` and keeps it in an HttpOnly cookie that lasts an hour; a return from GitHub without that state is refused before it reaches GitHub, and a return with it signs in | US-6 | `github-guard.test.ts` > "the editor's sign-in sends GitHub a state, and an HttpOnly cookie keeps it for the return", "a return from GitHub without the state its sign-in set is refused, and never reaches GitHub", "a return from GitHub with the state its sign-in set signs in, and the state cookie goes" (unit); the hour: missing, T-44 |
+| AC-5 | A sign-in sends GitHub a `state` and keeps it in an HttpOnly cookie that lasts an hour; a return from GitHub without that state is refused before it reaches GitHub, and a return with it signs in | US-6 | `github-guard.test.ts` > "the editor's sign-in sends GitHub a state, and an HttpOnly cookie keeps it an hour for the return", "a return from GitHub without the state its sign-in set is refused, and never reaches GitHub", "a return from GitHub with the state its sign-in set signs in, and the state cookie goes" (unit) |
 | AC-6 | A sign-in started deep in the editor keeps Keystatic's own state, by which Keystatic reopens that page after GitHub | US-2 | `github-guard.test.ts` > "a sign-in from a page deep in the editor keeps Keystatic's own state, which reopens that page" (unit); `site.spec.ts` > "edit pencils: hidden from visitors, shown to the signed-in owner, and a pencil opens the editor at its form" (browser) checks the path the sign-in screen sends |
 | AC-7 | An error from GitHub shows a fixed message, never text taken from the address | US-6 | `github-guard.test.ts` > "an error from GitHub shows a fixed message, never the text in the address" (unit) |
 | AC-8 | A sign-out from another site is refused, however the address spells it; one from the editor's menu, a bookmark or a typed address works | US-6 | `github-guard.test.ts` > "sign-out from another site is refused, however the address spells it", "sign-out from the editor's own menu, a bookmark or a typed address still works" (unit) |
-| AC-9 | The editor's other routes answer as Keystatic's do, except that `github/repo-not-found`, when its refresh fails and it falls back to the sign-in (`node_modules/@keystatic/core/dist/keystatic-core-api-generic.node.js`, lines 527 to 532), gets AC-5's state | US-2 | `github-guard.test.ts` > "the editor's other routes answer as Keystatic does" (unit); the `repo-not-found` fallback: missing, T-44 |
-| AC-10 | A deployment without the GitHub App's three secrets still builds, and its editor API answers 404 with "The editor is not set up on this deployment yet." (`src/app/api/keystatic/[...params]/route.ts`) | US-2 | missing: T-44 (CI's build has no Keystatic variables, so it is such a deployment) |
+| AC-9 | The editor's other routes answer as Keystatic's do, except that `github/repo-not-found`, when its refresh fails and it falls back to the sign-in (`node_modules/@keystatic/core/dist/keystatic-core-api-generic.node.js`, lines 527 to 532), gets AC-5's state | US-2 | `github-guard.test.ts` > "the editor's other routes answer as Keystatic does", "github/repo-not-found, when the token cannot be refreshed, sends the owner to sign in with a state, and a cookie keeps it for the return" (unit) |
+| AC-10 | A deployment without the GitHub App's three secrets still builds, and its editor API answers 404 with "The editor is not set up on this deployment yet." (`src/app/api/keystatic/[...params]/route.ts`) | US-2 | `site.spec.ts` > "without the GitHub App's secrets, the editor's API answers 404 and says it is not set up" (browser); the build itself: the check command and CI, which build with no Keystatic variables |
 | AC-11 | The pencils are absent for visitors and present once the editor's sign-in cookie is in the browser (always in development), and each opens its own form, on this computer and on the live site | US-3, US-5 | `editor-storage.test.ts` > "a pencil links the editor's branch route in GitHub mode, and its plain route in local mode" (unit); `site.spec.ts` > "edit pencils: hidden from visitors, shown to the signed-in owner, and a pencil opens the editor at its form" (browser) follows one on the build to Keystatic's sign-in for its form; following a pencil while signed in, and on the live site: manual, as it needs GitHub; development: manual |
 | AC-12 | The editor loads none of the site's styles | US-5 | `site.spec.ts` > "the editor answers, and loads none of the site's styles" (browser) |
-| AC-13 | `robots.txt` disallows `/keystatic` and `/api/`, the sitemap leaves the editor out, and the editor's page asks not to be indexed (`src/app/keystatic/layout.tsx`) | US-5 | `site.spec.ts` > "robots.txt and the sitemap list the case studies, not the editor" (browser) checks `robots.txt` and that the sitemap lists the pages; the editor's absence from the sitemap and the `noindex`: missing, T-44 |
+| AC-13 | `robots.txt` disallows `/keystatic` and `/api/`, the sitemap leaves the editor out, and the editor's page asks not to be indexed (`src/app/keystatic/layout.tsx`) | US-5 | `site.spec.ts` > "robots.txt and the sitemap list the case studies, not the editor" (browser) checks `robots.txt`, that the sitemap lists the pages, and that none of its addresses is the editor's or under `/api/`; `site.spec.ts` > "the editor's page asks search engines not to index or follow it" (browser) checks the `noindex, nofollow` |
 | AC-14 | The editor has its own content security policy: the site's, plus GitHub's API, raw files and avatars and Google Fonts, and nothing else; its forms post only to this site and github.com; framing is blocked; its sign-in screen loads with nothing refused | US-6 | `site.spec.ts` > "security headers: strict policy on the site, framing blocked on the editor", "the editor's sign-in screen loads with nothing refused by its policy" (browser) |
 | AC-15 | Every link field must start with `https://` (an optional one may stay empty); an address is lowercase letters, digits and hyphens; required text refuses a value of only spaces; a tagline is at most 160 characters; an Experience link is `#address`, `https://` or empty | US-4 | `editor.test.ts` > "the editor: every link must start with https://, and an optional one may stay empty", "the editor: an address is lowercase letters, digits and hyphens, as the 404 proxy expects", "the editor: required text refuses a value that is only spaces", "the editor: a tagline is at most 160 characters, so it fits the link-preview card", "the editor: an Experience link is a home page section (#address) or an https:// address, or empty" (unit); the Decision record field shares the link rule, and AC-19 checks the saved records |
 | AC-16 | The check command and CI run every content file through the same rules, so a file edited by hand cannot skip them | US-4 | `files.check.ts` > "every entry passes the editor's own rules: https links, addresses, no blank text, the tagline's length" (content) |
@@ -62,11 +62,11 @@ The owner changes the site's text and screenshots, on this computer or on the li
 | EC-9 | Permissions and roles | A visitor sets a cookie named `keystatic-gh-access-token` | The pencils show, as only the cookie's presence is checked (`src/components/editor-only.tsx`), but every form still needs a real GitHub sign-in | `site.spec.ts` > "edit pencils: hidden from visitors, shown to the signed-in owner, and a pencil opens the editor at its form" (browser) shows the pencils; the sign-in: manual |
 | EC-10 | Failures | GitHub is down or slow during a save | Keystatic shows the error and commits nothing; the live site is unchanged | n/a here: Keystatic's own behaviour, not tested in this repository |
 | EC-11 | Failures | A save passes the editor's rules but fails CI (a fact missing from its sheet, a screenshot off size) | The commit is on `main` but Vercel does not publish it; the next save or a pull request that fixes it publishes both (`docs/CONTEXT.md` section 3) | manual: Deployment Checks |
-| EC-12 | Failures | A deployment lacks the GitHub App's secrets | The build passes and the editor's API answers 404 (AC-10) | missing: T-44 |
+| EC-12 | Failures | A deployment lacks the GitHub App's secrets | The build passes and the editor's API answers 404 (AC-10) | AC-10 |
 | EC-13 | Stale data and concurrency | A save on the live site after `main` moved (a merge, or a save from another tab) | Keystatic retries on the new head when the entry is unchanged there, and otherwise asks for a new branch instead of overwriting (`node_modules/@keystatic/core/dist/keystatic-core-ui.js`, lines 1956 to 1983), as it also does when a rule on `main` refuses the commit (lines 1948 to 1953). A save to any branch but `main` runs no CI (`.github/workflows/ci.yml` runs on pull requests and pushes to `main`) and goes live only through a pull request. Branch saves are allowed (the owner, 2026-12-28) | n/a here: Keystatic's own behaviour |
 | EC-14 | Stale data and concurrency | A screenshot replaced in development still shows the old image | Delete `.next/cache/images` (`docs/CONTEXT.md` section 10); Vercel builds without that cache | manual |
 | EC-15 | Stale data and concurrency | Screenshots reordered in a list | Keystatic renames their files after their new places (`docs/CONTEXT.md` section 10); the content check still finds each one | AC-17 |
-| EC-16 | Time | A sign-in left at GitHub's two-factor step for over an hour | The return is refused; signing in again from `/keystatic` works | missing: `github-guard.ts` sets the hour (`Max-Age=3600`), but no test checks it; T-44 |
+| EC-16 | Time | A sign-in left at GitHub's two-factor step for over an hour | The return is refused; signing in again from `/keystatic` works | `github-guard.test.ts` > "the editor's sign-in sends GitHub a state, and an HttpOnly cookie keeps it an hour for the return" (unit) checks the hour, and "a return from GitHub without the state its sign-in set is refused, and never reaches GitHub" (unit) the refusal; the browser dropping the cookie after an hour: not tested here, as it is the browser's own |
 | EC-17 | Time | The GitHub access token expires during a session | Keystatic renews it with its refresh token (`github/refresh-token`, `node_modules/@keystatic/core/dist/keystatic-core-api-generic.node.js`, line 355) | n/a here: Keystatic's own behaviour |
 | EC-18 | Devices and access | The owner edits from a phone | Not supported: a non-goal (section 7) | n/a: a non-goal |
 | EC-19 | Devices and access | A keyboard or screen reader user meets a pencil | Each pencil is a link with a label naming its content ("Edit experience") | `site.spec.ts` > "edit pencils: hidden from visitors, shown to the signed-in owner, and a pencil opens the editor at its form" (browser) finds it by that name |
@@ -157,56 +157,16 @@ No findings for accessibility (the pencils are labelled links, 32 px) or mobile 
 
 ## Tasks
 
-Written on 2026-12-28, after approval and before any code. Each group runs in group mode (`docs/workflow/WORKFLOW.md` section 4, step 3), in one pull request. Group T-44 starts from `main` once Group T-43 is merged, as both change `e2e/site.spec.ts` and this spec. A citation marked "to write" names a test the task adds or renames. Group T-43 is done, and its tasks are in `docs/archive/tasks/live-editor.md`.
-
-### T-44: The editor's missing tests (one pull request)
-
-These tests cover behaviour that already works, so no code outside the tests changes. Each test shows it guards something: the behaviour is broken on purpose, the test fails, and the behaviour is restored.
-
-#### Task 1: The guard's state cookie lasts an hour, and `repo-not-found` gets it too (endpoint)
-
-- **Goal:** The unit tests check the state cookie's hour, and the guard's state on `github/repo-not-found` when it falls back to the sign-in.
-- **Files:** `src/app/api/keystatic/github-guard.test.ts`.
-- **Follow:** `github-guard.test.ts` > "the editor's sign-in sends GitHub a state, and an HttpOnly cookie keeps it for the return" (its helpers `call`, `stateOf`, `cookies` and `fakeGitHub`), and "the editor's other routes answer as Keystatic does" for comparing the guarded route with Keystatic's own `GET`.
-- **Depends on:** nothing.
-- **Library behaviour:** `github/repo-not-found` tries to refresh the token and, when that fails, answers as `github/login` does (`node_modules/@keystatic/core/dist/keystatic-core-api-generic.node.js`, lines 527 to 532); with no refresh cookie the refresh fails before any request (lines 498 to 502); and `github/login` from the editor's home sends GitHub no `state` (lines 542 to 544), so a state on that answer is the guard's (`src/app/api/keystatic/github-guard.ts`, lines 67 to 78).
-- **Done when:**
-  - The sign-in test also checks `Max-Age=3600` on the state cookie, and its title says so: to write: `github-guard.test.ts` > "the editor's sign-in sends GitHub a state, and an HttpOnly cookie keeps it an hour for the return".
-  - A new test: to write: `github-guard.test.ts` > "github/repo-not-found that cannot refresh sends the owner to sign in, with the state the return needs". The answer redirects to GitHub's sign-in with a hex `state` and sets `hoshinfo-gh-state-<state>=1`; Keystatic's own answer to the same request carries no state; the fetch fake counts no call.
-  - Each fails when the guard is changed on purpose (`Max-Age=60`; the rewrite at lines 67 to 78 skipped) and passes once it is restored; the check command passes.
-  - This spec: AC-5, AC-9 and EC-16 cite the tests, with no "missing" left in them; a Changes row.
-- **Covers:** AC-5, AC-9, EC-16, T-44.
-
-#### Task 2: The editor stays out of a deployment without its secrets, and out of search (check)
-
-- **Goal:** The browser checks cover the editor's API on a deployment without the GitHub App's secrets, the sitemap leaving the editor out, and the editor page's `noindex`.
-- **Files:** `e2e/site.spec.ts`.
-- **Follow:** `site.spec.ts` > "robots.txt and the sitemap list the case studies, not the editor" and "the editor answers, and loads none of the site's styles": requests through Playwright's `request`, with no page.
-- **Depends on:** nothing.
-- **Library behaviour:** Next writes `robots: { index: false, follow: false }` (`src/app/keystatic/layout.tsx`, line 7) as `noindex` and `nofollow` in the page's robots meta tag (`node_modules/next/dist/docs/app/api-reference/functions/generate-metadata.md`, line 641). It also adds `noindex` to any 404 page (`node_modules/next/dist/docs/app/api-reference/file-conventions/not-found.md`, line 192), so the test checks the editor's status first. The 404 test relies on a build with none of the three secrets: CI sets none (`.github/workflows/ci.yml`), and this computer keeps none after `README.md`, setup step 6; a comment in the test says so.
-- **Done when:**
-  - A new test: to write: `site.spec.ts` > "without the GitHub App's secrets the editor's API answers 404 and says it is not set up". `GET /api/keystatic/github/login` answers 404 with "The editor is not set up on this deployment yet.", not a redirect to GitHub.
-  - The sitemap test also checks that no entry names `/keystatic` or `/api/`, as its title already says.
-  - A new test: to write: `site.spec.ts` > "the editor's page asks search engines not to index or follow it". `/keystatic` answers 200, and its robots meta tag is `noindex, nofollow`.
-  - Each fails when its behaviour is broken on purpose (`notSetUp` answering 200; `/keystatic` added to `src/app/sitemap.ts`; `robots` removed from the editor's layout) and passes once it is restored; the full check passes.
-  - This spec: AC-10, AC-13 and EC-12 cite the tests, with no "missing" left in them; a Changes row. T-44 moves to `docs/archive/BACKLOG-DONE.md`, this group's tasks to this spec's file in `docs/archive/tasks/`, and the roadmap's "Now" block says what comes next.
-- **Covers:** AC-10, AC-13, EC-12, T-44.
-
-### Coverage
-
-Every criterion and edge case this list closes, and the task that does it.
-
-| Backlog item and spec ID | Task |
-| --- | --- |
-| T-44: the state cookie's hour (AC-5, EC-16) | T-44, 1 |
-| T-44: `github/repo-not-found`'s fallback gets the state (AC-9) | T-44, 1 |
-| T-44: the API's 404 without the secrets (AC-10, EC-12) | T-44, 2 |
-| T-44: the sitemap leaves the editor out, and its page's `noindex` (AC-13) | T-44, 2 |
+Written on 2026-12-28, after approval and before any code. Each group runs in group mode (`docs/workflow/WORKFLOW.md` section 4, step 3), in one pull request. A citation marked "to write" named a test the task added or renamed. Groups T-43 and T-44 are done, and their tasks are in `docs/archive/tasks/live-editor.md`.
 
 ## Changes
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-28 | Group T-44 filed: its tasks moved to `docs/archive/tasks/live-editor.md` | `docs/workflow/WORKFLOW.md` section 4, step 1 |
+| 2026-12-28 | T-44, Task 2: browser tests for the editor's API answering 404 without the GitHub App's secrets, the sitemap leaving the editor out, and the editor's `noindex, nofollow`; AC-10, AC-13 and EC-12 cite them | T-44 |
+| 2026-12-28 | T-44, Task 1: the sign-in test checks the state cookie's hour, and a new test covers `github/repo-not-found`'s fallback to the sign-in; AC-5, AC-9 and EC-16 cite them | T-44 |
+| 2026-12-28 | Group T-44's tasks revised after its readiness review: the renamed test's citation in Task 1's Follow line, no redirect followed by the 404 test, the docs each task changes, the exact request and each break with its file, EC-16's refusal and AC-10's build cited, the filing named | `docs/workflow/PROMPTS.md`, "Readiness review" |
 | 2026-12-28 | Group T-43 filed: its tasks moved to `docs/archive/tasks/live-editor.md` | `docs/workflow/WORKFLOW.md` section 4, step 1 |
 | 2026-12-28 | T-43 fixed: in GitHub mode the pencils link `/keystatic/branch/main/<path>`; AC-1, AC-6, AC-11, EC-9 and EC-19 cite the new unit test and the renamed browser test | T-43 |
 | 2026-12-28 | Group T-43's task revised after its readiness review: the sign-in button's role, a unit test for the links in both modes, the spec rows the move makes stale, one name for each mode | `docs/workflow/PROMPTS.md`, "Readiness review" |
