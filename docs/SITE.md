@@ -67,7 +67,7 @@ Each section shows only once it has content, and "On this page" is drawn from th
 
 ## 7. The editor
 
-Keystatic at `/keystatic` edits the content and screenshots: on this computer it writes the files, and on the live site, after a GitHub sign-in, each save is a commit to the branch the editor has open, `main` unless the owner picks another, and goes live once CI passes. Pencils beside the content open its form for the signed-in owner, and visitors never see them; on the live site they open "Not found" until T-43 is fixed. Its rules, tests and open questions: `docs/specs/live-editor.md`.
+Keystatic at `/keystatic` edits the content and screenshots: on this computer it writes the files, and on the live site, after a GitHub sign-in, each save is a commit to the branch the editor has open, `main` unless the owner picks another, and goes live once CI passes. Pencils beside the content open its form for the signed-in owner, and visitors never see them. Its rules, tests and open questions: `docs/specs/live-editor.md`.
 
 ## 8. What the site never does
 
@@ -94,6 +94,7 @@ The site is complete when every case study has its role, problem and outcome; th
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-28 | Section 7: the pencils open their forms on the live site too | T-43 fixed |
 | 2026-12-28 | Q-3 and Q-4 answered: no blog, and section 9 stands; the draft label goes | The owner's answers |
 | 2026-12-28 | Q-1 and Q-2 answered: hiring managers and recruiters first, and a visit leads to an email | The owner's answers |
 | 2026-12-28 | Written, as a draft, from the code, the briefs and the tests | The site had no single description; the owner asked for one (`docs/specs/live-editor.md` came with it) |

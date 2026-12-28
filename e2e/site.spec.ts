@@ -1457,13 +1457,29 @@ test("every in-page link leads to a section that exists", async ({ page }) => {
   }
 });
 
-test("edit pencils: hidden from visitors, shown to the signed-in owner", async ({ page, context }) => {
+test("edit pencils: hidden from visitors, shown to the signed-in owner, and a pencil opens the editor at its form", async ({ page, context }) => {
   const pencils = page.locator('a[href^="/keystatic/"]');
   await page.goto("/");
   await expect(pencils).toHaveCount(0);
   await context.addCookies([{ name: "keystatic-gh-access-token", value: "x", domain: "localhost", path: "/" }]);
   await page.reload();
-  await expect(page.getByRole("link", { name: "Edit experience" })).toHaveAttribute("href", "/keystatic/singleton/experience");
+  const experience = page.getByRole("link", { name: "Edit experience" });
+  await expect(experience).toBeVisible();
+  const links = await pencils.evaluateAll((all) => all.map((a) => a.getAttribute("href")));
+  // Keystatic moves localhost to 127.0.0.1, where this cookie is not sent; clearing it keeps the editor signed out
+  // even if it stopped doing so.
+  await context.clearCookies();
+  // The editor's sign-in screen asks Google Fonts for Inter: every request that would leave the computer gets an empty
+  // answer (testing rule 6). The home page asks nothing outside; set up earlier, the routing slowed WebKit's hydration
+  // past the pencil's wait.
+  await page.route(/^https?:\/\/(?!(localhost|127\.0\.0\.1)[:/])/, (route) => route.fulfill({ body: "" }));
+  await experience.click();
+  // Signed out, Keystatic's sign-in (an <a> with role="button") carries the form's path, which it reopens after GitHub.
+  const signIn = page.getByRole("button", { name: "Log in with GitHub" });
+  await expect(signIn).toBeVisible();
+  expect(new URL((await signIn.getAttribute("href")) ?? "", page.url()).searchParams.get("from")).toBe("branch/main/singleton/experience");
+  // In GitHub mode Keystatic routes only /keystatic/branch/<name>/..., and shows "Not found" for any other path (T-43).
+  for (const link of links) expect(link).toMatch(/^\/keystatic\/branch\/main\//);
 });
 
 test("the editor answers, and loads none of the site's styles", async ({ request }) => {
