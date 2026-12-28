@@ -1466,14 +1466,14 @@ test("edit pencils: hidden from visitors, shown to the signed-in owner, and a pe
   const experience = page.getByRole("link", { name: "Edit experience" });
   await expect(experience).toBeVisible();
   const links = await pencils.evaluateAll((all) => all.map((a) => a.getAttribute("href")));
-  // Keystatic moves localhost to 127.0.0.1, where this cookie is not sent; clearing it keeps the editor signed out
-  // even if it stopped doing so.
-  await context.clearCookies();
   // The editor's sign-in screen asks Google Fonts for Inter: every request that would leave the computer gets an empty
   // answer (testing rule 6). The home page asks nothing outside; set up earlier, the routing slowed WebKit's hydration
   // past the pencil's wait.
   await page.route(/^https?:\/\/(?!(localhost|127\.0\.0\.1)[:/])/, (route) => route.fulfill({ body: "" }));
-  await experience.click();
+  // Keystatic moves localhost to 127.0.0.1 by loading its whole app a second time, uncached while requests are routed,
+  // which overran the sign-in's wait in WebKit (T-41); so the pencil's link is followed on 127.0.0.1 at once. The cookie,
+  // set for localhost, stays behind, and the editor is signed out.
+  await page.goto(new URL((await experience.getAttribute("href")) ?? "", page.url().replace("//localhost", "//127.0.0.1")).href);
   // Signed out, Keystatic's sign-in (an <a> with role="button") carries the form's path, which it reopens after GitHub.
   const signIn = page.getByRole("button", { name: "Log in with GitHub" });
   await expect(signIn).toBeVisible();
