@@ -2,7 +2,7 @@
 
 The one description of the whole site: who it is for, its pages, what each shows, what every page shares, and what it never does. Each line points to the home of its details (a brief, a spec, a decision, a file or a test) rather than repeating them, so a change is made there and this file changes only when the site's shape does.
 
-**Status:** Draft (2026-12-28), written from the code, the briefs and the tests. The owner answered Q-1 and Q-2 on 2026-12-28; the answers to Q-3 and Q-4 in section 10 finish it.
+**Status:** Current (2026-12-28), written from the code, the briefs and the tests, with the owner's answers to its questions (section 10).
 
 ## 1. What it is, and who it is for
 
@@ -74,11 +74,12 @@ Keystatic at `/keystatic` edits the content and screenshots: on this computer it
 - **No database, forms or analytics:** every page is prerendered (`docs/CONTEXT.md` section 1).
 - **No personal data taken:** the email is a `mailto:` link (`docs/CONTEXT.md` section 9).
 - **No links to iOne's code, and no client names** beyond the public-sector projects and the tools in Experience (`docs/CONTEXT.md` section 1).
+- **No blog** (the owner, 2026-12-28).
 - **Dropped by the owner on 2026-12-13** (`docs/research/developer-portfolios.md`, the ideas table): an About section with a portrait (idea 4), link previews in the site's own look (idea 5), a closing line inviting contact, with availability (idea 6), a "How this site is built" page (idea 9), a résumé link (idea 12), and recommendations from colleagues or clients (idea 16).
 
 ## 9. When it is complete
 
-Draft (Q-4): the site is complete when every case study has its role, problem and outcome; the iOne Helpdesk screenshot and the Hoshimono cover are retaken (T-37, T-40); and the open questions below are answered. From then on it changes through the monthly check (`docs/workflow/WORKFLOW.md` section 4, step 8), the owner's content, and the backlog rows that wait on an event.
+The site is complete when every case study has its role, problem and outcome; the iOne Helpdesk screenshot and the Hoshimono cover are retaken (T-37, T-40); and the open questions below are answered. From then on it changes through the monthly check (`docs/workflow/WORKFLOW.md` section 4, step 8), the owner's content, and the backlog rows that wait on an event.
 
 ## 10. Open questions
 
@@ -86,12 +87,13 @@ Draft (Q-4): the site is complete when every case study has its role, problem an
 | --- | --- | --- | --- |
 | Q-1 | Who should the site serve first: hiring managers and recruiters, clients who might hire the owner directly, or other developers? | Owner | Answered 2026-12-28: hiring managers and recruiters first (section 1) |
 | Q-2 | What should a visit lead to: an email, a look at the code, or something else? | Owner | Answered 2026-12-28: an email (section 1) |
-| Q-3 | Anything to add to section 8's never-built list, such as a blog, writing, or another language? | Owner | Default: section 8 as it stands |
-| Q-4 | Is section 9's list what "complete" means? | Owner | Default: section 9 as written |
+| Q-3 | Anything to add to section 8's never-built list, such as a blog, writing, or another language? | Owner | Answered 2026-12-28: no blog (section 8); nothing else added |
+| Q-4 | Is section 9's list what "complete" means? | Owner | Answered 2026-12-28: yes, section 9 as written |
 
 ## Changes
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-28 | Q-3 and Q-4 answered: no blog, and section 9 stands; the draft label goes | The owner's answers |
 | 2026-12-28 | Q-1 and Q-2 answered: hiring managers and recruiters first, and a visit leads to an email | The owner's answers |
 | 2026-12-28 | Written, as a draft, from the code, the briefs and the tests | The site had no single description; the owner asked for one (`docs/specs/live-editor.md` came with it) |
