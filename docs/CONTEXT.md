@@ -4,7 +4,7 @@ This project's part of the instructions: what the code cannot tell you, and what
 
 ## 1. Project overview
 
-Christian Jose's portfolio at https://www.cjose.dev: the Hoshi projects (Hoshikopi, Hoshimono, Hoshiask) with screenshots and short case studies, and the work built at iOne Resources, shown without links to the code, which is private. The repository is public: nothing private goes into it (no real people's details, secrets, or text from private repositories beyond what a case study shows, and no client names beyond the public-sector projects and the tools named in Experience, which iOne cleared, the owner confirmed on 2026-12-11).
+Christian Jose's portfolio at https://www.cjose.dev: the Hoshi projects (Hoshikopi, Hoshimono, Hoshiask) with screenshots and short case studies, and the work built at iOne Resources, shown without links to the code, which is private. The repository is public: nothing private goes into it (no real people's details, secrets, or text from private repositories beyond what a case study shows, and no client names beyond the public-sector projects and the tools named in Experience, which iOne cleared, the owner confirmed on 2026-12-11). The whole site, page by page, is described in `docs/SITE.md`.
 
 - **Content** is JSON in `content/` and screenshots in `public/shots/`, edited in the **Editor** (Keystatic, `/keystatic`) or by hand.
 - **Not built, on purpose:** no database, no forms, no analytics; every page is prerendered.
@@ -81,4 +81,4 @@ What this project adds to `docs/workflow/WORKFLOW.md`, by its sections:
 
 ## 11. Map of the docs
 
-- `docs/ROADMAP.md` (where things stand), `docs/BACKLOG.md` (deferred work), `docs/adr/` (decisions), `docs/specs/` (specs and briefs), `docs/research/` (research notes, each with its sources), `docs/GLOSSARY.md` (one name for each thing), `docs/PROMPTS.md` (this project's docs-check questions and review search), `docs/facts/` (the sources of the site's numbers), `docs/archive/` (finished work).
+- `docs/SITE.md` (what the site is, page by page), `docs/ROADMAP.md` (where things stand), `docs/BACKLOG.md` (deferred work), `docs/adr/` (decisions), `docs/specs/` (specs and briefs), `docs/research/` (research notes, each with its sources), `docs/GLOSSARY.md` (one name for each thing), `docs/PROMPTS.md` (this project's docs-check questions and review search), `docs/facts/` (the sources of the site's numbers), `docs/archive/` (finished work).
